@@ -1,0 +1,93 @@
+# GoStop V3: 정답 궤적 → BC + DAgger → PPO
+
+3차로 도로의 1차로에서 출발해 200 m 전에 출구 차로(3차로)로 옮겨 가는 정책을 학습합니다. 시뮬레이터와 시나리오 설명은
+`gostop_v3/README.md`와 `gostop_v3/docs/`에 있습니다. 모든 명령은 `gostop_v3/` 안에서 실행합니다.
+
+## 설치
+
+```bash
+git clone https://github.com/BiGmacchoi/autonomous_driving_snu26
+cd autonomous_driving_snu26
+pip install -r requirements.txt        # CUDA용 torch는 https://pytorch.org 의 설치 명령을 따르세요
+cd gostop_v3
+python -m pytest -q gostop3/tests      # 시뮬레이터 테스트 25개
+```
+
+확인한 환경: Python 3.11, torch 2.7.1+cu118, numpy 1.26, RTX 3090 Ti.
+
+## 학습 순서
+
+공통: 주변 차량 seed **42** (`fresh_draws=False`), 안전 규칙(마스크)은 BC·DAgger·PPO·평가 모두 켭니다.
+
+### 1. BC + DAgger
+
+```bash
+python bc_dagger.py                    # → runs/bc_dagger/best.pt
+```
+
+- 데이터: `data/expert_train_seed42_best3.npz`. 학습 시나리오 1,500개마다 세 팀원의 정답 궤적 중 최고를 고른 것입니다.
+  1,500개 모두 안전 성공, 평균 점수 0.9918, 202,050행입니다. 아래 "정답 궤적"을 참고하세요.
+- 분할: 상황별 30개씩 150개를 검증용으로 빼고, 1,350개로 학습합니다. 시나리오 단위로 나누며, 목록은 `runs/bc_dagger/split.json`에 저장됩니다.
+- BC: 마스크를 씌운 logits로 cross-entropy를 계산합니다. 2 epoch마다 검증 150개를 실제로 주행(정책 + 안전 규칙, greedy, seed 42)하고,
+  점수가 6번 연속 오르지 않으면 멈춥니다(saturate). 가장 좋았던 체크포인트를 씁니다.
+- DAgger(최대 3라운드):
+  1. 정책으로 학습 시나리오 1,350개를 주행합니다.
+  2. 정답보다 0.005 넘게 낮거나 실패한 시나리오에서는 2초마다 정책의 상태를 플래너가 이어받습니다. 같은 seed에서 정책의 행동을 그대로 다시 재생하면 그 상태가 정확히 재현됩니다.
+  3. 플래너가 거기서부터 최선의 궤적을 탐색하고, 그 궤적의 처음 2초를 데이터에 추가합니다.
+  4. 누적 데이터로 정책을 처음부터 다시 학습합니다.
+  5. 검증 점수가 오르지 않는 라운드가 나오면 멈춥니다.
+- 결과: `runs/bc_dagger/`에 `log.txt`, `summary.json`, `round*.pt`, `dagger_round*.npz`, `best.pt`가 생깁니다.
+- 예상 시간(GPU 한 장): BC 한 번에 몇 분, DAgger 탐색은 라운드당 수십 분입니다.
+- 주요 옵션: `--rounds`, `--patience`, `--eval-every`, `--hidden 256 --layers 2`, `--every 20 --seg 20`,
+  `--n-random 64 --cem-rounds 2 --cem-new 48`. GPU 메모리가 부족하면 `--chunk 15000`으로 줄이세요.
+
+### 2. PPO (BC 정책으로 초기화)
+
+```bash
+python lab.py ppo --init runs/bc_dagger/best.pt --mask-train --fixed-draws --seed 42 \
+    --critic-warmup 20 --lr 1e-4 --steps 20e6 --out runs/ppo_bc_dagger.pt
+```
+
+- `--fixed-draws --seed 42`: 정답 궤적과 같은 seed 42 세계에서 학습합니다. 빼면 에피소드마다 새로운 무작위로 학습합니다.
+- `--mask-train`: 안전 규칙이 허용한 행동 중에서만 샘플링합니다.
+- `--critic-warmup N`: 처음 N번은 critic만 학습합니다(actor 고정). BC로 만든 정책이 critic이 없는 상태에서 무너지지 않게 하려는 것입니다.
+- `--lr`를 낮게 두는 이유도 같습니다. 학습 곡선은 `runs/ppo_bc_dagger_learning.png`에 저장됩니다.
+
+### 3. 평가 (gate, 한 번만)
+
+```bash
+python lab.py compare --model runs/ppo_bc_dagger.pt
+```
+
+## 정답 궤적 (`data/expert_train_seed42_best3.npz`)
+
+| 상황 | 성공 | 평균 점수 | 최저 | 0.99 이상 |
+|---|---|---|---|---|
+| A 원활 | 300/300 | 1.0000 | 1.000 | 300 |
+| B 정체 | 300/300 | 0.9947 | 0.847 | 272 |
+| C 사고 차로 | 300/300 | 0.9807 | 0.799 | 203 |
+| D 단속 구간 | 300/300 | 0.9983 | 0.939 | 283 |
+| E 저속 군집 | 300/300 | 0.9853 | 0.882 | 187 |
+| 전체 | 1500/1500 | 0.9918 | 0.799 | 1245 |
+
+- 출처: 팀원 A 1,389개, 플래너(`plan_expert.py` + `plan_refine.py`) 93개, 팀원 B 18개.
+- 고르는 순서: 안전 성공 → 점수 → 출구에 더 일찍 도착 → 차로 변경이 적은 것.
+- 시나리오별 비교: `runs/expert_train_seed42_best3.xlsx` / `.csv`.
+- 검증: 저장된 행동을 seed 42에서 그대로 재생하면 1,500개 모두 같은 점수가 나옵니다(최대 차이 5e-5, 저장 반올림).
+  관측 202,050행도 시뮬레이터 관측과 같습니다(최대 차이 1.4e-6). 충돌·위험 차로 변경·단속 위반, 그리고 안전 규칙이 막는 라벨은 모두 0개입니다.
+- 배열: `obs` (N, 32) float32, `act` (N,) int8, `scen` (N,) 시나리오 번호, `step` (N,), `tokens` (1500,), `stype`, `kept`,
+  `source` (1500,), `score` (1500,), `seed`.
+  - 시나리오 번호는 `data/split.json`의 train 토큰을 이름순으로 정렬한 순서입니다(`load_subset(..., "train")`).
+  - 행동 번호 = 차로×3 + 가속입니다. 차로는 유지/오른쪽/왼쪽, 가속은 −3/0/+1.5 m/s²입니다.
+
+## 파일
+
+| 파일 | 내용 |
+|---|---|
+| `bc_dagger.py` | BC + DAgger (1단계) |
+| `lab.py ppo` | PPO (2단계). `--fixed-draws`를 추가했습니다 |
+| `gostop3/planner.py` | 규칙 기반 운전자(숫자 7개) + 탐색. 정답 궤적 생성과 DAgger의 이어받기에 씁니다 |
+| `gostop3/safety.py` | 안전 규칙(마스크) |
+| `plan_expert.py`, `plan_refine.py` | 플래너 정답 궤적 생성 (`runs/planner_train_seed42*.csv`) |
+| `select_best_expert.py`, `verify_best3.py` | 세 팀 결과에서 시나리오별 최고 선택, 재생 검증 (팀원 결과 폴더가 필요) |
+| `export_expert_xlsx.py`, `make_expert_gifs.py`, `gostop3/render_pretty.py` | 엑셀 내보내기, 실제 비율 애니메이션 |

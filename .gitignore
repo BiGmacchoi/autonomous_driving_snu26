@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+*.pt
+gostop_v3/runs/bc_dagger*/
+gostop_v3/runs/ppo*/

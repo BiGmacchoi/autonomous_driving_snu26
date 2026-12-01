@@ -1,0 +1,14 @@
+{
+ "data_seed": 15500512,
+ "num": 2000,
+ "version": "V3",
+ "K": 33,
+ "counts": {
+  "free": 400,
+  "jam": 400,
+  "accident": 400,
+  "cctv": 400,
+  "platoon": 400
+ },
+ "generator": "gostop3.synth"
+}

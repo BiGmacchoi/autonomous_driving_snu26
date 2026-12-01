@@ -1,0 +1,40 @@
+[    9.2s] rules (4500 runs, 1500 better) success  948/1500  per situation [280, 202, 161, 206, 99]  mean score 0.7148
+[  577.9s] random (612000 runs, 1304 better) success 1499/1500  per situation [300, 300, 299, 300, 300]  mean score 0.9549
+[  845.0s] cem 1 (288000 runs, 863 better) success 1499/1500  per situation [300, 300, 299, 300, 300]  mean score 0.9583
+[ 1112.1s] cem 2 (288000 runs, 653 better) success 1499/1500  per situation [300, 300, 299, 300, 300]  mean score 0.9597
+[ 1379.1s] cem 3 (288000 runs, 431 better) success 1499/1500  per situation [300, 300, 299, 300, 300]  mean score 0.9606
+replay: closed-loop identical, open-loop identical=True, labels removed by the safety rule=0
+{
+ "seed": 42,
+ "scenarios": 1500,
+ "success": 1499,
+ "per_situation": {
+  "free": [
+   300,
+   300
+  ],
+  "jam": [
+   300,
+   300
+  ],
+  "accident": [
+   299,
+   300
+  ],
+  "cctv": [
+   300,
+   300
+  ],
+  "platoon": [
+   300,
+   300
+  ]
+ },
+ "mean_score": 0.9605886340141296,
+ "rules_success": 948,
+ "rules_mean_score": 0.7148146033287048,
+ "label_rows": 234329,
+ "labels_removed_by_rule": 0,
+ "open_loop_replay_identical": true,
+ "seconds": 1384.6
+}

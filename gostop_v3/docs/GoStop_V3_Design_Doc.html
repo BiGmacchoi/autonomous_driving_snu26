@@ -1,0 +1,175 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>GoStop: Reaching the Exit Lane of a Three-Lane Road</title>
+<style>
+ @page { size: A4; margin: 17mm 17mm 17mm 17mm; }
+ body { font-family: "Liberation Sans", "Noto Sans", Arial, sans-serif; font-size: 9.6pt; line-height: 1.42; color: #1a1a1a; }
+ h1 { font-size: 19pt; margin: 0 0 2px 0; }
+ .sub { color: #555; font-size: 9pt; letter-spacing: 0.04em; margin-bottom: 12px; }
+ h2 { font-size: 12.5pt; margin: 14px 0 5px 0; break-after: avoid; }
+ p { margin: 4px 0 6px 0; }
+ table { border-collapse: collapse; width: 100%; margin: 5px 0 8px 0; font-size: 8.9pt; }
+ th, td { border: 1px solid #d5d8e0; padding: 3px 6px; vertical-align: top; text-align: left; }
+ th { background: #e9eef8; }
+ table.gate td:nth-child(2), table.gate td:nth-child(3) { white-space: nowrap; }
+ .tag { font-weight: bold; color: #3a4a8a; }
+ .small { font-size: 8.3pt; color: #555; }
+ figure { margin: 6px 0 8px 0; text-align: center; break-inside: avoid; }
+ figure img { display: block; margin: 0 auto; max-width: 100%; max-height: 205mm; }
+ figcaption { font-size: 8.3pt; color: #555; text-align: left; margin-top: 2px; }
+ tr { break-inside: avoid; }
+ .foot { font-size: 8pt; color: #666; margin-top: 10px; border-top: 1px solid #ccc; padding-top: 4px; }
+</style></head><body>
+
+<h1>GoStop: Reaching the Exit Lane of a Three-Lane Road</h1>
+<div class="sub">Design review draft, 10 November 2026 &middot; Team GoStop: Cho Seongjong, Byeonggyeol Choi, Jeong Hochan<br>
+<span class="tag">[Commitment]</span> fixed, with how it is checked &middot; <span class="tag">[Hypothesis]</span> decided by an experiment</div>
+
+<p><b>Proposed decision.</b> On a three-lane expressway the ego starts in lane 1 (leftmost). Lane 3 is the exit lane: from
+x&nbsp;=&nbsp;200 m the road becomes two main lanes plus a separated right lane, so the ego must be settled in lane 3 when
+it passes that point. The current planner, the <b>control group</b>, changes lanes as soon as the front and rear bumper gaps
+in the next lane exceed 10 m and never plans its speed. On the test set it succeeds in
+<b>219 of 500</b> scenarios (Free flow 79 / Congestion 37 / Accident 19 / CCTV zone 44 / Platoon 40 out of 100 each): it collides when it enters a queue or passes a blocked lane
+5–10 m/s faster than the traffic, changes lanes inside the CCTV zone, and misses the exit behind a platoon. We train
+<b>one</b> PPO policy that decides lane and acceleration together in the same closed-loop simulator and compare it with the
+control under the gate below. The goal is more successful scenarios and a higher mean score with fewer dangerous lane
+changes and no more collisions. The candidate's performance remains to be measured.</p>
+
+<h2>Requirement</h2>
+<p><b>Operating envelope.</b> <span class="tag">[Commitment]</span> Straight 700 m road, three same-direction lanes
+of 3.5 m, speed limit 22 m/s. The ego starts at x&nbsp;=&nbsp;0 in lane 1 at 15–22 m/s. The exit
+point is fixed at 200 m in every scenario; no lane change is possible beyond it. An episode runs at 10 Hz for
+at most 90 s and ends at the first contact, when the exit is reached, or when it is missed. Up to 33 other vehicles follow
+the Intelligent Driver Model, notice the ego in their lane after 1 s, and change lanes with a per-second
+probability after the same safety check the judge applies to the ego. They react at once to another vehicle committing to their
+lane, resolve two vehicles entering the same lane in the same step front first, never cross between lanes 2 and 3 at or past the
+exit point, and start no faster than they can stop behind their leader at 5 m/s&sup2;. Surrounding vehicles never
+overlap: checked on all 2,000 scenarios with the traffic alone for 90 s and with every rule driving. All scenarios are generated synthetically; there are no
+human logs, so the data cannot contain human near-misses, real enforcement behaviour or real driver intent.</p>
+
+
+
+<table>
+<tr><th style="width:19%">Situation</th><th>Conditions</th><th style="width:32%">Intended behaviour</th></tr>
+<tr><td>1 Free flow</td>
+<td>Light traffic in all lanes, gaps 60–120 m, lane changes at 0.02 /s per vehicle.</td>
+<td>Two early lane changes, no unnecessary braking.</td></tr>
+<tr><td>2 Congestion: leave / yield / compete</td>
+<td>Lanes 2 and 3 queue at 5–10 m/s from 60–140 m on, gaps 12–24 m; lane 1 flows. Each queued
+driver is LEAVE, YIELD or COMPETE with probability 1/3: LEAVE tries to go left out of the queue (0.1 /s), YIELD opens
+the gap ahead of it for an ego waiting alongside, COMPETE closes it.</td>
+<td>Match the queue speed, wait beside a driver who opens a gap, never force one.</td></tr>
+<tr><td>3 Accident in lane 2 or 3</td>
+<td>Stopped vehicles fill lane 2 or lane 3 (1/2 each) from 60–130 m for 30–80 m, reopening by 170 m at
+the latest, before the exit point. Traffic in that lane within 150 m of the stretch leaves to the side.</td>
+<td>Lane 2 blocked: cross before the stretch, or pass it in lane 1 and cross behind it at reduced speed. Lane 3 blocked: wait in
+lane 2 and enter between the end of the stretch and the exit point. Never stop in the blocked lane.</td></tr>
+<tr><td>4 CCTV / police zone</td>
+<td>Medium traffic (gaps 35–70 m, 0.03 /s). From x<sub>cctv</sub> = exit point &minus; 0–60 m
+nobody may change lanes. The ego learns of the zone only 60–120 m before it starts; the other drivers know it.</td>
+<td>Finish both lane changes before x<sub>cctv</sub>. A lane change started inside the zone is a violation.</td></tr>
+<tr><td>5 Slow platoon in lane 2</td>
+<td>4&ndash;7 trucks of 12 m at 13–16 m/s, gaps 18–30 m, head at
+120–190 m and tail often beside or behind the ego; trucks never change lanes. A moving blocked stretch.</td>
+<td>Match speed and enter a platoon gap, pass the head, or drop behind the tail, then cross before the exit point.</td></tr>
+</table>
+
+<figure><img src="fig_situations_en.png">
+<figcaption>The five situations at t&nbsp;=&nbsp;0 (test set). Blue: ego. Grey: cars, dark grey: trucks, red: stopped vehicles. In B,
+orange / green / purple are LEAVE / YIELD / COMPETE drivers. The tinted lane is the exit lane; the dotted line is the exit point,
+after which a separator closes it off. In D the hatched band is the CCTV zone and the dashed line the notice point.</figcaption></figure>
+
+<p><b>Scope boundary.</b> Scenario ranges describe the generator, not coverage of every combination. Curved roads, on-ramps,
+signals, emergency vehicles, perception errors, more than 33 vehicles, driver types outside congestion and any reaction of
+other drivers to the ego beyond the IDM response and the three types are outside this version. Results hold for this
+simulator only.</p>
+
+<p><b>Control interface.</b> <span class="tag">[Commitment]</span> Input: 32 values at every step: the ego (7),
+distance to the exit point (1), whether a lane-change deadline before the exit point is known and the distance to the known
+deadline (2), and for the left, current and right lane each: lane exists, nearest vehicle ahead present / bumper gap / closing
+speed, nearest vehicle behind present / gap / closing speed (3&nbsp;&times;&nbsp;7), and time (1). Output every 0.1 s:
+one of 9 actions, lane {keep, right, left} &times; acceleration {-3.0, 0, +1.5} m/s&sup2;; speed is clipped to
+0&ndash;22 m/s; a lane change takes 3 s and cannot be aborted. Not available to the
+policy: future positions of other vehicles, their random lane-change draws, their driver types, the situation label, and the
+CCTV zone before the notice point.</p>
+
+<p><b>Required improvement.</b> More successful scenarios and a higher mean score; fewer dangerous lane changes. Do not
+increase contacts, zone violations or missed exits. Dynamics, judge, action set and termination stay fixed.</p>
+
+<h2>Verification gate</h2>
+<p>Compare control and candidate on the same fixed 500 test scenarios (100 per situation) with identical initial states,
+driver model and random draws (fixed per scenario, step and vehicle, so a replay reproduces the run), deterministic argmax
+actions, no resets. Every episode counts, including failures.</p>
+<table>
+<tr><th style="width:22%">Metric</th><th>Definition (per scenario)</th></tr>
+<tr><td>Dangerous lane change</td><td>From the start of a lane change to 1 s after it: a target-lane bumper gap below
+3 m, or a target-lane follower needing more than 3 m/s&sup2; to keep a 2 m
+margin after a 1 s reaction (closing&sup2; / 2(gap &minus; 2 &minus; closing &times;
+1)). Vehicles moving into the target lane count.</td></tr>
+<tr><td>At-fault / total contact</td><td>At-fault: contact during a lane change or within 2 s after it, or with a
+vehicle whose centre is not behind the ego. Total: any contact.</td></tr>
+<tr><td>Zone violation</td><td>A lane change started at or after x<sub>cctv</sub>.</td></tr>
+<tr><td>Exit reached / missed</td><td>Reached: the rear bumper passes the exit point while the ego is in lane 3, not changing lanes,
+1 s after its last change. Missed: the front bumper passes the exit point in another lane or mid change.
+Timeout at 90 s.</td></tr>
+<tr><td>Success</td><td>No contact, no dangerous lane change, no zone violation, exit reached.</td></tr>
+<tr><td>Score</td><td>safety &times; exit &times; time: safety = 0 after any contact, 0.5 after a dangerous change or a
+violation, else 1; exit = 1 if reached, else 0.3; time = clip(1 &minus; (t<sub>exit</sub> &minus; t<sub>ref</sub>) /
+20 s, 0, 1) if reached, else 1, with t<sub>ref</sub> = 200 m / min(v<sub>0</sub>, mean initial speed in lane 3).</td></tr>
+</table>
+<table class="gate">
+<tr><th>Acceptance measure</th><th>Control (500 test)</th><th>Candidate must</th></tr>
+<tr><td>Successful scenarios</td><td>219 / 500</td><td>Increase (strict)</td></tr>
+<tr><td>Mean score</td><td>0.5569</td><td>Increase (strict)</td></tr>
+<tr><td>Dangerous lane-change scenarios</td><td>86 / 500</td><td>Decrease</td></tr>
+<tr><td>At-fault contact scenarios</td><td>65 / 500</td><td>Match or improve</td></tr>
+<tr><td>Total contact scenarios</td><td>65 / 500</td><td>Match or improve</td></tr>
+<tr><td>Zone-violation scenarios</td><td>7 / 500</td><td>Match or improve</td></tr>
+<tr><td>Missed exit + timeout scenarios</td><td>190 / 500</td><td>Match or improve</td></tr>
+<tr><td>Success per situation (1&ndash;5)</td><td>79 / 37 / 19 / 44 / 40 of 100</td><td>No situation below the control</td></tr>
+<tr><td>Mean time efficiency where both succeed</td><td>0.972 (186 scen.)</td><td>&ge; control &minus; 0.05</td></tr>
+</table>
+<p><b>Acceptance rule.</b> <span class="tag">[Commitment]</span> All nine rows must hold; a failed row sends the work back to the
+design, not forward. The control is rerun with the same evaluator before the candidate is judged, and the rerun must match the
+numbers above. Counts are compared, not rates: with 100 episodes per situation a zero count still leaves a 95% upper bound
+near 3%. Every scenario the control passes and the candidate fails is reviewed with its video, and aggregate gains are reported
+next to the per-situation table.</p>
+
+<h2>Instruction</h2>
+<p><b>Build the candidate.</b> One policy for all five situations; no situation classifier and no per-situation policy, because
+the label is not observed and situations overlap. Actor and critic: 2-layer, 128-unit tanh MLPs. PPO on the 1,500 training
+scenarios, seed 0; each training episode redraws the other drivers' random decisions, evaluation uses the fixed draws. Reward
+per step: 1 &times; progress toward the exit point, +5 exit reached, -2 missed,
+-10 at-fault contact, -6 other contact, -5 dangerous lane change, -5 zone
+violation, -0.1 per lane change started. <span class="tag">[Hypothesis]</span> Budget,
+initialisation (from scratch or behaviour cloning from the hand-written reference rule) and reward weights are set in the training
+stage and recorded here with the steps actually completed; the team has deferred this decision. A hand-written reference rule
+(projected gap plus speed positioning) reaches 315 / 500 on this set (91 / 64 / 50 / 74 / 36
+per situation) without knowing the zone or the driver types; it stays a reference and possible teacher, not the control.</p>
+
+<p><b>Verify in stages.</b> (1) Simulator tests written from the situation definitions, with expected outcomes set by the team
+(20 tests pass: the lane-keeping policy misses every exit, stopped vehicles never move, lane 2 reopens behind the stretch, a lane
+change takes 3 s, a YIELD driver opens and a COMPETE driver closes the gap beside a waiting ego, LEAVE drivers
+only go left, the zone is hidden until the notice, nobody changes lanes inside it, a change started inside it is flagged, the score
+factors hold, no two surrounding vehicles ever overlap, none crosses the separator). (2) The control measured on the 500 test scenarios: the numbers above, entered before training (done). (3)
+Representative cases of all five situations and the control's failures, with videos. (4) The complete gate. Learning curves and
+the train/test success gap are diagnostics, not acceptance measures. Scenario lists, the control rule and the evaluator are frozen now.</p>
+
+<p><b>Review the evidence.</b> Submit the code and configuration, scenario lists, the control-group results, the training record,
+overall and per-situation tables, and videos of improved and regressed cases. Every divergence from this document is classified as
+assumption broken, spec defect, implementation defect, declared criterion change, or kept, with the tests whose expected values changed.</p>
+
+<p><b>Decision boundary.</b> If the gate and the failure review pass, the candidate becomes the simulation baseline for the final
+presentation; otherwise the control is kept and the design revised. The test scenarios are not used in training but come from the
+same generator, so acceptance establishes improvement on this simulator only.</p>
+
+<h2>Choices made in this draft (for the team to confirm)</h2>
+<p>The team fixed the five situations, the driver types and their 1/3 mix, the prohibition zone, the finite accident stretch, the
+moving platoon, three lanes with the exit point at 200 m, the control rule, 100 test scenarios per situation and the
+multiplicative score. The values below were needed to run the simulator and were chosen by the implementer; each is one line in
+<code>gostop3/config.py</code> or <code>gostop3/synth.py</code>.</p>
+<table>
+<tr><th style="width:22%">Item</th><th>Choice</th></tr>
+<tr><td><b>Intent signal (congestion)</b></td><td>The ego has no indicator action. A queued driver treats the ego as asking for its lane while the ego drives in the lane to its left, is not changing lanes, and its centre is between 5 m behind and 20 m ahead of the driver's centre.</td></tr><tr><td><b>Yield / compete strength</b></td><td>Yield: follows the ego as its leader with the normal IDM, braking at most 3 m/s². Compete: headway 0.4 s, standstill gap 1 m, acceleration up to 2.5 m/s² toward its own leader; ignores the ego until the ego has entered. Leave: tries to go left at 0.10 /s.</td></tr><tr><td><b>Zone violation</b></td><td>Only a lane change *started* at or after x_cctv counts. A change started before the zone and finishing inside it does not. The episode continues after a violation; the violation blocks success and halves the score.</td></tr><tr><td><b>Zone and notice ranges</b></td><td>The zone starts 0–60 m before the exit point; the notice comes 60–120 m before the zone starts (the team's example: 100 m left, 80 m usable).</td></tr><tr><td><b>Accident stretch</b></td><td>In lane 2 or lane 3 with equal probability (team: not only lane 2; add the exit lane before the exit point). Starts at 60–130 m, is 30–80 m long and always reopens by 170 m, so entering behind it before the 200 m exit point is possible only at reduced speed.</td></tr><tr><td><b>Platoon</b></td><td>4–7 trucks, gaps 18–30 m, 13–16 m/s; the head starts at 120–190 m and the tail often beside or behind the ego. The ego may enter a platoon gap, pass the head, or drop behind the tail.</td></tr><tr><td><b>Scenario counts</b></td><td>300 training + 100 test scenarios per situation (1,500 / 500); the test count was the team's decision, the training count keeps a 3:1 ratio.</td></tr><tr><td><b>Score factors and reward</b></td><td>Safety factor 0.5 for a dangerous change or a violation, exit factor 0.3 for a missed exit; reward −10 at-fault contact, −6 other contact, −5 danger, −5 violation, −2 missed, +5 exit.</td></tr>
+</table>
+<div class="foot">Numbers in this document are read from the code (gostop3/config.py, gostop3/synth.py) and from
+runs/eval_rules_test.json.</div>
+</body></html>

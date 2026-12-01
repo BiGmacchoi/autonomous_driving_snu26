@@ -1,0 +1,39 @@
+{
+ "seed": 42,
+ "scenarios": 1500,
+ "success": 1500,
+ "per_situation": {
+  "free": [
+   300,
+   300
+  ],
+  "jam": [
+   300,
+   300
+  ],
+  "accident": [
+   300,
+   300
+  ],
+  "cctv": [
+   300,
+   300
+  ],
+  "platoon": [
+   300,
+   300
+  ]
+ },
+ "mean_score": 0.9698852300643921,
+ "mean_score_per_situation": {
+  "free": 0.9998,
+  "jam": 0.9864,
+  "accident": 0.9407,
+  "cctv": 0.9906,
+  "platoon": 0.9319
+ },
+ "label_rows": 228713,
+ "labels_removed_by_rule": 0,
+ "open_loop_replay_identical": true,
+ "seconds": 1198.6
+}

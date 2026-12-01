@@ -1,0 +1,5 @@
+﻿policy,subset,n,success_n,at_fault_n,collision_n,danger_n,violation_n,reached_n,missed_n,timeout_n,score,time_eff,t_exit,progress,hard_brake,n_lc,car_lc,score_ci
+never_change,test,500,0,0,0,0,0,0,500,0,0.3,0.0,nan,0.9933,0.42,0.0,1.4,"[0.300, 0.300]"
+current_gap,test,500,217,65,65,86,12,245,184,6,0.5447,0.4694,14.29,0.9218,3.17,1.49,1.6,"[0.509, 0.580]"
+projected_gap,test,500,131,4,4,2,8,131,362,3,0.469,0.2457,14.31,0.9887,1.81,0.92,1.6,"[0.442, 0.496]"
+gap_seeker,test,500,310,2,2,2,13,317,144,37,0.6939,0.5655,15.99,0.959,3.74,1.59,2.5,"[0.665, 0.723]"

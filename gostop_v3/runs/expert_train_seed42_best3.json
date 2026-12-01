@@ -1,0 +1,11 @@
+{
+ "success": 1500,
+ "mean_score": 0.9917847553333334,
+ "label_rows": 202050,
+ "choice": {
+  "ours": 93,
+  "teamA": 1389,
+  "teamB": 18
+ },
+ "selection": "safe success, score, earlier exit, fewer lane changes, then teamA>teamB>ours"
+}
