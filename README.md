@@ -13,7 +13,7 @@ cd gostop_v3
 python -m pytest -q gostop3/tests      # 시뮬레이터 테스트 25개
 ```
 
-확인한 환경: Python 3.11, torch 2.7.1+cu118, numpy 1.26, RTX 3090 Ti.
+확인한 환경: Python 3.12, torch 2.7.1+cu118, numpy 1.26, RTX 3090 Ti.
 
 ## 학습 순서
 
