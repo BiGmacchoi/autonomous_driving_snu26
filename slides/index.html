@@ -1,0 +1,3416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoStop V3 — 3차로 고속도로 출구 진입 자율주행 플래너</title>
+
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <!-- JetBrains Mono -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap">
+  <!-- Prism.js Tomorrow Theme (for Slide 10 code block) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+
+  <style>
+    /* ===== Reset ===== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ===== Corporate Theme CSS Variables ===== */
+    :root {
+      --bg: #ffffff;
+      --text: #333333;
+      --text-secondary: #5a6270;
+      --accent: #1e3a5f;
+      --accent-light: #2c5282;
+      --accent-gold: #c8a45c;
+      --accent-gold-light: #d9be83;
+      --surface: #f4f5f7;
+      --surface-alt: #eef1f6;
+      --border: #dfe3ea;
+      --code-bg: #1e2736;
+      --hint-bg: #f0f1f4;
+      --hint-border: #d0d3d8;
+      --hint-color: #7a8290;
+      --navy-bar: #1e3a5f;
+      --ok: #276749;
+      --ok-bg: #e6f4ec;
+      --danger: #b82c2c;
+      --danger-bg: #fdecec;
+      --warn: #a16207;
+      --warn-bg: #fef7e0;
+      --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Noto Sans KR', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* ===== Body ===== */
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ===== Progress Bar ===== */
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--accent-gold);
+      transition: width 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 1000;
+    }
+
+    /* ===== Slide Counter ===== */
+    .counter {
+      position: fixed;
+      bottom: 18px;
+      right: 28px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 3px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      z-index: 900;
+      user-select: none;
+    }
+
+    /* ===== Keyboard Hints ===== */
+    .hint {
+      position: fixed;
+      bottom: 18px;
+      left: 28px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      z-index: 900;
+      user-select: none;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 3px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .hint kbd {
+      display: inline-block;
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      color: #555;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      line-height: 1.5;
+    }
+
+    .hint span {
+      color: var(--hint-color);
+      font-size: 11px;
+      margin-right: 4px;
+    }
+
+    /* ===== Top Controls ===== */
+    .top-controls {
+      position: fixed;
+      top: 14px;
+      right: 24px;
+      display: flex;
+      gap: 8px;
+      z-index: 900;
+    }
+
+    .ctrl-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* ===== Deck & Slides ===== */
+    .deck {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 46px 64px 56px;
+      opacity: 0;
+      pointer-events: none;
+      overflow-y: auto;
+      transition: opacity 0.3s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    /* Navy accent bar at top of each slide */
+    .slide::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--navy-bar);
+    }
+
+    /* Subtle slide header tag */
+    .slide-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    .slide-wrap {
+      width: 100%;
+      max-width: 1140px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .slide-header {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .slide-header h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .slide-header h2::after {
+      content: '';
+      display: block;
+      width: 52px;
+      height: 3px;
+      background: var(--accent-gold);
+      margin-top: 8px;
+    }
+
+    .slide-header .lead {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      max-width: 920px;
+    }
+
+    /* ===== Stagger Animations ===== */
+    .slide.active .a {
+      opacity: 0;
+      animation: fadeInUp 0.45s ease forwards;
+    }
+    .slide.active .a:nth-child(1) { animation-delay: 0.04s; }
+    .slide.active .a:nth-child(2) { animation-delay: 0.10s; }
+    .slide.active .a:nth-child(3) { animation-delay: 0.16s; }
+    .slide.active .a:nth-child(4) { animation-delay: 0.22s; }
+    .slide.active .a:nth-child(5) { animation-delay: 0.28s; }
+    .slide.active .a:nth-child(6) { animation-delay: 0.34s; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Typography Helpers ===== */
+    .hi { color: var(--accent-gold); font-weight: 700; }
+    .navy { color: var(--accent); font-weight: 700; }
+    .mono { font-family: var(--font-mono); }
+
+    /* ===== Title Slide ===== */
+    .slide-title {
+      text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%);
+    }
+
+    .slide-title .tag {
+      display: inline-block;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 100px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    .slide-title h1 {
+      font-size: 3.15rem;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .slide-title h1::after {
+      content: '';
+      display: block;
+      width: 88px;
+      height: 3.5px;
+      background: var(--accent-gold);
+      margin: 20px auto 0;
+    }
+
+    .slide-title .subtitle {
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+      font-weight: 400;
+      max-width: 780px;
+    }
+
+    .title-kpis {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .title-kpi {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent-gold);
+      border-radius: 8px;
+      padding: 12px 22px;
+      min-width: 195px;
+      box-shadow: 0 2px 8px rgba(30, 58, 95, 0.05);
+    }
+
+    .title-kpi .val {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .title-kpi .lbl {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .slide-title .meta {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--hint-color);
+      letter-spacing: 0.03em;
+    }
+
+    /* ===== TOC / Agenda ===== */
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 36px;
+      width: 100%;
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .toc-item:hover {
+      transform: translateX(4px);
+      border-left-color: var(--accent-gold);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      min-width: 30px;
+      padding-top: 2px;
+    }
+
+    .toc-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .toc-sub {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* ===== KPI Cards & Feature Cards ===== */
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px 18px;
+    }
+
+    .kpi-card.gold {
+      border-top-color: var(--accent-gold);
+      background: #fdfbf6;
+    }
+
+    .kpi-card .kpi-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-card .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 6px 0 4px;
+      line-height: 1.1;
+    }
+
+    .kpi-card .kpi-delta {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      margin-bottom: 8px;
+    }
+
+    .kpi-card .kpi-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* ===== Callout Banner ===== */
+    .callout {
+      background: #f2f5fa;
+      border: 1px solid #d0dbe8;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 14px 18px;
+      font-size: 0.94rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .callout.gold {
+      background: #fdfaf2;
+      border-color: #e9d9b4;
+      border-left-color: var(--accent-gold);
+    }
+
+    .callout.warn {
+      background: var(--warn-bg);
+      border-color: #f3d997;
+      border-left-color: var(--warn);
+    }
+
+    /* ===== Two Column Layout ===== */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .two-col-6040 {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .two-col-5545 {
+      display: grid;
+      grid-template-columns: 1.22fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+
+    .panel-white {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+
+    .panel h3, .panel-white h3 {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== Bullet List ===== */
+    .corp-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .corp-list li {
+      position: relative;
+      padding-left: 18px;
+      margin-bottom: 8px;
+      font-size: 0.93rem;
+      color: var(--text);
+      line-height: 1.52;
+    }
+
+    .corp-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 7px;
+      height: 7px;
+      background: var(--accent-gold);
+      border-radius: 2px;
+    }
+
+    /* ===== Corporate Tables ===== */
+    table.corp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    table.corp-table th {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      text-align: left;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+    }
+
+    table.corp-table td {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    table.corp-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.corp-table tr.row-hl {
+      background: #eef4fb;
+      font-weight: 700;
+    }
+
+    table.corp-table tr.row-warn {
+      background: #fff6f6;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .badge-pass { background: var(--ok-bg); color: var(--ok); }
+    .badge-fail { background: var(--danger-bg); color: var(--danger); }
+    .badge-navy { background: #e6edf7; color: var(--accent); }
+    .badge-gold { background: #f8efd9; color: #8c6a1f; }
+
+    /* ===== Horizontal Steps / Flow ===== */
+    .steps {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .step-card {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .step-card.gold-top {
+      border-top-color: var(--accent-gold);
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .step-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .step-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .step-metric {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .step-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      color: var(--accent-gold);
+      font-size: 1.4rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ===== Code Block ===== */
+    .code-container {
+      width: 100%;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      background: #16202e;
+      border-bottom: 1px solid #2a3a4e;
+    }
+
+    .code-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .code-dot.red { background: #ef4444; }
+    .code-dot.yellow { background: #eab308; }
+    .code-dot.green { background: #22c55e; }
+
+    .code-filename {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #9eb0c4;
+      margin-left: 6px;
+    }
+
+    .code-container pre {
+      margin: 0 !important;
+      padding: 14px 16px !important;
+      background: var(--code-bg) !important;
+      overflow-x: auto;
+    }
+
+    .code-container pre code {
+      font-family: var(--font-mono) !important;
+      font-size: 0.78rem !important;
+      line-height: 1.58 !important;
+    }
+
+    /* ===== Three.js Interactive Container ===== */
+    .sim-shell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(30, 58, 95, 0.08);
+    }
+
+    .sim-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sim-btn-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .sim-btn {
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sim-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .sim-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .sim-btn.gold.active {
+      background: var(--accent-gold);
+      border-color: var(--accent-gold);
+      color: #1e2736;
+    }
+
+    .sim-stage {
+      position: relative;
+      width: 100%;
+      background: #e9eff6;
+      overflow: hidden;
+    }
+
+    .sim-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sim-hud {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(30, 58, 95, 0.16);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      pointer-events: none;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .sim-hud-badge {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 5px;
+      background: rgba(30, 58, 95, 0.9);
+      color: #ffffff;
+      pointer-events: none;
+    }
+
+    .sim-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 8px 14px;
+      background: #fafbfd;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      align-items: center;
+    }
+
+    .leg-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* ===== Action Mask 3x3 Grid (Slide 7) ===== */
+    .mask-grid {
+      display: grid;
+      grid-template-columns: 78px repeat(3, 1fr);
+      gap: 6px;
+      margin: 10px 0 12px;
+      font-size: 0.76rem;
+    }
+
+    .mask-hdr {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+      text-align: center;
+      padding: 5px 4px;
+      background: var(--surface-alt);
+      border-radius: 4px;
+    }
+
+    .mask-row-lbl {
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      padding-left: 6px;
+      background: var(--surface-alt);
+      border-radius: 4px;
+    }
+
+    .mask-cell {
+      padding: 8px 4px;
+      border-radius: 5px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.72rem;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .mask-cell.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #b7dfc7;
+    }
+
+    .mask-cell.blocked {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #f4bebe;
+    }
+
+    /* ===== Dual Split HUD (Slide 13) ===== */
+    .split-hud-top, .split-hud-bot {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .split-hud-top { top: 8px; }
+    .split-hud-bot { top: calc(50% + 10px); }
+
+    .split-divider {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: var(--accent-gold);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.93);
+      border: 1px solid rgba(30, 58, 95, 0.18);
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hud-outcome {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 5px;
+      color: #ffffff;
+    }
+
+    .hud-outcome.ok { background: var(--ok); }
+    .hud-outcome.fail { background: var(--danger); }
+    .hud-outcome.run { background: var(--accent); }
+
+    /* ===== Horizontal Bar Chart (CSS) ===== */
+    .hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hbar-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 64px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .hbar-name {
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .hbar-track {
+      height: 22px;
+      background: #e8ecf2;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .hbar-fill {
+      height: 100%;
+      background: #7c8fa6;
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+
+    .hbar-fill.ctrl { background: #cf6f36; }
+    .hbar-fill.ours { background: linear-gradient(90deg, var(--accent) 0%, #2b548a 100%); }
+    .hbar-fill.warn { background: #c53030; opacity: 0.78; }
+
+    .hbar-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* ===== Gate GIF Gallery (Slide 14) ===== */
+    .gif-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gif-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .gif-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .gif-img-box {
+      background: #f8f9fb;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      text-align: center;
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gif-img-box img {
+      max-width: 100%;
+      max-height: 360px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* ===== Closing Slide ===== */
+    .slide-closing {
+      text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f7fb 100%);
+    }
+
+    .slide-closing h1 {
+      font-size: 3.3rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .slide-closing h1::after {
+      content: '';
+      display: block;
+      width: 84px;
+      height: 3.5px;
+      background: var(--accent-gold);
+      margin: 18px auto 0;
+    }
+
+    .contact-links {
+      display: flex;
+      gap: 16px;
+      margin-top: 26px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .contact-link {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 9px 18px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      transition: all 0.2s ease;
+    }
+
+    .contact-link:hover {
+      border-color: var(--accent-gold);
+      background: #fdfbf6;
+    }
+
+    /* ===== Responsive adjustments ===== */
+    @media (max-width: 1024px) {
+      .slide { padding: 38px 28px 50px; }
+      .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .two-col, .two-col-6040, .two-col-5545, .gif-frame { grid-template-columns: 1fr; }
+      .steps { flex-direction: column; gap: 10px; }
+      .step-arrow { transform: rotate(90deg); width: auto; height: 20px; }
+    }
+
+    /* ===== PDF Export (Print CSS) ===== */
+    @media print {
+      .progress, .counter, .hint, .top-controls, nav, button,
+      [class*="hint"], [class*="btn"] { display: none !important; }
+
+      body { overflow: visible; height: auto; }
+      .deck { height: auto; }
+
+      .slide {
+        page-break-after: always;
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        display: flex !important;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden !important;
+      }
+
+      .slide .a {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+
+      @page { size: landscape; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Progress Bar -->
+  <div class="progress" id="progress"></div>
+
+  <!-- Top Controls -->
+  <div class="top-controls">
+    <button class="ctrl-btn" onclick="toggleNotes()" title="발표자 노트 팝업 (S)">발표자 노트 (S)</button>
+    <button class="ctrl-btn" onclick="toggleFullscreen()" title="전체 화면 (F)">전체 화면 (F)</button>
+  </div>
+
+  <!-- Slide Counter -->
+  <div class="counter" id="counter">1 / 16</div>
+
+  <!-- Keyboard Hints -->
+  <div class="hint">
+    <kbd>←</kbd><kbd>→</kbd><span>이동</span>
+    <kbd>F</kbd><span>전체화면</span>
+    <kbd>S</kbd><span>노트 팝업</span>
+    <kbd>Ctrl+P</kbd><span>PDF</span>
+  </div>
+
+  <div class="deck" id="deck">
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 1: TITLE                                                   -->
+    <!-- ================================================================ -->
+    <section class="slide slide-title active" data-notes="[약 40초] 안녕하세요. Team GoStop의 조성종, 최병결, 정호찬입니다. 오늘 발표드릴 주제는 3차로 고속도로에서 1차로 출발 후 200m 출구 분리대 이전까지 3차로에 안전하게 진입하는 자율주행 플래너, GoStop V3입니다. 정답 궤적 기반의 모방학습(BC+DAgger)과 안전 규칙 마스크를 결합한 PPO 강화학습으로, 미사용 테스트 500개 시나리오에서 성공률을 43.4%에서 94.4%로 끌어올리고 설계 문서의 Gate 9개 항목을 모두 통과했습니다.">
+      <div class="tag a">SNU Autonomous Driving 2026 · Final Presentation</div>
+      <h1 class="a">GoStop V3:<br>3차로 고속도로 출구 진입 플래너</h1>
+      <p class="subtitle a">정답 궤적 기반 모방학습(BC + DAgger) → 안전 규칙 마스크 결합 PPO 강화학습</p>
+
+      <div class="title-kpis a">
+        <div class="title-kpi">
+          <div class="val">472 / 500</div>
+          <div class="lbl">Test 주행 성공률 94.4% (대조군 43.4%)</div>
+        </div>
+        <div class="title-kpi">
+          <div class="val">0.9240</div>
+          <div class="lbl">평균 종합 점수 (대조군 0.5447 대비 +0.379)</div>
+        </div>
+        <div class="title-kpi">
+          <div class="val">9 / 9 PASS</div>
+          <div class="lbl">Gate 전 항목 통과 · 충돌 65 → 3건</div>
+        </div>
+      </div>
+
+      <div class="meta a">Team GoStop · 조성종 · 최병결 · 정호찬 &nbsp;|&nbsp; 2026. 12. 02</div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 2: AGENDA / TOC                                            -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 30초] 발표는 총 6개 파트로 진행합니다. 먼저 문제 정의와 5가지 주행 시나리오를 3D 시뮬레이터로 직관적으로 보여드리고, 32차원 관측과 핵심인 안전 규칙 마스크 구조를 설명합니다. 이어서 BC+DAgger에서 PPO로 이어지는 2단계 학습과 버그 수정 내역, 단 한 번 수행한 Gate 500개 테스트 결과, 3D 동시 비교 및 실제 시뮬레이터 리플레이, 마지막으로 실패 사례 28건 분석과 한계점을 정리하겠습니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a">
+          <div class="slide-kicker">Agenda</div>
+          <h2>발표 목차</h2>
+          <p class="lead">문제 설계부터 2단계 학습, 단일 Gate 검증, 3D 주행 시각화 및 실패 분석까지</p>
+        </div>
+
+        <div class="toc-grid a">
+          <div class="toc-item" onclick="goTo(2)">
+            <div class="toc-num">01</div>
+            <div>
+              <div class="toc-title">Executive Summary & 문제 정의</div>
+              <div class="toc-sub">핵심 성과 요약, 3차로 도로 기하학, IDM 교통 모델 및 곱셈식 평가 지표</div>
+            </div>
+          </div>
+          <div class="toc-item" onclick="goTo(4)">
+            <div class="toc-num">02</div>
+            <div>
+              <div class="toc-title">5대 주행 시나리오 (Three.js 3D 시뮬레이터)</div>
+              <div class="toc-sub">A 원활 · B 정체(3유형) · C 사고 차로 · D 단속 구간 · E 저속 군집</div>
+            </div>
+          </div>
+          <div class="toc-item" onclick="goTo(5)">
+            <div class="toc-num">03</div>
+            <div>
+              <div class="toc-title">관측·행동 공간 & 안전 규칙 쉴드 (3D 데모)</div>
+              <div class="toc-sub">32차원 관측 벡터, 9개 이산 행동, 매 0.1초 3대 안전 규칙 마스킹</div>
+            </div>
+          </div>
+          <div class="toc-item" onclick="goTo(7)">
+            <div class="toc-num">04</div>
+            <div>
+              <div class="toc-title">2단계 학습: BC + DAgger → PPO</div>
+              <div class="toc-sub">1,500개 정답 궤적 선별, round2.pt 선정 근거, Critic Warm-up 결함 수정</div>
+            </div>
+          </div>
+          <div class="toc-item" onclick="goTo(10)">
+            <div class="toc-num">05</div>
+            <div>
+              <div class="toc-title">최종 Gate 평가 & 3D/실제 리플레이</div>
+              <div class="toc-sub">Test 500개 9/9 통과, 상황별 성능 돌파, Three.js 동시 주행 & GIF 18종</div>
+            </div>
+          </div>
+          <div class="toc-item" onclick="goTo(14)">
+            <div class="toc-num">06</div>
+            <div>
+              <div class="toc-title">실패 심층 분석, 설계 변경점 & 향후 과제</div>
+              <div class="toc-sub">역전 5건 원인 규명, 안전 규칙 일체성 해석, 개선 로드맵</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 3: EXECUTIVE SUMMARY                                       -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 50초] 결론부터 요약해 드리겠습니다. 대조군인 '현재 간격 규칙'은 test 500개 중 217개만 성공하고 65건의 충돌을 냈습니다. 반면 저희가 제안한 'PPO + 안전 규칙' 결합 모델은 472개(94.4%) 성공, 평균 점수 0.9240을 달성했습니다. 특히 충돌은 65건에서 3건으로 95.4% 감소했고, CCTV 단속 구간 위반은 12건에서 0건으로 완전히 제거되었습니다. 단, 규칙을 뺀 PPO 단독 진단은 166/500·충돌 261건이므로, 본 시스템은 반드시 'PPO + 안전 규칙' 한 쌍으로 이해하고 운용해야 합니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a">
+          <div class="slide-kicker">01 · Executive Summary</div>
+          <h2>핵심 성과 요약 (Test 500개, Single-Shot Gate)</h2>
+          <p class="lead">설계 문서 기준 Test 500개(상황별 100개)를 단 1회 평가하여 9개 판정 항목 모두 통과</p>
+        </div>
+
+        <div class="kpi-grid-4 a">
+          <div class="kpi-card gold">
+            <div class="kpi-tag">Test 주행 성공</div>
+            <div class="kpi-num">94.4%</div>
+            <div class="kpi-delta">+51.0%p (217 → 472)</div>
+            <div class="kpi-desc">대조군 대비 성공 시나리오 2.18배 증가. 학습(96.1%) 대비 일반화 격차 1.7%p.</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-tag">평균 종합 점수</div>
+            <div class="kpi-num">0.9240</div>
+            <div class="kpi-delta">+0.3793 (vs 0.5447)</div>
+            <div class="kpi-desc">Bootstrap 95% 신뢰구간 [0.907, 0.940]. 시나리오별 점수 차 [+0.344, +0.414].</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-tag">안전 지표 혁신</div>
+            <div class="kpi-num">3건 / 0건</div>
+            <div class="kpi-delta">충돌 -95% · 위반 -100%</div>
+            <div class="kpi-desc">충돌 65→3건, 위험 차로변경 86→11건, 단속 위반 12→0건, 놓침+초과 190→16건.</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-tag">Gate 최종 판정</div>
+            <div class="kpi-num">9 / 9</div>
+            <div class="kpi-delta">ALL CRITERIA PASSED</div>
+            <div class="kpi-desc">A~E 전 상황 대조군 크게 상회. 공통 성공 212개 시간 효율 0.964 → 0.974 개선.</div>
+          </div>
+        </div>
+
+        <div class="two-col a">
+          <div class="callout">
+            <strong>학습 파이프라인 요약:</strong> 3팀 최우수 정답 궤적(1,500개, 0.9918) → <strong>BC + DAgger 2라운드</strong>(328K행, 54분) → <strong>PPO 20M steps</strong>(27.8분, Critic Warm-up 수정 적용) → 단일 Gate 검증.
+          </div>
+          <div class="callout gold">
+            <strong>핵심 아키텍처 원칙:</strong> 학습과 평가 모두 <strong>안전 규칙 마스크(Safety Shield)</strong>를 켜고 동작합니다. 규칙을 뺀 진단(166/500)과 구분하여, 후보는 항상 <strong>“PPO + 안전 규칙” 일체형</strong>으로 정의됩니다.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 4: PROBLEM DEFINITION & ENVIRONMENT                        -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 55초] 문제 환경을 구체적으로 보겠습니다. 도로는 폭 3.5m의 3차로 편도 고속도로이며 제한속도는 22m/s, 약 시속 80km입니다. 자차는 1차로 x=0m에서 출발해, x=200m 지점의 물리적 분리대 이전에 반드시 3차로에 완전히 정착해야 합니다. 한 번 차로 변경을 시작하면 3초가 걸리며 중도 취소가 불가능합니다. 주변 차량은 IDM으로 주행하며 1초 인간 반응 지연을 가집니다. 평가 점수는 팀 합의로 곱셈식을 채택해, 충돌 시 0점, 위험 변경이나 단속 위반 시 0.2배, 출구를 놓치면 0.3배가 곱해지도록 안전 최우선 구조를 설계했습니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a">
+          <div class="slide-kicker">01 · Problem Formulation</div>
+          <h2>문제 정의, 도로 기하학 및 곱셈식 평가 체계</h2>
+          <p class="lead">1차로(좌측) 출발 → x = 200 m 분리대 이전 3차로(출구 차로) 완전 정착 과제</p>
+        </div>
+
+        <!-- Road Schematic SVG -->
+        <div class="panel-white a" style="margin-bottom: 18px; padding: 14px 18px;">
+          <svg viewBox="0 0 1060 155" style="width:100%; height:auto; display:block;">
+            <defs>
+              <marker id="arrGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c8a45c"/>
+              </marker>
+            </defs>
+            <!-- Road Asphalt -->
+            <rect x="30" y="22" width="1000" height="102" rx="6" fill="#2c3440"/>
+            <!-- Lane dashed dividers -->
+            <line x1="30" y1="56" x2="1030" y2="56" stroke="#9aa6b8" stroke-width="1.5" stroke-dasharray="12 10"/>
+            <line x1="30" y1="90" x2="770" y2="90" stroke="#9aa6b8" stroke-width="1.5" stroke-dasharray="12 10"/>
+            <!-- Physical Separator Barrier from x=200m -->
+            <rect x="770" y="86" width="260" height="8" rx="2" fill="#c8a45c"/>
+            <line x1="770" y1="22" x2="770" y2="124" stroke="#c8a45c" stroke-width="2" stroke-dasharray="5 4"/>
+            <!-- Lane Labels -->
+            <text x="44" y="43" fill="#cbd5e1" font-size="11" font-family="JetBrains Mono, monospace">LANE 1 (출발)</text>
+            <text x="44" y="77" fill="#cbd5e1" font-size="11" font-family="JetBrains Mono, monospace">LANE 2 (중앙)</text>
+            <text x="44" y="111" fill="#e6cfa0" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700">LANE 3 (출구)</text>
+            <!-- Ego Car at x=0 -->
+            <rect x="155" y="30" width="38" height="18" rx="4" fill="#1e3a5f" stroke="#c8a45c" stroke-width="2"/>
+            <text x="174" y="43" fill="#ffffff" font-size="9" text-anchor="middle" font-weight="700" font-family="JetBrains Mono">EGO</text>
+            <!-- Planned path curve -->
+            <path d="M 195 39 C 320 39, 360 73, 470 73 C 580 73, 620 107, 745 107" fill="none" stroke="#c8a45c" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrGold)"/>
+            <!-- Surrounding cars -->
+            <rect x="330" y="64" width="34" height="17" rx="3" fill="#7c8fa6"/>
+            <rect x="520" y="98" width="34" height="17" rx="3" fill="#7c8fa6"/>
+            <rect x="615" y="62" width="66" height="20" rx="3" fill="#94a3b8"/>
+            <text x="648" y="76" fill="#1e2736" font-size="9" text-anchor="middle" font-weight="700">TRUCK 12m</text>
+            <!-- Exit area labels -->
+            <text x="770" y="16" fill="#1e3a5f" font-size="11" font-weight="700" text-anchor="middle" font-family="JetBrains Mono">x = 200 m (분리대 시작 · 변경 마감)</text>
+            <text x="900" y="59" fill="#94a3b8" font-size="11" text-anchor="middle">본선 2차로 (진출 실패)</text>
+            <text x="900" y="112" fill="#f7e3b5" font-size="11" font-weight="700" text-anchor="middle">분리 출구 차로 (성공)</text>
+            <!-- Distance axis -->
+            <text x="174" y="144" fill="#5a6270" font-size="11" text-anchor="middle" font-family="JetBrains Mono">x = 0 m</text>
+            <text x="472" y="144" fill="#5a6270" font-size="11" text-anchor="middle" font-family="JetBrains Mono">x = 100 m (3.0s 차로 변경 · 중단 불가)</text>
+            <text x="770" y="144" fill="#1e3a5f" font-size="11" font-weight="700" text-anchor="middle" font-family="JetBrains Mono">x = 200 m</text>
+          </svg>
+        </div>
+
+        <div class="two-col a">
+          <div class="panel">
+            <h3>시뮬레이터 물리·제어 스펙 (<span class="mono">config.py</span>)</h3>
+            <ul class="corp-list">
+              <li><strong>도로·속도:</strong> 3차로(폭 3.5 m), 제한속도 <span class="mono">22 m/s</span> (~80 km/h), 자차 초기속도 15–22 m/s, 스텝 <span class="mono">dt = 0.1 s</span>, 최대 90초.</li>
+              <li><strong>차로 변경:</strong> 소요시간 <span class="mono">3.0 s</span> (중도 취소 불가). 200 m 통과 시점까지 3차로 완전 정착 필수.</li>
+              <li><strong>주변 차량:</strong> IDM 추종 + 확률적 차로 변경 + <strong>1.0초 인간 반응 지연</strong>(갑작스런 끼어들기 시 즉시 제동 불가).</li>
+              <li><strong>데이터셋:</strong> 총 <strong>2,000개</strong> 시나리오(seed 15500512) · 상황별 학습 300 / 평가 100 층화 분할(학습 1,500 / Gate Test 500).</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3>곱셈식 평가 점수 & 판정 기준 (<span class="mono">JudgeConfig</span>)</h3>
+            <div class="callout gold" style="margin-bottom: 10px; padding: 10px 14px; font-family: var(--font-mono); font-size: 0.84rem;">
+              Score = Safety × Exit × (0.5 + 0.5 × TimeEff)
+            </div>
+            <ul class="corp-list">
+              <li><strong>Safety:</strong> 정상 <span class="mono">1.0</span> · 위험 변경(간격 &lt;3m 또는 요구감속 &gt;3 m/s²) / 단속 위반 <span class="mono">0.2</span> · 충돌 <span class="mono">0.0</span>.</li>
+              <li><strong>Exit:</strong> 출구 3차로 정착 <span class="mono">1.0</span> · 출구 놓침 / 시간 초과 <span class="mono">0.3</span>.</li>
+              <li><strong>TimeEff:</strong> 기준 시각 대비 지연 0~20초를 1.0~0.0 선형 환산.</li>
+              <li><strong>학습 보상 정렬:</strong> 성공(+5~+9) &gt; 놓침(≈+1) &gt; 위험/위반(음수) &gt; 충돌(-15)으로 할인율이 순서를 뒤집지 못하게 설계.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 5: THREE.JS DEMO #1 — 5 SCENARIOS 3D EXPLORER              -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 65초] [데모 조작] 팀에서 확정한 5가지 주행 상황을 직접 Three.js 3D 시뮬레이터로 구현했습니다. 상단 버튼으로 5개 시나리오를 실시간 전환해 보겠습니다. A 원활은 기본 교통 흐름이고, B 정체는 2·3차로가 5~10m/s로 막히며 주변 차량이 1/3 확률로 이탈(청록), 양보(초록), 경쟁(빨강) 성향을 보입니다. C 사고 차로는 2·3차로 중 일부 구간이 정차 차량으로 막혀 상류 차량이 강제 이탈합니다. D 단속 구간은 출구 앞 차로변경 금지 구역이 있으며 자차는 인지 지점에서야 알게 됩니다. 마지막 E 저속 군집은 12m 대형 트럭 4~7대가 2차로를 길게 막고 달리는 난이도 높은 상황입니다. 마우스 드래그나 시점 버튼으로 3D 각도를 바꿀 수 있습니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a" style="margin-bottom: 12px;">
+          <div class="slide-kicker">02 · Interactive 3D Scenario Explorer (Three.js)</div>
+          <h2>5대 주행 시나리오 3D 시뮬레이터</h2>
+          <p class="lead">버튼으로 A–E 시나리오와 카메라 시점을 전환하며 도로 물리 환경을 실시간 확인 (드래그로 시점 회전)</p>
+        </div>
+
+        <div class="two-col-6040 a">
+          <div class="sim-shell" onclick="event.stopPropagation()">
+            <div class="sim-toolbar">
+              <div class="sim-btn-group" id="sc-btns">
+                <button class="sim-btn active" data-sc="free">A 원활</button>
+                <button class="sim-btn" data-sc="jam">B 정체</button>
+                <button class="sim-btn" data-sc="accident">C 사고 차로</button>
+                <button class="sim-btn" data-sc="cctv">D 단속 구간</button>
+                <button class="sim-btn" data-sc="platoon">E 저속 군집</button>
+              </div>
+              <div class="sim-btn-group">
+                <button class="sim-btn gold active" data-cam="chase" id="sc-cam-chase">3D 추적</button>
+                <button class="sim-btn gold" data-cam="iso" id="sc-cam-iso">아이소</button>
+                <button class="sim-btn gold" data-cam="top" id="sc-cam-top">탑다운</button>
+                <button class="sim-btn" id="sc-play">⏸ 일시정지</button>
+                <button class="sim-btn" id="sc-reset">↺</button>
+              </div>
+            </div>
+            <div class="sim-stage" id="stage-sc" style="height: 360px;">
+              <div class="sim-hud" id="hud-sc">
+                <span>시나리오: <strong>A 원활</strong></span>
+                <span id="hud-sc-x">x = 0.0 m</span>
+                <span id="hud-sc-v">v = 19.0 m/s</span>
+              </div>
+              <div class="sim-hud-badge" id="hud-sc-tag">Three.js WebGL 3D</div>
+            </div>
+            <div class="sim-legend">
+              <span><i class="leg-dot" style="background:#1e3a5f; border:1px solid #c8a45c;"></i>자차 (Ego)</span>
+              <span><i class="leg-dot" style="background:#7b8fa6;"></i>일반 차량</span>
+              <span><i class="leg-dot" style="background:#2e7d32;"></i>양보</span>
+              <span><i class="leg-dot" style="background:#c53030;"></i>경쟁/사고</span>
+              <span><i class="leg-dot" style="background:#0f766e;"></i>이탈</span>
+              <span><i class="leg-dot" style="background:#d97706;"></i>12m 트럭 군집</span>
+            </div>
+          </div>
+
+          <div class="panel" id="sc-spec-panel" style="min-height: 444px; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 id="sc-spec-title" style="margin:0;">A. 원활 (Free Flow)</h3>
+                <span class="badge badge-navy" id="sc-spec-count">Train 300 / Test 100</span>
+              </div>
+              <p id="sc-spec-summary" style="font-size:0.9rem; color:var(--text-secondary); line-height:1.55; margin-bottom:12px;">
+                교통량이 적고 차로별 자유 흐름 속도가 유지되는 기본 시나리오입니다.
+              </p>
+              <ul class="corp-list" id="sc-spec-bullets">
+                <li><strong>차간 간격:</strong> 60–120 m (차로별 속도 14–21 m/s)</li>
+                <li><strong>주변 차로변경:</strong> 0.02회/초 (20초 평균 1.18회 실행)</li>
+                <li><strong>핵심 과제:</strong> 고속 주행 중 200 m 이전 2회 차로변경을 지체 없이 완료</li>
+                <li><strong>대조군 vs PPO:</strong> 성공 79 → <strong>97 / 100</strong> (점수 0.852 → 0.979)</li>
+              </ul>
+            </div>
+
+            <div class="callout gold" style="font-size:0.82rem; padding:10px 12px;">
+              <strong>시뮬레이션 현실성 (<span class="mono">synth.py</span>):</strong> 모든 차량의 초기 속도는 선행차 뒤 5 m/s² 감속으로 정지 가능한 안전한 값으로 초기화되며, 자차는 주변 차량의 성향·의도·인지 전 단속 구간을 관측할 수 없습니다.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 6: OBSERVATION, ACTION & SAFETY SHIELD                     -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 50초] 정책 네트워크의 입력과 출력, 그리고 핵심 안전장치인 Safety Rule을 설명하겠습니다. 관측은 자차 기준 32차원 벡터로 구성되며, 미래 위치나 주변 운전자 성향은 의도적으로 숨겨 현재 위치와 속도만으로 3초 뒤 차로 변경을 판단해야 합니다. 행동은 유지·우·좌 3가지 차로 명령과 감속·유지·가속 3가지 종방향 명령의 조합 총 9개입니다. 오른쪽의 안전 규칙 마스크는 매 0.1초마다 정책과 시뮬레이터 사이에서 (a) 향후 4초 내 위험 차로 변경, (b) 인지된 CCTV 단속 구간 내 횡단, (c) 전방 2m 여유 미확보 가속을 원천 차단하며, Action 0인 '차로 유지 + 감속'은 항상 남겨 Fail-safe를 보장합니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a">
+          <div class="slide-kicker">03 · Policy Interface & Safety Architecture</div>
+          <h2>32차원 관측 · 9개 이산 행동 & 안전 규칙 쉴드</h2>
+          <p class="lead">부분 관측(Partial Observability) 하에서 물리 기반 3대 안전 규칙이 매 0.1초 비안전 행동을 마스킹</p>
+        </div>
+
+        <div class="two-col a">
+          <div class="panel">
+            <h3>32차원 자차 중심 관측 (<span class="mono">gostop3/obs.py</span>)</h3>
+            <table class="corp-table" style="margin-bottom: 14px;">
+              <thead>
+                <tr><th>구분</th><th>차원</th><th>포함 특성 (정규화)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>자차 상태</strong></td><td class="mono">7</td><td>속도, 횡방향 오프셋, 변경 중/진행률/방향, 남은 차로 수, 총 차로</td></tr>
+                <tr><td><strong>출구 거리</strong></td><td class="mono">1</td><td>분리대(<span class="mono">x_exit = 200 m</span>)까지 남은 거리</td></tr>
+                <tr><td><strong>단속 구간</strong></td><td class="mono">2</td><td>인지 여부(0/1), 인지된 마감 지점(<span class="mono">x_cctv</span> 또는 <span class="mono">x_exit</span>) 거리</td></tr>
+                <tr><td><strong>좌·현·우 차로</strong></td><td class="mono">7×3</td><td>차로 존재, 전/후방 최근접 차량 유무·범퍼 간격·접근 속도</td></tr>
+                <tr><td><strong>경과 시간</strong></td><td class="mono">1</td><td>에피소드 경과 비율 (<span class="mono">t / 90 s</span>)</td></tr>
+              </tbody>
+            </table>
+            <div class="callout" style="padding:10px 14px; font-size:0.84rem;">
+              <strong>9개 이산 행동 (<span class="mono">idx = lane × 3 + speed</span>):</strong><br>
+              차로 <span class="mono">{유지(0), 우측(1), 좌측(2)}</span> × 가속 <span class="mono">{-3.0, 0.0, +1.5 m/s²}</span>
+            </div>
+          </div>
+
+          <div class="panel" style="border-top: 4px solid var(--accent-gold);">
+            <h3>3대 안전 규칙 마스크 (<span class="mono">gostop3/safety.py</span>)</h3>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:12px;">
+              정책 출력 logits에 매 0.1초 마스크를 적용(<span class="mono">-1e9</span>)하여 학습(<span class="mono">--mask-train</span>)과 평가 모두 일관된 허용 행동 집합 위에서 동작
+            </p>
+            <ul class="corp-list">
+              <li>
+                <strong style="color:var(--danger);">Rule (a) 위험 차로 변경 차단:</strong>
+                현재 속도 등속 가정 시 향후 <strong>4.0초</strong>(변경 3s + 판정창 1s) 내 목표 차로 전·후방 간격 &lt; <span class="mono">3.0 m</span> 또는 후방 차량 요구감속 &gt; <span class="mono">3.0 m/s²</span>(반응 1s, 여유 2m)이면 해당 차로 변경 금지.
+              </li>
+              <li>
+                <strong style="color:var(--warn);">Rule (b) 단속 구간 위반 차단:</strong>
+                인지 지점 통과 후, 차선 횡단 시점(<span class="mono">t + 1.5 s</span>)의 예상 위치가 <span class="mono">x_cctv</span> 이후면 좌·우 변경 금지.
+              </li>
+              <li>
+                <strong style="color:var(--accent);">Rule (c) 전방 추돌 방지:</strong>
+                1스텝(0.1s) 가속 후 <span class="mono">-3.0 m/s²</span> 제동 시 현재 차로 선행차 뒤 <span class="mono">2.0 m</span> 여유를 못 남기는 가속 명령 금지.
+              </li>
+              <li>
+                <strong style="color:var(--ok);">Fail-Safe 보장:</strong> Action 0 (<span class="mono">차로 유지 + 감속 -3.0</span>)은 항상 허용.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 7: THREE.JS DEMO #2 — REAL-TIME 3D SAFETY SHIELD           -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 60초] [데모 조작] 안전 규칙 쉴드가 실제로 어떻게 작동하는지 Three.js 3D 센서 뷰와 실시간 3x3 행동 마스크 행렬로 확인해 보겠습니다. 왼쪽 3D 화면에서 자차가 주변 6개 슬롯의 차량 간격과 접근 속도를 측정하며, 오른쪽 3x3 매트릭스는 gostop3/safety.py의 수식을 그대로 실행해 실시간으로 허용(초록)과 차단(빨강)을 표시합니다. '측면 고속 접근'을 누르면 3차로 후방 고속 차량 때문에 우측 변경 3개 행동이 Rule (a)로 즉시 빨갛게 차단되고, 'CCTV 접근'에서는 Rule (b)가 양쪽 차로 변경을 막고, '전방 급감속'에서는 Rule (c)가 가속과 유지를 막고 Action 0 감속만 남기는 것을 바로 보실 수 있습니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a" style="margin-bottom: 12px;">
+          <div class="slide-kicker">03 · Interactive 3D Safety Shield Demo (Three.js)</div>
+          <h2>실시간 3D 안전 규칙 쉴드 & 9-Action 마스크 시뮬레이터</h2>
+          <p class="lead"><span class="mono">gostop3/safety.py</span> 판정식을 브라우저에서 매 프레임 실시간 계산하여 차단 원인을 시각화</p>
+        </div>
+
+        <div class="two-col-6040 a">
+          <div class="sim-shell" onclick="event.stopPropagation()">
+            <div class="sim-toolbar">
+              <div class="sim-btn-group" id="sh-btns">
+                <button class="sim-btn active" data-preset="side">1. 측면 고속 접근 (Rule a)</button>
+                <button class="sim-btn" data-preset="cctv">2. CCTV 접근 (Rule b)</button>
+                <button class="sim-btn" data-preset="front">3. 전방 급감속 (Rule c)</button>
+                <button class="sim-btn" data-preset="clear">4. 안전 틈새 (ALL OK)</button>
+              </div>
+              <div class="sim-btn-group">
+                <button class="sim-btn" id="sh-play">⏸ 일시정지</button>
+              </div>
+            </div>
+            <div class="sim-stage" id="stage-shield" style="height: 356px;">
+              <div class="sim-hud" id="hud-sh">
+                <span id="hud-sh-v">Ego v = 18.0 m/s</span>
+                <span id="hud-sh-fg">전방 간격: -- m</span>
+                <span id="hud-sh-rg">우측 후방: -- m</span>
+              </div>
+              <div class="sim-hud-badge" id="hud-sh-status">SHIELD ACTIVE</div>
+            </div>
+            <div class="sim-legend">
+              <span><i class="leg-dot" style="background:#276749;"></i>안전 센서 빔</span>
+              <span><i class="leg-dot" style="background:#c53030;"></i>위험/차단 감지 빔</span>
+              <span><i class="leg-dot" style="background:#c8a45c;"></i>4초 예측 안전 궤적</span>
+            </div>
+          </div>
+
+          <div class="panel" style="min-height: 440px; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <h3>실시간 9-Action 마스크 행렬</h3>
+              <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:6px;">
+                매 0.1초 <span class="mono">allowed_actions(obs, cfg)</span> 계산 결과
+              </p>
+              <div class="mask-grid" id="mask-grid">
+                <div class="mask-hdr">차로 \ 가속</div>
+                <div class="mask-hdr">-3.0 (감속)</div>
+                <div class="mask-hdr">0.0 (유지)</div>
+                <div class="mask-hdr">+1.5 (가속)</div>
+
+                <div class="mask-row-lbl">유지 (0)</div>
+                <div class="mask-cell ok" id="mc-0">OK (Safe)</div>
+                <div class="mask-cell ok" id="mc-1">OK</div>
+                <div class="mask-cell ok" id="mc-2">OK</div>
+
+                <div class="mask-row-lbl">우측 (1)</div>
+                <div class="mask-cell ok" id="mc-3">OK</div>
+                <div class="mask-cell ok" id="mc-4">OK</div>
+                <div class="mask-cell ok" id="mc-5">OK</div>
+
+                <div class="mask-row-lbl">좌측 (2)</div>
+                <div class="mask-cell ok" id="mc-6">OK</div>
+                <div class="mask-cell ok" id="mc-7">OK</div>
+                <div class="mask-cell ok" id="mc-8">OK</div>
+              </div>
+
+              <div class="panel-white" style="padding:12px 14px; font-family:var(--font-mono); font-size:0.76rem; line-height:1.65;" id="sh-telemetry">
+                <div><strong>[Rule a]</strong> 우측 후방 요구감속: <span id="tel-decel">0.00</span> m/s² (한계 3.0)</div>
+                <div><strong>[Rule b]</strong> CCTV 마감 여유: <span id="tel-cctv">N/A</span></div>
+                <div><strong>[Rule c]</strong> 전방 정지 여유: <span id="tel-stop">+20.0</span> m (한계 2.0)</div>
+              </div>
+            </div>
+
+            <div class="callout" style="font-size:0.8rem; padding:10px 12px;" id="sh-note">
+              우측 후방 차량이 빠르게 접근 중일 때, 4초 호라이즌 검사(Rule a)가 우측 차로 변경 3개 행동을 사전 차단합니다.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 8: 2-STAGE TRAINING PIPELINE OVERVIEW                      -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 45초] 이제 어떻게 정책을 학습했는지 전체 4단계 파이프라인을 말씀드리겠습니다. 순수 강화학습을 처음부터 돌리면 차로 변경과 출구 진입의 희소 보상 때문에 탐색이 매우 비효율적입니다. 그래서 먼저 1,500개 학습 시나리오마다 세 팀원의 정답 궤적 중 최고를 골라 평균 0.9918점, 위반 0건의 고품질 데이터셋 20만 행을 만들었습니다. 2단계로 256x2 MLP로 BC를 학습한 뒤, 실패 지점에서 플래너가 2초마다 이어받아 라벨을 보강하는 DAgger를 2라운드 수행해 32.8만 행까지 확장했습니다. 3단계로 가장 성능이 좋은 round2.pt에서 PPO를 2천만 스텝 미세조정하고, 마지막 4단계에서 미사용 Test 500개로 단 한 번 Gate 평가를 수행했습니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a">
+          <div class="slide-kicker">04 · Training Pipeline Architecture</div>
+          <h2>학습 전략: 정답 궤적 → BC + DAgger → PPO → Gate</h2>
+          <p class="lead">모방학습으로 안전한 주행 사전지식(Prior)을 확보하고, PPO로 폐루프 장기 의사결정을 최적화</p>
+        </div>
+
+        <div class="steps a">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <div class="step-title">정답 궤적 구축</div>
+            <div class="step-desc">
+              학습 시나리오 1,500개마다 3팀 결과(팀원 A 1,389 + 플래너 93 + 팀원 B 18) 중 최고 궤적 선별.<br>
+              seed 42 재생 검증 오차 &lt;5e-5, 위반·마스크 차단 0건.
+            </div>
+            <div class="step-metric">1,500/1,500 성공 · 점수 0.9918<br>202,050행 (32-dim obs)</div>
+          </div>
+          <div class="step-arrow">→</div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <div class="step-title">BC + DAgger (2R)</div>
+            <div class="step-desc">
+              256×2 MLP, 마스크 적용 Cross-Entropy 학습.<br>
+              실패·저득점 시나리오에서 2초마다 플래너(Random 64 + CEM 2×48)가 이어받아 첫 2초 라벨 누적.
+            </div>
+            <div class="step-metric">데이터 181.6K → 328.1K행<br>RTX A6000 · 54분 소요</div>
+          </div>
+          <div class="step-arrow">→</div>
+          <div class="step-card gold-top">
+            <div class="step-num" style="background:var(--accent-gold); color:#1e2736;">03</div>
+            <div class="step-title">PPO 미세조정</div>
+            <div class="step-desc">
+              <span class="mono">round2.pt</span> 초기화, <span class="mono">--mask-train</span> 켜고 자유 교통 seed(<span class="mono">fresh_draws</span>)로 과적합 방지.<br>
+              Critic Warm-up 20회 버그 수정 후 20M steps 학습.
+            </div>
+            <div class="step-metric">Train 1,168 → 1,441/1,500<br>점수 0.783 → 0.941 (27.8분)</div>
+          </div>
+          <div class="step-arrow">→</div>
+          <div class="step-card">
+            <div class="step-num">04</div>
+            <div class="step-title">Single-Shot Gate</div>
+            <div class="step-desc">
+              학습·튜닝 중 단 한 번도 열지 않은 Test 500개(상황별 100개)를 대조군과 동일 조건(seed 0, argmax)으로 1회 최종 검증.
+            </div>
+            <div class="step-metric">Test 472/500 (94.4%)<br>점수 0.9240 · Gate 9/9 PASS</div>
+          </div>
+        </div>
+
+        <div class="panel a" style="margin-top: 20px;">
+          <h3>정답 궤적 데이터셋 품질 (<span class="mono">data/expert_train_seed42_best3.npz</span>)</h3>
+          <table class="corp-table">
+            <thead>
+              <tr><th>상황</th><th>성공 / 전체</th><th>평균 점수</th><th>최저 점수</th><th>0.99 이상 시나리오</th><th>충돌·위반·차단 라벨</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>A 원활</td><td class="mono">300 / 300</td><td class="mono">1.0000</td><td class="mono">1.000</td><td class="mono">300 (100%)</td><td class="mono">0</td></tr>
+              <tr><td>B 정체</td><td class="mono">300 / 300</td><td class="mono">0.9947</td><td class="mono">0.847</td><td class="mono">272 (90.7%)</td><td class="mono">0</td></tr>
+              <tr><td>C 사고 차로</td><td class="mono">300 / 300</td><td class="mono">0.9807</td><td class="mono">0.799</td><td class="mono">203 (67.7%)</td><td class="mono">0</td></tr>
+              <tr><td>D 단속 구간</td><td class="mono">300 / 300</td><td class="mono">0.9983</td><td class="mono">0.939</td><td class="mono">283 (94.3%)</td><td class="mono">0</td></tr>
+              <tr><td>E 저속 군집</td><td class="mono">300 / 300</td><td class="mono">0.9853</td><td class="mono">0.882</td><td class="mono">187 (62.3%)</td><td class="mono">0</td></tr>
+              <tr class="row-hl"><td>전체 합계</td><td class="mono">1,500 / 1,500</td><td class="mono">0.9918</td><td class="mono">0.799</td><td class="mono">1,245 (83.0%)</td><td class="mono">0 (완전 무결성)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 9: STAGE 1 — BC + DAGGER & ROUND SELECTION                 -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 50초] 1단계 BC+DAgger에서 중요한 의사결정이 있었습니다. 자동 스크립트는 검증 150개·단일 seed 42 점수만 보고 round 1(0.7856)을 best.pt로 골랐습니다. 하지만 150개 단일 시드는 시나리오 1개만 바뀌어도 0.007씩 흔들리는 노이즈가 컸습니다. 그래서 test 세트는 건드리지 않고 세 가지 추가 기준—미사용 교통 seed 1~9 검증, 학습 1,350개 성능, 그리고 PPO가 실제로 롤아웃을 시작하는 '확률적 행동 샘플링'—으로 재평가했습니다. 결과적으로 round 2가 모든 기준에서 압도적으로 우수했고, 특히 PPO 시작 조건인 확률적 주행 성공률이 76%에서 92.7%까지 뛰어올라 round2.pt를 PPO 초기값으로 확정했습니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a">
+          <div class="slide-kicker">04 · Stage 1: Imitation Learning</div>
+          <h2>BC + DAgger 진행 및 PPO 초기 모델(<span class="mono">round2.pt</span>) 선정</h2>
+          <p class="lead">단일 Seed 검증 노이즈를 검증하고, 다각도 기준(미사용 Seed · 확률적 정책)으로 최적 초기값 확정</p>
+        </div>
+
+        <div class="two-col-5545 a">
+          <div>
+            <table class="corp-table" style="margin-bottom: 14px;">
+              <thead>
+                <tr><th>평가 기준 (모두 안전 규칙 ON, Test 미사용)</th><th>Round 0 (BC)</th><th>Round 1 (best.pt)</th><th>Round 2 (선정)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>학습 데이터 행 (차로변경 라벨)</td><td class="mono">181.6K (2,700)</td><td class="mono">243.9K (3,397)</td><td class="mono"><strong>328.1K (4,611)</strong></td></tr>
+                <tr><td>A. 검증 150, seed 42 (단일, 선택용)</td><td class="mono">111 / 0.779</td><td class="mono">115 / <strong>0.786</strong></td><td class="mono">116 / 0.780</td></tr>
+                <tr><td>B. 검증 150, <strong>미사용 seed 1–9 평균</strong></td><td class="mono">111.4 / 0.787</td><td class="mono">112.4 / 0.772</td><td class="mono"><strong>118.2 / 0.792</strong></td></tr>
+                <tr><td>C. 학습 1,350 (seed 42/1/2 평균)</td><td class="mono">880 / 0.722</td><td class="mono">1,007 / 0.776</td><td class="mono"><strong>1,068 / 0.787</strong></td></tr>
+                <tr class="row-hl"><td>D. 검증 150, <strong>확률적 샘플링 (PPO 시작점)</strong></td><td class="mono">76.0% (0.792)</td><td class="mono">87.0% (0.863)</td><td class="mono" style="color:var(--ok);">92.7% (0.892)</td></tr>
+              </tbody>
+            </table>
+
+            <!-- Mini visual bar progression for Criterion D -->
+            <div class="panel">
+              <h3>PPO 시작 조건(확률적 행동, seed 1–9) 성공률 상승</h3>
+              <div class="hbar-list">
+                <div class="hbar-row">
+                  <div class="hbar-name">Round 0 (BC)</div>
+                  <div class="hbar-track"><div class="hbar-fill" style="width:76%;"></div></div>
+                  <div class="hbar-val">76.0%</div>
+                </div>
+                <div class="hbar-row">
+                  <div class="hbar-name">Round 1 (+DAgger 1)</div>
+                  <div class="hbar-track"><div class="hbar-fill" style="width:87%; background:#4a6fa5;"></div></div>
+                  <div class="hbar-val">87.0%</div>
+                </div>
+                <div class="hbar-row">
+                  <div class="hbar-name">Round 2 (+DAgger 2)</div>
+                  <div class="hbar-track"><div class="hbar-fill ours" style="width:92.7%;"></div></div>
+                  <div class="hbar-val" style="color:var(--ok);">92.7%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="border-top: 4px solid var(--accent-gold);">
+            <h3>왜 <span class="mono">best.pt</span>(R1) 대신 <span class="mono">round2.pt</span>인가?</h3>
+            <ul class="corp-list">
+              <li><strong>단일 Seed 노이즈 확인:</strong> Round 1의 seed 42 점수(0.786)는 미사용 seed 1–9 범위(0.754–0.788)의 최상단으로 통계적 행운이었습니다.</li>
+              <li><strong>실패 원인 뚜렷한 감소 (학습 1,350):</strong> Round 0→2에서 출구 놓침 <span class="mono">347 → 205</span>, 위험 변경 <span class="mono">97 → 24</span>로 일반화된 개선(seed 1·2에서도 동일).</li>
+              <li><strong>DAgger 탐색 효율 분석:</strong> DAgger 1의 56% 성공률은 플래너 결함이 아니라 이미 위험 변경 완료(500개) 또는 200m 60m 이내 진입(1,205개) 등 복구 불가 지점이 섞였기 때문이며, DAgger 2에서는 <strong>80%</strong>로 상승.</li>
+              <li><strong>남은 과제 → PPO로 해결:</strong> Round 2는 정체(0.726→0.855)에서 크게 개선됐으나 저속 군집·사고 차로와 시간 초과(30건)는 PPO 강화학습으로 돌파.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 10: STAGE 2 — PPO LEARNING CURVE & CRITIC WARMUP FIX       -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 55초] 2단계 PPO 학습 과정과 중요한 코드 버그 수정 사례입니다. 기존 코드의 --critic-warmup 옵션은 처음 20번 반복 동안 actor를 고정하고 critic만 학습하려는 목적이었으나, 손실 함수에 엔트로피 보너스가 그대로 남아 Adam 옵티마이저가 640회 동안 BC 정책을 무작위로 망가뜨리는 결함이 있었습니다. 오른쪽 코드처럼 warm-up 중에는 actor 관련 항을 완전히 제외하도록 수정하고 단위 테스트 2개를 추가해 검증했습니다. 왼쪽 실제 20M 스텝 학습 곡선을 보시면 0~20회 구간에서 점수가 0.783으로 소수점까지 완벽히 고정되었고, actor 해제 직후 잠시 하락했다가 안정적으로 반등해 610회 최종 0.9411, 학습 시나리오 성공률 96.1%까지 수렴했습니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a">
+          <div class="slide-kicker">04 · Stage 2: PPO Fine-Tuning & Bug Fix</div>
+          <h2>PPO 학습 곡선(20M Steps) & Critic Warm-up 결함 수정</h2>
+          <p class="lead">자유 교통 seed(<span class="mono">fresh_draws</span>) · 마스킹 ON · RTX A6000 27.8분 학습 (611 iters, 512 envs × 64 steps)</p>
+        </div>
+
+        <div class="two-col-5545 a">
+          <!-- Interactive/Crisp SVG PPO Curve from real ppo_bc_dagger_r2.log.json -->
+          <div class="panel-white" style="padding: 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h3 style="margin:0;">실제 PPO 학습 평가 곡선 (Train 1,500개, 61 Eval Points)</h3>
+              <span class="badge badge-pass">0.783 → 0.941</span>
+            </div>
+            <svg id="ppo-curve-svg" viewBox="0 0 580 265" style="width:100%; height:auto; display:block;"></svg>
+            <div style="display:flex; gap:16px; justify-content:center; font-size:0.78rem; color:var(--text-secondary); margin-top:6px;">
+              <span><i class="leg-dot" style="background:#1e3a5f;"></i>평균 점수 (0~1)</span>
+              <span><i class="leg-dot" style="background:#c8a45c;"></i>성공률 (0~100%)</span>
+              <span><i class="leg-dot" style="background:#b82c2c;"></i>충돌+위험 비율 (%)</span>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="code-container">
+              <div class="code-header">
+                <span class="code-dot red"></span>
+                <span class="code-dot yellow"></span>
+                <span class="code-dot green"></span>
+                <span class="code-filename">gostop_v3/gostop3/ppo.py — Critic Warm-up Fix</span>
+              </div>
+              <pre><code class="language-python"># 수정 전: warm-up 중에도 -ent_coef * ent가 actor를 640회 업데이트
+# 수정 후: policy_frozen 동안 actor 항 완전 제거
+if policy_frozen:
+    loss = vf_coef * loss_v
+else:
+    loss = vf_coef * loss_v - ent_coef * ent.mean() + loss_pi</code></pre>
+            </div>
+
+            <div class="panel" style="padding:14px 16px;">
+              <h3>핵심 검증 & 학습 동향</h3>
+              <ul class="corp-list" style="margin:0;">
+                <li><strong>단위 테스트 검증 (<span class="mono">27 passed</span>):</strong> Warm-up 중 actor 가중치가 비트 단위로 불변임을 검증(수정 전 2회 만에 최대 <span class="mono">7.2e-4</span> 이동).</li>
+                <li><strong>안정적 PPO 업데이트:</strong> <span class="mono">approx_kl ≤ 0.0042</span>, clip 비율 ≤ 4.3%, lr <span class="mono">1e-4 → 0</span> 선형 감쇠.</li>
+                <li><strong>출구 놓침 대폭 해소:</strong> 학습 1,500개 기준 출구 놓침 <span class="mono">235 → 32건</span>, 충돌 <span class="mono">27 → 12건</span>, 위험 변경 <span class="mono">36 → 15건</span>.</li>
+                <li><strong>자유 Seed 선택:</strong> 고정 시드 시 시나리오당 71회 암기 위험 → 매 에피소드 새 교통 드로우로 일반화 확보.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 11: FINAL GATE RESULTS (9/9 PASS & POLICY COMPARISON)      -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 55초] 이제 단 한 번 수행한 Test 500개 Gate 평가 결과를 보여드리겠습니다. 왼쪽 표는 설계 문서 r2의 Gate 9개 판정 항목 그대로입니다. 대조군 재측정 수치가 설계 문서와 완벽히 일치함을 먼저 확인했고, PPO + 안전 규칙은 성공 217에서 472, 점수 0.5447에서 0.9240, 위험 변경 86에서 11, 충돌 65에서 3, 단속 위반 12에서 0, 출구 놓침+시간 초과 190에서 16으로 9개 기준을 모두 통과했습니다. 오른쪽 차트는 전체 6개 정책 비교입니다. 규칙 기반 최강 참고선인 '간격 맞춤 규칙'(0.694)도 압도적으로 넘어섰으며, 맨 아래 진단용 '규칙 없는 PPO'는 0.361·충돌 261건으로 마스크와 한 쌍으로 운용해야 함이 수치로 증명됩니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a">
+          <div class="slide-kicker">05 · Final Gate Evaluation (Test 500)</div>
+          <h2>최종 Gate 9개 항목 전원 통과 & 전체 정책 비교</h2>
+          <p class="lead">2026-12-01 단 1회 평가 (<span class="mono">python lab.py compare --model runs/ppo_bc_dagger_r2.pt</span>, seed 0, argmax)</p>
+        </div>
+
+        <div class="two-col-5545 a">
+          <div>
+            <table class="corp-table">
+              <thead>
+                <tr><th>Gate 판정 항목</th><th>대조군</th><th>PPO + 안전규칙</th><th>판정</th></tr>
+              </thead>
+              <tbody>
+                <tr class="row-hl"><td>성공 시나리오 (/500)</td><td class="mono">217</td><td class="mono"><strong>472 (94.4%)</strong></td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr class="row-hl"><td>평균 종합 점수</td><td class="mono">0.5447</td><td class="mono"><strong>0.9240</strong></td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr><td>위험 차로 변경</td><td class="mono">86</td><td class="mono"><strong>11</strong> (-87%)</td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr><td>책임 충돌 시나리오</td><td class="mono">65</td><td class="mono"><strong>3</strong> (-95%)</td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr><td>전체 충돌 시나리오</td><td class="mono">65</td><td class="mono"><strong>3</strong> (-95%)</td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr><td>단속 구간 위반</td><td class="mono">12</td><td class="mono"><strong>0</strong> (-100%)</td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr><td>출구 놓침 + 시간 초과</td><td class="mono">190 (184+6)</td><td class="mono"><strong>16</strong> (15+1)</td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr><td>상황별 성공 A–E (/100)</td><td class="mono">79/37/19/42/40</td><td class="mono"><strong>97/93/91/96/95</strong></td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr><td>공통성공(212) 시간효율</td><td class="mono">0.964</td><td class="mono"><strong>0.974</strong></td><td><span class="badge badge-pass">PASS</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="panel">
+              <h3>전체 6개 정책 평균 점수 비교 (Test 500)</h3>
+              <div class="hbar-list">
+                <div class="hbar-row">
+                  <div class="hbar-name" style="color:var(--accent); font-weight:800;">PPO + 안전 규칙</div>
+                  <div class="hbar-track"><div class="hbar-fill ours" style="width:92.4%;"></div></div>
+                  <div class="hbar-val">0.924</div>
+                </div>
+                <div class="hbar-row">
+                  <div class="hbar-name">간격 맞춤 규칙 (참고)</div>
+                  <div class="hbar-track"><div class="hbar-fill" style="width:69.4%; background:#4a6fa5;"></div></div>
+                  <div class="hbar-val">0.694</div>
+                </div>
+                <div class="hbar-row">
+                  <div class="hbar-name">현재 간격 (대조군)</div>
+                  <div class="hbar-track"><div class="hbar-fill ctrl" style="width:54.5%;"></div></div>
+                  <div class="hbar-val">0.545</div>
+                </div>
+                <div class="hbar-row">
+                  <div class="hbar-name">예측 간격 규칙 (참고)</div>
+                  <div class="hbar-track"><div class="hbar-fill" style="width:46.9%;"></div></div>
+                  <div class="hbar-val">0.469</div>
+                </div>
+                <div class="hbar-row">
+                  <div class="hbar-name" style="color:var(--danger);">PPO 규칙 없음 (진단)</div>
+                  <div class="hbar-track"><div class="hbar-fill warn" style="width:36.1%;"></div></div>
+                  <div class="hbar-val" style="color:var(--danger);">0.361</div>
+                </div>
+                <div class="hbar-row">
+                  <div class="hbar-name">차로 유지 (참고선)</div>
+                  <div class="hbar-track"><div class="hbar-fill" style="width:30.0%; opacity:0.55;"></div></div>
+                  <div class="hbar-val">0.300</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="callout warn" style="font-size:0.84rem;">
+              <strong>주의 — "규칙 없는 PPO(166/500, 충돌 261)" 해석:</strong><br>
+              <span class="mono">--mask-train</span> 학습 시 차단 행동의 확률은 학습되지 않으므로, 마스크만 떼면 학습 안 된 logit이 argmax로 튀어나옵니다. <strong>PPO와 안전 규칙은 분리 불가한 단일 정책</strong>으로 운용됩니다.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 12: PER-SITUATION BREAKTHROUGH (A-E)                       -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 50초] 5가지 상황별(각 Test 100개) 성능 변화를 자세히 보겠습니다. 모든 상황에서 성공률이 91% 이상에 도달했습니다. 특히 대조군이 19%로 무너지던 'C 사고 차로'에서 91%로 무려 72%p 급등했고, 충돌도 46건에서 1건으로 줄었습니다. 'B 정체'는 37%에서 93%로, 'E 저속 군집'은 40%에서 95%로, 'D 단속 구간'은 위반 0건과 함께 42%에서 96%로 올라섰습니다. 아래 짝 비교(Paired Matrix)를 보면 대조군이 실패한 283개 중 260개를 PPO+안전규칙이 성공으로 뒤집었고, 반대로 대조군만 성공한 역전 케이스는 단 5건뿐이었습니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a">
+          <div class="slide-kicker">05 · Per-Situation Analysis (A–E)</div>
+          <h2>5대 상황별 성능 돌파 및 시나리오 짝 비교</h2>
+          <p class="lead">전 상황 성공률 91–97% 달성 · 특히 사고 차로(+72%p), 정체(+56%p), 저속 군집(+55%p)에서 압도적 도약</p>
+        </div>
+
+        <div class="two-col-5545 a" style="margin-bottom: 16px;">
+          <!-- Grouped Bar Chart SVG -->
+          <div class="panel-white" style="padding: 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <h3 style="margin:0;">상황별 주행 성공률 비교 (Test 각 100개)</h3>
+              <div style="font-size:0.75rem; color:var(--text-secondary);">
+                <i class="leg-dot" style="background:#cf6f36;"></i>대조군 &nbsp;
+                <i class="leg-dot" style="background:#1e3a5f;"></i>PPO + 안전규칙
+              </div>
+            </div>
+            <svg id="sit-chart-svg" viewBox="0 0 560 245" style="width:100%; height:auto; display:block;"></svg>
+          </div>
+
+          <div class="panel">
+            <h3>상황별 상세 성과 (대조군 → PPO + 안전규칙)</h3>
+            <table class="corp-table">
+              <thead>
+                <tr><th>상황 (100개)</th><th>성공</th><th>평균 점수</th><th>핵심 개선</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>A 원활</strong></td><td class="mono">79 → <strong>97</strong></td><td class="mono">0.852 → <strong>0.979</strong></td><td>놓침 21 → 3</td></tr>
+                <tr><td><strong>B 정체</strong></td><td class="mono">37 → <strong>93</strong></td><td class="mono">0.516 → <strong>0.924</strong></td><td>충돌 8→0 · 놓침 44→0</td></tr>
+                <tr class="row-hl"><td><strong>C 사고 차로</strong></td><td class="mono">19 → <strong>91</strong></td><td class="mono">0.272 → <strong>0.833</strong></td><td><strong>충돌 46 → 1 (+72%p)</strong></td></tr>
+                <tr><td><strong>D 단속 구간</strong></td><td class="mono">42 → <strong>96</strong></td><td class="mono">0.565 → <strong>0.967</strong></td><td><strong>위반 12 → 0</strong></td></tr>
+                <tr><td><strong>E 저속 군집</strong></td><td class="mono">40 → <strong>95</strong></td><td class="mono">0.520 → <strong>0.918</strong></td><td>충돌 11→2 · 놓침 39→3</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Paired comparison strip -->
+        <div class="kpi-grid-4 a" style="margin-bottom:0;">
+          <div class="panel-white" style="padding:12px 16px; border-left:4px solid var(--ok);">
+            <div class="mono" style="font-size:0.75rem; color:var(--text-secondary);">PPO만 성공 (개선)</div>
+            <div class="mono" style="font-size:1.55rem; font-weight:800; color:var(--ok);">260개 <span style="font-size:0.85rem;">(52.0%)</span></div>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">대조군 놓침 157·충돌 60·위험 28·위반 11 해소</div>
+          </div>
+          <div class="panel-white" style="padding:12px 16px; border-left:4px solid var(--accent);">
+            <div class="mono" style="font-size:0.75rem; color:var(--text-secondary);">둘 다 성공</div>
+            <div class="mono" style="font-size:1.55rem; font-weight:800; color:var(--accent);">212개 <span style="font-size:0.85rem;">(42.4%)</span></div>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">공통 성공 시간효율 0.964 → 0.974 향상</div>
+          </div>
+          <div class="panel-white" style="padding:12px 16px; border-left:4px solid var(--danger);">
+            <div class="mono" style="font-size:0.75rem; color:var(--text-secondary);">대조군만 성공 (역전)</div>
+            <div class="mono" style="font-size:1.55rem; font-weight:800; color:var(--danger);">5개 <span style="font-size:0.85rem;">(1.0%)</span></div>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">출구 놓침 4건(늦은 변경) + 충돌 1건(01394)</div>
+          </div>
+          <div class="panel-white" style="padding:12px 16px; border-left:4px solid var(--hint-color);">
+            <div class="mono" style="font-size:0.75rem; color:var(--text-secondary);">둘 다 실패</div>
+            <div class="mono" style="font-size:1.55rem; font-weight:800; color:var(--text-secondary);">23개 <span style="font-size:0.85rem;">(4.6%)</span></div>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">정체 위험변경 7건 등 고난도 경계 사례</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 13: THREE.JS DEMO #3 — DUAL SPLIT-SCREEN COMPARISON        -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 65초] [데모 조작] 이제 대조군과 제안 모델이 동일한 도로 상황에서 어떻게 다르게 의사결정하는지 Three.js 3D 분할 화면으로 동시 비교해 보겠습니다. 상단이 대조군(현재 간격 규칙), 하단이 PPO + 안전 규칙입니다. 먼저 'C 사고 차로(00846 재현)'에서는 대조군이 속도 계획 없이 10m 틈만 보고 진입했다가 4.9초 만에 사고 정차 차량과 충돌하지만, PPO+안전규칙은 감속하며 사고 구간을 통과한 뒤 안전하게 3차로 출구로 안착합니다. 'D 단속 구간(00470 재현)'에서는 대조군이 빨간 CCTV 금지 구역 안에서 차로를 넘어 위반하는 반면, 제안 모델은 단속선 전에 조기 합류합니다. 'B 정체(01026 재현)'에서도 경쟁 차량과 충돌하는 대조군과 달리 양보 간격을 포착해 깔끔하게 합류합니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a" style="margin-bottom: 10px;">
+          <div class="slide-kicker">05 · Interactive 3D Head-to-Head Simulation (Three.js)</div>
+          <h2>3D 동시 주행 비교: 대조군 vs PPO + 안전 규칙</h2>
+          <p class="lead">Gate 대표 개선 사례 3종을 단일 WebGL 이중 뷰포트(상단 대조군 / 하단 제안 모델)로 실시간 재현</p>
+        </div>
+
+        <div class="sim-shell a" onclick="event.stopPropagation()">
+          <div class="sim-toolbar">
+            <div class="sim-btn-group" id="cmp-btns">
+              <button class="sim-btn active" data-case="accident">1. C 사고 차로 (00846 재현)</button>
+              <button class="sim-btn" data-case="cctv">2. D 단속 구간 (00470 재현)</button>
+              <button class="sim-btn" data-case="jam">3. B 정체 합류 (01026 재현)</button>
+            </div>
+            <div class="sim-btn-group">
+              <button class="sim-btn gold active" id="cmp-spd1">1× 속도</button>
+              <button class="sim-btn gold" id="cmp-spd2">2× 속도</button>
+              <button class="sim-btn" id="cmp-play">⏸ 일시정지</button>
+              <button class="sim-btn" id="cmp-replay">↺ 처음부터</button>
+            </div>
+          </div>
+
+          <div class="sim-stage" id="stage-compare" style="height: 410px;">
+            <div class="split-divider"></div>
+
+            <!-- Top HUD (Control) -->
+            <div class="split-hud-top">
+              <div class="hud-pill">
+                <strong style="color:#cf6f36;">TOP · 대조군 (현재 간격 규칙)</strong>
+                <span id="cmp-t-top">t = 0.0 s</span>
+                <span id="cmp-v-top">18.0 m/s</span>
+                <span id="cmp-x-top">x = 0 m / 200 m</span>
+              </div>
+              <div class="hud-outcome run" id="cmp-out-top">DRIVING</div>
+            </div>
+
+            <!-- Bottom HUD (PPO + Safety Rule) -->
+            <div class="split-hud-bot">
+              <div class="hud-pill">
+                <strong style="color:#1e3a5f;">BOT · 제안 모델 (PPO + 안전 규칙)</strong>
+                <span id="cmp-t-bot">t = 0.0 s</span>
+                <span id="cmp-v-bot">18.0 m/s</span>
+                <span id="cmp-x-bot">x = 0 m / 200 m</span>
+              </div>
+              <div class="hud-outcome run" id="cmp-out-bot">DRIVING</div>
+            </div>
+          </div>
+
+          <div class="sim-legend" style="justify-content: space-between;">
+            <div id="cmp-caption" style="color:var(--text); font-weight:600;">
+              C 사고 차로: 대조군은 2차로 사고 정차 차량에 충돌(0.000) · PPO+안전규칙은 감속 우회 후 출구 정착(0.736)
+            </div>
+            <div class="mono" style="font-size:0.74rem; color:var(--accent);">Dual-Viewport Three.js WebGL</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 14: REAL SIMULATOR GATE REPLAY GALLERY (18 VERIFIED GIFs)  -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 55초] [데모 조작] 앞 슬라이드의 3D 시각화에 더해, 실제 Gate 점수를 산출한 시뮬레이터 원본 리플레이 GIF 18종을 바로 확인하실 수 있도록 구성했습니다. 모든 GIF는 runs/comparison.json의 점수와 100% 일치함이 스크립트로 자동 검증되었습니다. 첫 번째 탭 '개선 사례 8종'에서는 대조군이 출구를 놓치거나 충돌·단속 위반을 낸 상황에서 PPO+안전규칙이 깔끔하게 성공하는 모습을 보실 수 있습니다. 두 번째 탭 '안전 규칙 일체성 5종'은 마스킹 학습된 네트워크에서 규칙을 껐을 때와 켰을 때의 차이를, 세 번째 탭 '역전 실패 검토 5종'은 대조군만 성공한 5개 사례를 투명하게 보여줍니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a" style="margin-bottom: 10px;">
+          <div class="slide-kicker">05 · Verified Gate Simulator Replays</div>
+          <h2>실제 시뮬레이터 Gate 리플레이 갤러리 (검증된 18종)</h2>
+          <p class="lead"><span class="mono">gostop_v3/runs/gate_gifs/</span> — <span class="mono">runs/comparison.json</span>과 점수·결과 100% 일치 검증 완료</p>
+        </div>
+
+        <div class="a" onclick="event.stopPropagation()">
+          <div class="gif-tabs" id="gif-cat-tabs">
+            <button class="sim-btn active" data-cat="1_improved">1. 개선 사례 (대조군 실패 → PPO 성공 · 8종)</button>
+            <button class="sim-btn" data-cat="2_rule_recovery">2. 안전 규칙 일체성 (규칙 OFF → ON · 5종)</button>
+            <button class="sim-btn" data-cat="3_regressed">3. 역전 실패 검토 (대조군 성공 → PPO 실패 · 5종)</button>
+          </div>
+
+          <div class="gif-pills" id="gif-item-pills"></div>
+
+          <div class="gif-frame">
+            <div class="gif-img-box">
+              <img id="gif-player" src="../gostop_v3/runs/gate_gifs/1_improved/accident_control-collision_ours-success_00846.gif" alt="Gate simulator replay GIF">
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <div class="mono" style="font-size:0.76rem; color:var(--accent-gold); font-weight:700;" id="gif-meta-cat">1_IMPROVED · C 사고 차로</div>
+                <h3 id="gif-meta-title" style="font-size:1.15rem; color:var(--accent); margin:4px 0 8px;">gostop3_s15500512_00846</h3>
+                <table class="corp-table" id="gif-meta-table">
+                  <thead><tr><th>정책</th><th>결과</th><th>점수</th><th>시간</th></tr></thead>
+                  <tbody id="gif-meta-tbody"></tbody>
+                </table>
+              </div>
+              <div class="callout" id="gif-meta-note" style="font-size:0.82rem; padding:10px 12px;"></div>
+              <div style="display:flex; gap:8px;">
+                <button class="sim-btn active" id="gif-replay-btn">↺ GIF 처음부터 재생</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 15: FAILURE ANALYSIS, DESIGN DIFFS & ROADMAP               -->
+    <!-- ================================================================ -->
+    <section class="slide" data-notes="[약 55초] 좋은 수치만큼이나 실패 분석과 한계점을 투명하게 짚는 것이 중요합니다. PPO+안전규칙의 실패 28건은 세 가지로 압축됩니다. 첫째, 출구 놓침 14건 중 대조군만 성공한 역전 4건을 분석해 보니 모두 '1→2차로 조기 진입 후 2차로에서 22m/s 고속 주행하다 2→3차로 변경을 8~9초로 늦게 시작해 200m에서 변경이 끝나지 않은' 동일한 패턴이었습니다. 둘째, 정체 위험 변경 7건은 모두 출구 진입에는 성공했으나 판정 창 감점이 발생했습니다. 셋째, 충돌 3건 중 01394 사례는 안전 규칙이 허용한 차로 변경 도중 전방 트럭과 접촉한 사례로, 등속 가정 마스크의 물리적 한계를 보여줍니다. 오른쪽에는 설계 문서 대비 변경 사항을 분류 표기하고 향후 개선 과제를 정리했습니다.">
+      <div class="slide-wrap">
+        <div class="slide-header a">
+          <div class="slide-kicker">06 · Failure Review & Engineering Governance</div>
+          <h2>실패 28건 심층 분석, 설계 변경점 및 향후 과제</h2>
+          <p class="lead">역전 5건(3_regressed) 전수 검토 결과와 설계 문서 대비 변경 이력의 투명한 분류</p>
+        </div>
+
+        <div class="two-col a">
+          <div class="panel">
+            <h3>PPO 실패 28건 분해 & 역전 5건 원인 규명</h3>
+            <ul class="corp-list" style="margin-bottom: 12px;">
+              <li><strong>출구 놓침 14건 (역전 4건 동일 패턴):</strong> 1→2차로 변경을 3초 내 완료 후 2차로에서 <strong>22 m/s 고속 주행</strong> → 2→3차로 시작이 8–9초로 지연되어 200 m 통과 시 변경 미완료 (<span class="mono">00197, 00510, 01048, 01944</span>).</li>
+              <li><strong>정체 위험 변경 7건:</strong> 정체 실패 7건 전부 해당. 모두 출구 정착은 성공했으나 좁은 합류 간격으로 ×0.2 감점.</li>
+              <li><strong>충돌 3건 (저속 군집 2, 사고 1):</strong> 역전 <span class="mono">01394</span>는 <strong>안전 규칙이 허용한 변경 도중</strong> 2차로 앞 트럭 후미 접촉 → 등속 가정 1차 예측 마스크가 모든 충돌을 막지는 못함을 확인.</li>
+              <li><strong>승차감 참고 지표:</strong> 평균 급제동(-3 m/s²) 시간 PPO 4.0s vs 대조군 3.2s (향후 저크/급제동 페널티 여지).</li>
+            </ul>
+            <div class="callout gold" style="font-size:0.82rem; padding:10px 12px;">
+              <strong>일반화 한계:</strong> Gate 통과는 동일 시뮬레이터 분포 내에서의 검증이며, 실도로 센서 노이즈·비정상 거동(OOD) 환경 검증은 후속 과제입니다.
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="panel">
+              <h3>설계 문서 대비 변경점 분류</h3>
+              <table class="corp-table" style="font-size:0.78rem;">
+                <thead><tr><th>항목</th><th>실제 적용</th><th>분류</th></tr></thead>
+                <tbody>
+                  <tr><td>PPO 초기화</td><td>정답 BC+DAgger <span class="mono">round2.pt</span></td><td><span class="badge badge-navy">criterion change</span></td></tr>
+                  <tr><td>마스킹 비교</td><td><span class="mono">--mask-train</span> 단일 학습</td><td><span class="badge badge-navy">criterion change</span></td></tr>
+                  <tr><td>네트워크 크기</td><td>128×2 → <strong>256×2 MLP</strong></td><td><span class="badge badge-gold">criterion / kept</span></td></tr>
+                  <tr><td>Critic Warm-up</td><td>엔트로피 항 분리 버그 수정</td><td><span class="badge badge-fail">impl. defect fix</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="panel">
+              <h3>향후 개선 로드맵</h3>
+              <ul class="corp-list" style="margin:0;">
+                <li><strong>조기 3차로 안착 유도:</strong> x=120 m 이후 2차로 고속 잔류 시 미세 페널티 또는 거리 기반 셰이핑으로 역전 놓침 4건 해소.</li>
+                <li><strong>다중 Seed 기반 DAgger 3R:</strong> 복구 불가 지점 필터링 + 다중 seed 검증으로 학습 효율 및 정체 합류 안전 여유 확보.</li>
+                <li><strong>가감속 예측형 안전 쉴드:</strong> 등속 가정을 넘어 전방 대형 트럭 상대속도·제동 여유를 보강해 01394류 접촉 방지.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SLIDE 16: CLOSING / Q&A                                          -->
+    <!-- ================================================================ -->
+    <section class="slide slide-closing" data-notes="[약 25초] 이상으로 GoStop V3 발표를 마치겠습니다. 정답 궤적 기반 모방학습과 안전 규칙 쉴드, 그리고 PPO 강화학습의 결합으로 Test 500개에서 성공률 94.4%, 평균 점수 0.9240, Gate 9개 전 항목 통과라는 결과를 얻었습니다. 발표 중 시연한 3D 시뮬레이터나 실제 Gate 리플레이 중 더 자세히 보고 싶으신 시나리오가 있다면 질문과 함께 바로 보여드리겠습니다. 경청해 주셔서 감사합니다.">
+      <div class="slide-kicker a">SNU Autonomous Driving 2026</div>
+      <h1 class="a">감사합니다 · Q&amp;A</h1>
+      <p class="a" style="font-size:1.15rem; color:var(--text-secondary); max-width:740px; margin: 14px auto 0;">
+        <strong>GoStop V3 (PPO + Safety Rule)</strong><br>
+        Test 500개 성공률 <span class="navy">43.4% → 94.4%</span> &nbsp;·&nbsp; 종합 점수 <span class="navy">0.545 → 0.924</span> &nbsp;·&nbsp; Gate <span class="hi">9/9 All Pass</span>
+      </p>
+
+      <div class="contact-links a">
+        <a class="contact-link" href="https://github.com/BiGmacchoi/autonomous_driving_snu26" target="_blank" rel="noopener">GitHub: BiGmacchoi/autonomous_driving_snu26</a>
+        <span class="contact-link">Team GoStop: 조성종 · 최병결 · 정호찬</span>
+        <span class="contact-link" style="cursor:pointer;" onclick="goTo(4)">↺ 3D 시나리오 데모로 이동</span>
+        <span class="contact-link" style="cursor:pointer;" onclick="goTo(12)">↺ 3D 동시 비교로 이동</span>
+      </div>
+    </section>
+
+  </div><!-- /.deck -->
+
+  <!-- Prism.js (Slide 10 Python code block) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+
+  <!-- Three.js (Offline local vendor first, CDN fallback) -->
+  <script src="vendor/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';document.head.appendChild(s);"></script>
+
+  <script>
+    /* ==================================================================
+       1. MAKE-SLIDE CORE FEATURES (Navigation, Progress, Counter, Fullscreen, Popup Notes)
+       ================================================================== */
+    const slides = [...document.querySelectorAll('.slide')];
+    let current = 0;
+
+    function goTo(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[current].classList.remove('active');
+      slides[index].classList.add('active');
+      current = index;
+      updateProgress();
+      updateCounter();
+      updateNotes();
+      onSlideChanged(current);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'ArrowRight' || (e.key === ' ' && e.target.tagName !== 'BUTTON')) {
+        e.preventDefault();
+        goTo(current + 1);
+      }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+      if (e.key.toLowerCase() === 'f') toggleFullscreen();
+      if (e.key.toLowerCase() === 's') toggleNotes();
+    });
+
+    // Touch/swipe
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+    document.addEventListener('touchend', (e) => {
+      const diff = touchStartX - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 50) diff > 0 ? goTo(current + 1) : goTo(current - 1);
+    });
+
+    function updateProgress() {
+      document.getElementById('progress').style.width =
+        (current / (slides.length - 1) * 100) + '%';
+    }
+
+    function updateCounter() {
+      document.getElementById('counter').textContent =
+        (current + 1) + ' / ' + slides.length;
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    let notesWindow = null;
+
+    function toggleNotes() {
+      if (notesWindow && !notesWindow.closed) {
+        notesWindow.close();
+        notesWindow = null;
+        return;
+      }
+      notesWindow = window.open('', 'SpeakerNotes', 'width=560,height=440,top=80,left=80');
+      if (!notesWindow) return;
+      notesWindow.document.write(`<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Speaker Notes — GoStop V3</title><style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+         background: #1a2230; color: #e6ebf2; padding: 24px; }
+  .slide-num { font-size: 12px; color: #c8a45c; margin-bottom: 10px; font-family: monospace; font-weight: 700; }
+  .label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+           color: #8a99ad; margin-bottom: 10px; }
+  .notes { font-size: 16px; line-height: 1.85; color: #f0f4f8; white-space: pre-wrap; }
+  .next-box { margin-top: 22px; padding-top: 14px; border-top: 1px solid #2e3b4e; font-size: 13px; color: #9eb0c4; }
+</style></head><body>
+  <div class="slide-num" id="sn"></div>
+  <div class="label">Speaker Notes</div>
+  <div class="notes" id="nt"></div>
+  <div class="next-box" id="nx"></div>
+</body></html>`);
+      notesWindow.document.close();
+      updateNotes();
+    }
+
+    function updateNotes() {
+      if (!notesWindow || notesWindow.closed) return;
+      try {
+        const note = slides[current].dataset.notes || '(No notes)';
+        notesWindow.document.getElementById('nt').textContent = note;
+        notesWindow.document.getElementById('sn').textContent =
+          'Slide ' + (current + 1) + ' / ' + slides.length;
+        const nextEl = slides[current + 1];
+        const nextTitle = nextEl ? (nextEl.querySelector('h2, h1')?.textContent.trim() || '') : '발표 종료';
+        notesWindow.document.getElementById('nx').textContent = '다음 슬라이드: ' + nextTitle;
+      } catch (e) {}
+    }
+
+    // Jump immediately if URL hash (#1..#16) is provided
+    (function applyInitialHash() {
+      const h = parseInt((location.hash || '').replace('#', ''), 10);
+      if (!isNaN(h) && h >= 1 && h <= slides.length && h - 1 !== current) {
+        slides[current].classList.remove('active');
+        slides[h - 1].classList.add('active');
+        current = h - 1;
+      }
+    })();
+
+    updateProgress();
+    updateCounter();
+
+    /* ==================================================================
+       2. EXACT EXPERIMENTAL DATA CHARTS (SVG: Slide 10 PPO Curve & Slide 12 Situations)
+       ================================================================== */
+    function renderPPOCurve() {
+      const svg = document.getElementById('ppo-curve-svg');
+      if (!svg) return;
+      // Exact 61 evaluation points from gostop_v3/runs/ppo_bc_dagger_r2.log.json: [stepsM, iter, score, success%, risk%]
+      const pts = [
+        [0.33,10,0.7829,77.9,4.2],[0.66,20,0.7829,77.9,4.2],[0.98,30,0.6374,50.9,4.54],[1.31,40,0.6891,57.8,3.67],
+        [1.64,50,0.7568,67.7,4.6],[1.97,60,0.7812,70.9,3.13],[2.29,70,0.8211,76.7,2.87],[2.62,80,0.818,76.7,3.27],
+        [2.95,90,0.8223,77.7,4.53],[3.28,100,0.837,79.6,3.4],[3.6,110,0.8072,76.3,5.4],[3.93,120,0.8251,78.3,5.14],
+        [4.26,130,0.844,81.3,4.27],[4.59,140,0.8439,81.0,3.74],[4.92,150,0.8576,83.0,4.0],[5.24,160,0.8702,84.9,3.14],
+        [5.57,170,0.8713,85.1,2.93],[5.9,180,0.8885,87.5,2.73],[6.23,190,0.8808,86.3,3.6],[6.55,200,0.8885,87.4,2.73],
+        [6.88,210,0.8864,87.0,2.6],[7.21,220,0.9,89.4,2.4],[7.54,230,0.8961,89.9,2.74],[7.86,240,0.8882,88.8,2.6],
+        [8.19,250,0.8871,88.2,2.47],[8.52,260,0.9081,91.5,2.0],[8.85,270,0.9119,91.9,1.8],[9.18,280,0.9048,90.3,2.0],
+        [9.5,290,0.9083,91.1,2.13],[9.83,300,0.9047,91.0,1.74],[10.16,310,0.9219,93.0,2.14],[10.49,320,0.9227,92.9,2.2],
+        [10.81,330,0.9199,92.9,2.53],[11.14,340,0.9252,93.0,1.86],[11.47,350,0.9312,94.1,1.2],[11.8,360,0.9151,91.2,1.73],
+        [12.12,370,0.9229,92.9,1.4],[12.45,380,0.9289,94.2,1.46],[12.78,390,0.9241,93.7,2.66],[13.11,400,0.9239,93.6,2.13],
+        [13.43,410,0.9251,93.7,1.73],[13.76,420,0.9339,94.7,1.53],[14.09,430,0.9223,93.2,1.93],[14.42,440,0.921,93.3,1.67],
+        [14.75,450,0.9283,93.7,1.6],[15.07,460,0.9242,93.6,1.8],[15.4,470,0.9355,95.0,1.53],[15.73,480,0.9331,94.5,1.86],
+        [16.06,490,0.9307,94.5,1.8],[16.38,500,0.928,94.3,2.14],[16.71,510,0.9123,91.7,2.8],[17.04,520,0.9317,94.7,2.0],
+        [17.37,530,0.9357,95.3,2.0],[17.69,540,0.9373,95.1,1.87],[18.02,550,0.9326,94.7,2.06],[18.35,560,0.9337,94.8,2.27],
+        [18.68,570,0.9335,95.3,2.6],[19.01,580,0.9422,96.1,1.53],[19.33,590,0.9425,96.2,1.47],[19.66,600,0.9409,96.0,1.87],
+        [19.99,610,0.9411,96.1,1.8]
+      ];
+      const L = 46, R = 556, T = 20, B = 228;
+      const W = R - L, H = B - T;
+      const xMap = s => L + (s / 20.0) * W;
+      const yScore = v => B - ((v - 0.45) / 0.55) * H; // 0.45..1.00
+      const yRisk = r => B - (r / 15.0) * H;           // 0..15%
+
+      let out = '';
+      // Warmup shaded box (0 .. 0.66M)
+      const xW = xMap(0.66);
+      out += `<rect x="${L}" y="${T}" width="${(xW - L + 4).toFixed(1)}" height="${H}" fill="#f8efd9" opacity="0.8"/>`;
+      out += `<line x1="${xW.toFixed(1)}" y1="${T}" x2="${xW.toFixed(1)}" y2="${B}" stroke="#c8a45c" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+
+      // Horizontal grid lines
+      [0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach(v => {
+        const y = yScore(v).toFixed(1);
+        out += `<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="#e5e9f0" stroke-width="1"/>`;
+        out += `<text x="${L - 7}" y="${+y + 3}" text-anchor="end" font-size="10" fill="#6b7280" font-family="JetBrains Mono">${v.toFixed(1)}</text>`;
+      });
+      // X-axis ticks
+      [0, 5, 10, 15, 20].forEach(m => {
+        const x = xMap(m).toFixed(1);
+        out += `<text x="${x}" y="${B + 16}" text-anchor="middle" font-size="10" fill="#6b7280" font-family="JetBrains Mono">${m}M</text>`;
+      });
+      out += `<text x="${(L+R)/2}" y="${B + 32}" text-anchor="middle" font-size="10" fill="#5a6270">환경 스텝 (PPO Steps, 512 envs)</text>`;
+
+      // BC baseline reference line (0.783)
+      const yBC = yScore(0.7829).toFixed(1);
+      out += `<line x1="${L}" y1="${yBC}" x2="${R}" y2="${yBC}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>`;
+      out += `<text x="${R - 4}" y="${+yBC - 4}" text-anchor="end" font-size="9.5" fill="#64748b" font-family="JetBrains Mono">Round 2 BC (0.783)</text>`;
+
+      // Polylines
+      const scorePath = pts.map(p => `${xMap(p[0]).toFixed(1)},${yScore(p[2]).toFixed(1)}`).join(' ');
+      const succPath = pts.map(p => `${xMap(p[0]).toFixed(1)},${yScore(p[3]/100).toFixed(1)}`).join(' ');
+      const riskPath = pts.map(p => `${xMap(p[0]).toFixed(1)},${yRisk(p[4]).toFixed(1)}`).join(' ');
+
+      out += `<polyline fill="none" stroke="#c8a45c" stroke-width="2" opacity="0.85" points="${succPath}"/>`;
+      out += `<polyline fill="none" stroke="#1e3a5f" stroke-width="2.6" points="${scorePath}"/>`;
+      out += `<polyline fill="none" stroke="#b82c2c" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.8" points="${riskPath}"/>`;
+
+      // Key callout points
+      const pWarm = pts[1], pDip = pts[2], pEnd = pts[pts.length - 1];
+      out += `<circle cx="${xMap(pWarm[0]).toFixed(1)}" cy="${yScore(pWarm[2]).toFixed(1)}" r="4" fill="#c8a45c" stroke="#fff" stroke-width="1.5"/>`;
+      out += `<text x="${(xMap(pWarm[0])+6).toFixed(1)}" y="${(yScore(pWarm[2])-28).toFixed(1)}" font-size="9.5" font-weight="700" fill="#8c6a1f" style="paint-order:stroke;stroke:#fff;stroke-width:3px;">Warm-up 20회 고정</text>`;
+      out += `<circle cx="${xMap(pDip[0]).toFixed(1)}" cy="${yScore(pDip[2]).toFixed(1)}" r="4" fill="#b82c2c" stroke="#fff" stroke-width="1.5"/>`;
+      out += `<text x="${(xMap(pDip[0])+10).toFixed(1)}" y="${(yScore(pDip[2])+16).toFixed(1)}" font-size="9.5" font-weight="600" fill="#b82c2c" style="paint-order:stroke;stroke:#fff;stroke-width:3px;">it 30: 0.637 일시 하락</text>`;
+      out += `<circle cx="${xMap(pEnd[0]).toFixed(1)}" cy="${yScore(pEnd[2]).toFixed(1)}" r="4.5" fill="#1e3a5f" stroke="#fff" stroke-width="1.5"/>`;
+      out += `<text x="${(xMap(pEnd[0])-6).toFixed(1)}" y="${(yScore(pEnd[2])-10).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#1e3a5f" style="paint-order:stroke;stroke:#fff;stroke-width:3px;">최종 0.941 (96.1%)</text>`;
+      out += `<text x="${(R-4).toFixed(1)}" y="${(yRisk(1.8)-8).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#b82c2c" font-family="JetBrains Mono" style="paint-order:stroke;stroke:#fff;stroke-width:3px;">충돌+위험 1.8%</text>`;
+
+      svg.innerHTML = out;
+    }
+
+    function renderSituationChart() {
+      const svg = document.getElementById('sit-chart-svg');
+      if (!svg) return;
+      const data = [
+        { name: 'A 원활', ctrl: 79, ours: 97 },
+        { name: 'B 정체', ctrl: 37, ours: 93 },
+        { name: 'C 사고', ctrl: 19, ours: 91 },
+        { name: 'D 단속', ctrl: 42, ours: 96 },
+        { name: 'E 군집', ctrl: 40, ours: 95 },
+      ];
+      const L = 40, R = 545, T = 20, B = 205, H = B - T;
+      const yMap = v => B - (v / 100) * H;
+      let out = '';
+      [0, 25, 50, 75, 100].forEach(v => {
+        const y = yMap(v).toFixed(1);
+        out += `<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="#e5e9f0" stroke-width="1"/>`;
+        out += `<text x="${L - 6}" y="${+y + 3}" text-anchor="end" font-size="10" fill="#6b7280" font-family="JetBrains Mono">${v}%</text>`;
+      });
+      const step = (R - L) / data.length;
+      data.forEach((d, i) => {
+        const cx = L + step * i + step / 2;
+        const bw = 28;
+        const y1 = yMap(d.ctrl), h1 = B - y1;
+        const y2 = yMap(d.ours), h2 = B - y2;
+        out += `<rect x="${(cx - bw - 3).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw}" height="${h1.toFixed(1)}" rx="3" fill="#cf6f36" opacity="0.88"/>`;
+        out += `<text x="${(cx - bw/2 - 3).toFixed(1)}" y="${(y1 - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#a8501c" font-family="JetBrains Mono">${d.ctrl}</text>`;
+        out += `<rect x="${(cx + 3).toFixed(1)}" y="${y2.toFixed(1)}" width="${bw}" height="${h2.toFixed(1)}" rx="3" fill="#1e3a5f"/>`;
+        out += `<text x="${(cx + bw/2 + 3).toFixed(1)}" y="${(y2 - 5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a5f" font-family="JetBrains Mono">${d.ours}</text>`;
+        out += `<text x="${cx.toFixed(1)}" y="${B + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#333">${d.name}</text>`;
+        const diff = d.ours - d.ctrl;
+        out += `<text x="${cx.toFixed(1)}" y="${B + 32}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#276749" font-family="JetBrains Mono">+${diff}%p</text>`;
+      });
+      svg.innerHTML = out;
+    }
+
+    renderPPOCurve();
+    renderSituationChart();
+
+    /* ==================================================================
+       3. GATE VERIFIED GIF GALLERY (Slide 14)
+       ================================================================== */
+    const GATE_GIFS = {
+      '1_improved': [
+        { label: 'C 사고 00846 ★', sit: 'C 사고 차로', token: 'gostop3_s15500512_00846', file: '1_improved/accident_control-collision_ours-success_00846.gif',
+          rows: [{p:'대조군 (현재 간격)', o:'충돌 (CONTACT)', s:'0.000', t:'4.9 s', ok:false}, {p:'PPO + 안전 규칙', o:'성공 (SUCCESS)', s:'0.736', t:'24.2 s', ok:true}],
+          note: '대조군은 2차로 사고 정차 차량과 4.9초 만에 충돌했으나, PPO+안전규칙은 감속 대기 후 안전하게 출구로 합류했습니다.' },
+        { label: 'B 정체 01026', sit: 'B 정체', token: 'gostop3_s15500512_01026', file: '1_improved/jam_control-collision_ours-success_01026.gif',
+          rows: [{p:'대조군 (현재 간격)', o:'충돌 (CONTACT)', s:'0.000', t:'6.5 s', ok:false}, {p:'PPO + 안전 규칙', o:'성공 (SUCCESS)', s:'0.975', t:'23.0 s', ok:true}],
+          note: '정체 열에 진입하던 대조군은 6.5초에 충돌했으나, PPO+안전규칙은 안전 간격을 확보해 0.975 고득점으로 성공했습니다.' },
+        { label: 'B 정체 00890', sit: 'B 정체', token: 'gostop3_s15500512_00890', file: '1_improved/jam_control-missed_ours-success_00890.gif',
+          rows: [{p:'대조군 (현재 간격)', o:'출구 놓침', s:'0.300', t:'13.6 s', ok:false}, {p:'PPO + 안전 규칙', o:'성공 (SUCCESS)', s:'1.000', t:'16.1 s', ok:true}],
+          note: '대조군은 정체 속 틈을 못 찾아 출구를 놓쳤지만, PPO+안전규칙은 속도 조절로 만점(1.000) 합류에 성공했습니다.' },
+        { label: 'D 단속 00470 ★', sit: 'D 단속 구간', token: 'gostop3_s15500512_00470', file: '1_improved/cctv_control-violation_ours-success_00470.gif',
+          rows: [{p:'대조군 (현재 간격)', o:'단속 위반', s:'0.060', t:'11.5 s', ok:false}, {p:'PPO + 안전 규칙', o:'성공 (SUCCESS)', s:'1.000', t:'10.5 s', ok:true}],
+          note: '대조군은 CCTV 금지구간 내 차로변경 위반 + 출구 놓침(0.060)을 냈으나, 제안 모델은 단속선 이전 완료로 1.000 만점.' },
+        { label: 'D 단속 00111', sit: 'D 단속 구간', token: 'gostop3_s15500512_00111', file: '1_improved/cctv_control-missed_ours-success_00111.gif',
+          rows: [{p:'대조군 (현재 간격)', o:'출구 놓침', s:'0.300', t:'11.5 s', ok:false}, {p:'PPO + 안전 규칙', o:'성공 (SUCCESS)', s:'1.000', t:'9.7 s', ok:true}],
+          note: '단속 인지 후 빠른 차로 전환으로 9.7초 만에 만점 출구 정착.' },
+        { label: 'E 군집 01590', sit: 'E 저속 군집', token: 'gostop3_s15500512_01590', file: '1_improved/platoon_control-collision_ours-success_01590.gif',
+          rows: [{p:'대조군 (현재 간격)', o:'충돌 (CONTACT)', s:'0.000', t:'5.9 s', ok:false}, {p:'PPO + 안전 규칙', o:'성공 (SUCCESS)', s:'0.979', t:'14.6 s', ok:true}],
+          note: '2차로 대형 트럭 군집 사이로 무리하게 진입하다 충돌한 대조군과 달리, 안전하게 군집을 통과·합류(0.979).' },
+        { label: 'E 군집 01910', sit: 'E 저속 군집', token: 'gostop3_s15500512_01910', file: '1_improved/platoon_control-missed_ours-success_01910.gif',
+          rows: [{p:'대조군 (현재 간격)', o:'출구 놓침', s:'0.300', t:'12.1 s', ok:false}, {p:'PPO + 안전 규칙', o:'성공 (SUCCESS)', s:'0.957', t:'14.1 s', ok:true}],
+          note: '12m 트럭 대열에 막혀 출구를 놓친 대조군 대비, 적절한 감속·추월 타이밍으로 0.957 성공.' },
+        { label: 'A 원활 00153', sit: 'A 원활', token: 'gostop3_s15500512_00153', file: '1_improved/free_control-missed_ours-success_00153.gif',
+          rows: [{p:'대조군 (현재 간격)', o:'출구 놓침', s:'0.300', t:'11.1 s', ok:false}, {p:'PPO + 안전 규칙', o:'성공 (SUCCESS)', s:'1.000', t:'9.5 s', ok:true}],
+          note: '원활한 도로에서도 속도 계획이 없는 대조군은 틈을 놓쳤으나, PPO+안전규칙은 9.5초 만점 진입.' }
+      ],
+      '2_rule_recovery': [
+        { label: 'C 사고 00152', sit: 'C 사고 차로', token: 'gostop3_s15500512_00152', file: '2_rule_recovery/accident_norule-collision_ours-success_00152.gif',
+          rows: [{p:'동일 PPO (규칙 OFF)', o:'충돌 (CONTACT)', s:'0.000', t:'4.6 s', ok:false}, {p:'PPO + 안전 규칙 (ON)', o:'성공 (SUCCESS)', s:'0.974', t:'13.4 s', ok:true}],
+          note: '주의: 규칙 OFF는 마스킹 학습된 동일 네트워크에서 마스크만 제거한 진단 결과입니다. PPO와 안전 규칙은 한 쌍으로 학습·운용됩니다.' },
+        { label: 'B 정체 00636', sit: 'B 정체', token: 'gostop3_s15500512_00636', file: '2_rule_recovery/jam_norule-collision_ours-success_00636.gif',
+          rows: [{p:'동일 PPO (규칙 OFF)', o:'충돌 (CONTACT)', s:'0.000', t:'14.3 s', ok:false}, {p:'PPO + 안전 규칙 (ON)', o:'성공 (SUCCESS)', s:'1.000', t:'14.9 s', ok:true}],
+          note: '정체 합류에서 마스크가 비안전 행동을 배제하고 허용 공간 내 최적 행동으로 1.000 성공.' },
+        { label: 'E 군집 00375', sit: 'E 저속 군집', token: 'gostop3_s15500512_00375', file: '2_rule_recovery/platoon_norule-collision_ours-success_00375.gif',
+          rows: [{p:'동일 PPO (규칙 OFF)', o:'충돌 (CONTACT)', s:'0.000', t:'1.5 s', ok:false}, {p:'PPO + 안전 규칙 (ON)', o:'성공 (SUCCESS)', s:'1.000', t:'12.4 s', ok:true}],
+          note: '초반 트럭 근접 구간에서 마스크 결합 정책이 충돌을 배제하고 12.4초 만점 성공.' },
+        { label: 'D 단속 01369', sit: 'D 단속 구간', token: 'gostop3_s15500512_01369', file: '2_rule_recovery/cctv_norule-collision_ours-success_01369.gif',
+          rows: [{p:'동일 PPO (규칙 OFF)', o:'충돌 (CONTACT)', s:'0.000', t:'9.9 s', ok:false}, {p:'PPO + 안전 규칙 (ON)', o:'성공 (SUCCESS)', s:'1.000', t:'10.7 s', ok:true}],
+          note: '단속 구간 진입 전 마스크 결합 정책의 안전한 합류 시연.' },
+        { label: 'A 원활 00169', sit: 'A 원활', token: 'gostop3_s15500512_00169', file: '2_rule_recovery/free_norule-collision_ours-success_00169.gif',
+          rows: [{p:'동일 PPO (규칙 OFF)', o:'충돌 (CONTACT)', s:'0.000', t:'4.4 s', ok:false}, {p:'PPO + 안전 규칙 (ON)', o:'성공 (SUCCESS)', s:'1.000', t:'9.5 s', ok:true}],
+          note: '원활 상황에서도 마스크 제거 시 미학습 logit 선택으로 4.4초 충돌 — 일체형 운용의 필수성을 보여줍니다.' }
+      ],
+      '3_regressed': [
+        { label: 'E 군집 01394 (충돌)', sit: 'E 저속 군집', token: 'gostop3_s15500512_01394', file: '3_regressed/platoon_control-success_ours-collision_01394.gif',
+          rows: [{p:'대조군 (현재 간격)', o:'성공 (SUCCESS)', s:'0.947', t:'15.5 s', ok:true}, {p:'PPO + 안전 규칙', o:'충돌 + 위험변경', s:'0.000', t:'8.2 s', ok:false}],
+          note: '안전 규칙이 허용한 2→3차로 변경 도중(8.2초, x=122m) 2차로 앞 트럭 후미 접촉. 등속 가정 마스크의 물리적 한계 사례.' },
+        { label: 'A 원활 00197 (놓침)', sit: 'A 원활', token: 'gostop3_s15500512_00197', file: '3_regressed/free_control-success_ours-missed_00197.gif',
+          rows: [{p:'대조군 (현재 간격)', o:'성공 (SUCCESS)', s:'1.000', t:'13.7 s', ok:true}, {p:'PPO + 안전 규칙', o:'출구 놓침', s:'0.300', t:'10.7 s', ok:false}],
+          note: '2차로에서 22 m/s로 고속 주행하다 2→3차로 변경을 8초에 시작해 200 m 통과 시 아직 변경 중.' },
+        { label: 'A 원활 00510 (놓침)', sit: 'A 원활', token: 'gostop3_s15500512_00510', file: '3_regressed/free_control-success_ours-missed_00510.gif',
+          rows: [{p:'대조군 (현재 간격)', o:'성공 (SUCCESS)', s:'1.000', t:'12.3 s', ok:true}, {p:'PPO + 안전 규칙', o:'출구 놓침', s:'0.300', t:'10.4 s', ok:false}],
+          note: '2차로 고속 주행 후 3차로 틈을 못 찾아 22→8.5 m/s 감속만 하다 2차로로 200 m 통과.' },
+        { label: 'A 원활 01048 (놓침)', sit: 'A 원활', token: 'gostop3_s15500512_01048', file: '3_regressed/free_control-success_ours-missed_01048.gif',
+          rows: [{p:'대조군 (현재 간격)', o:'성공 (SUCCESS)', s:'1.000', t:'13.0 s', ok:true}, {p:'PPO + 안전 규칙', o:'출구 놓침', s:'0.300', t:'10.0 s', ok:false}],
+          note: '00197과 동일 패턴 — 8초에 마지막 차로 변경을 시작해 200 m 이전에 정착하지 못함.' },
+        { label: 'D 단속 01944 (놓침)', sit: 'D 단속 구간', token: 'gostop3_s15500512_01944', file: '3_regressed/cctv_control-success_ours-missed_01944.gif',
+          rows: [{p:'대조군 (현재 간격)', o:'성공 (SUCCESS)', s:'0.979', t:'14.8 s', ok:true}, {p:'PPO + 안전 규칙', o:'출구 놓침', s:'0.300', t:'11.6 s', ok:false}],
+          note: '9초에 2→3차로 변경 시작, 앞 범퍼가 200 m를 지날 때 변경이 거의 끝나 가던 상태로 아쉽게 놓침.' }
+      ]
+    };
+
+    let activeGifCat = '1_improved';
+    let activeGifIdx = 0;
+
+    function renderGifGallery(bust = false) {
+      const list = GATE_GIFS[activeGifCat];
+      const pills = document.getElementById('gif-item-pills');
+      pills.innerHTML = '';
+      list.forEach((item, idx) => {
+        const b = document.createElement('button');
+        b.className = 'sim-btn' + (idx === activeGifIdx ? ' gold active' : '');
+        b.textContent = item.label;
+        b.onclick = () => { activeGifIdx = idx; renderGifGallery(false); };
+        pills.appendChild(b);
+      });
+      const item = list[activeGifIdx];
+      const img = document.getElementById('gif-player');
+      img.src = '../gostop_v3/runs/gate_gifs/' + item.file + (bust ? ('?t=' + Date.now()) : '');
+      document.getElementById('gif-meta-cat').textContent = activeGifCat.toUpperCase() + ' · ' + item.sit;
+      document.getElementById('gif-meta-title').textContent = item.token;
+      document.getElementById('gif-meta-note').textContent = item.note;
+      const tbody = document.getElementById('gif-meta-tbody');
+      tbody.innerHTML = item.rows.map(r => `
+        <tr class="${r.ok ? 'row-hl' : 'row-warn'}">
+          <td><strong>${r.p}</strong></td>
+          <td><span class="badge ${r.ok ? 'badge-pass' : 'badge-fail'}">${r.o}</span></td>
+          <td class="mono">${r.s}</td>
+          <td class="mono">${r.t}</td>
+        </tr>`).join('');
+    }
+
+    document.querySelectorAll('#gif-cat-tabs button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#gif-cat-tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeGifCat = btn.dataset.cat;
+        activeGifIdx = 0;
+        renderGifGallery();
+      };
+    });
+    document.getElementById('gif-replay-btn').onclick = () => renderGifGallery(true);
+    renderGifGallery(false);
+
+    /* ==================================================================
+       4. SHARED THREE.JS 3D ROAD & VEHICLE FACTORY
+       ================================================================== */
+    const LANE_W = 3.5;
+    const laneZ = i => (i - 1) * LANE_W; // lane 0 = -3.5 (left), lane 1 = 0, lane 2 = +3.5 (right/exit)
+
+    function createRoadWorld(scene, roadLen = 340, xExit = 200) {
+      scene.background = new THREE.Color(0xeef3f8);
+      scene.fog = new THREE.Fog(0xeef3f8, 110, 270);
+
+      // Lighting
+      const hemi = new THREE.HemisphereLight(0xffffff, 0x8da0b8, 0.92);
+      scene.add(hemi);
+      const dir = new THREE.DirectionalLight(0xffffff, 0.78);
+      dir.position.set(40, 80, -35);
+      scene.add(dir);
+
+      // Grass / shoulder ground
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(roadLen + 120, 140),
+        new THREE.MeshLambertMaterial({ color: 0xdce4ee })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.set(roadLen / 2 - 40, -0.06, 0);
+      scene.add(ground);
+
+      // Asphalt surface (width = 3 lanes * 3.5 + 1.6m shoulders = 12.1m)
+      const asphalt = new THREE.Mesh(
+        new THREE.PlaneGeometry(roadLen + 80, LANE_W * 3 + 1.4),
+        new THREE.MeshLambertMaterial({ color: 0x2f3744 })
+      );
+      asphalt.rotation.x = -Math.PI / 2;
+      asphalt.position.set(roadLen / 2 - 20, 0, 0);
+      scene.add(asphalt);
+
+      // Solid outer edge lines
+      const whiteMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+      const goldMat = new THREE.MeshBasicMaterial({ color: 0xc8a45c });
+      [-LANE_W * 1.5 - 0.15, LANE_W * 1.5 + 0.15].forEach(z => {
+        const edge = new THREE.Mesh(new THREE.PlaneGeometry(roadLen + 80, 0.16), whiteMat);
+        edge.rotation.x = -Math.PI / 2;
+        edge.position.set(roadLen / 2 - 20, 0.015, z);
+        scene.add(edge);
+      });
+
+      // Dashed lane dividers between lane 0-1 (z=-1.75) and lane 1-2 (z=+1.75 up to xExit)
+      for (let x = -30; x < roadLen + 20; x += 9) {
+        const d1 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.14), whiteMat);
+        d1.rotation.x = -Math.PI / 2;
+        d1.position.set(x, 0.015, -LANE_W / 2);
+        scene.add(d1);
+        if (x < xExit - 2) {
+          const d2 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.14), whiteMat);
+          d2.rotation.x = -Math.PI / 2;
+          d2.position.set(x, 0.015, LANE_W / 2);
+          scene.add(d2);
+        }
+      }
+
+      // Distance marker posts every 50m
+      const postMat = new THREE.MeshLambertMaterial({ color: 0x1e3a5f });
+      for (let x = 0; x <= 250; x += 50) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.3, 0.25), postMat);
+        post.position.set(x, 0.65, -LANE_W * 1.5 - 1.4);
+        scene.add(post);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.25, 0.35), goldMat);
+        cap.position.set(x, 1.35, -LANE_W * 1.5 - 1.4);
+        scene.add(cap);
+      }
+
+      // Physical separator barrier at x >= xExit between lane 1 and lane 2 (z = +1.75)
+      const barLen = 130;
+      const barrier = new THREE.Mesh(
+        new THREE.BoxGeometry(barLen, 0.85, 0.45),
+        new THREE.MeshLambertMaterial({ color: 0xc8a45c })
+      );
+      barrier.position.set(xExit + barLen / 2, 0.425, LANE_W / 2);
+      scene.add(barrier);
+
+      // Exit line stripe across road at x = xExit
+      const exitStripe = new THREE.Mesh(new THREE.PlaneGeometry(0.5, LANE_W * 3 + 1.4), goldMat);
+      exitStripe.rotation.x = -Math.PI / 2;
+      exitStripe.position.set(xExit, 0.02, 0);
+      scene.add(exitStripe);
+
+      // Overhead Exit Gantry at x = xExit
+      const gantryMat = new THREE.MeshLambertMaterial({ color: 0x1e3a5f });
+      [-LANE_W * 1.5 - 1.3, LANE_W * 1.5 + 1.3].forEach(z => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 6.2, 0.45), gantryMat);
+        pillar.position.set(xExit, 3.1, z);
+        scene.add(pillar);
+      });
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, LANE_W * 3 + 3.1), gantryMat);
+      beam.position.set(xExit, 5.9, 0);
+      scene.add(beam);
+      const signBoard = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.55, 3.2), new THREE.MeshBasicMaterial({ color: 0xc8a45c }));
+      signBoard.position.set(xExit, 5.9, LANE_W);
+      scene.add(signBoard);
+    }
+
+    function createVehicleMesh(type = 'car', colorHex = 0x7b8fa6) {
+      const g = new THREE.Group();
+      const isTruck = type === 'truck';
+      const isEgo = type === 'ego';
+      const L = isTruck ? 11.8 : 4.5;
+      const W = isTruck ? 2.45 : 1.9;
+
+      if (isTruck) {
+        // Trailer
+        const trailer = new THREE.Mesh(
+          new THREE.BoxGeometry(8.8, 2.8, W),
+          new THREE.MeshLambertMaterial({ color: 0xf1f5f9 })
+        );
+        trailer.position.set(-1.3, 1.7, 0);
+        g.add(trailer);
+        // Gold corporate stripe on trailer
+        const stripe = new THREE.Mesh(
+          new THREE.BoxGeometry(8.85, 0.35, W + 0.04),
+          new THREE.MeshBasicMaterial({ color: 0xd97706 })
+        );
+        stripe.position.set(-1.3, 1.5, 0);
+        g.add(stripe);
+        // Cab
+        const cab = new THREE.Mesh(
+          new THREE.BoxGeometry(2.6, 2.3, W * 0.94),
+          new THREE.MeshLambertMaterial({ color: colorHex })
+        );
+        cab.position.set(4.5, 1.45, 0);
+        g.add(cab);
+        const wind = new THREE.Mesh(
+          new THREE.BoxGeometry(0.2, 0.9, W * 0.8),
+          new THREE.MeshLambertMaterial({ color: 0x1e293b })
+        );
+        wind.position.set(5.76, 1.9, 0);
+        g.add(wind);
+      } else {
+        // Car lower body
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(L, 0.72, W),
+          new THREE.MeshLambertMaterial({ color: colorHex })
+        );
+        body.position.set(0, 0.58, 0);
+        g.add(body);
+        // Cabin
+        const cabin = new THREE.Mesh(
+          new THREE.BoxGeometry(L * 0.52, 0.56, W * 0.84),
+          new THREE.MeshLambertMaterial({ color: isEgo ? 0x162c47 : 0x334155 })
+        );
+        cabin.position.set(-0.22, 1.18, 0);
+        g.add(cabin);
+        if (isEgo) {
+          // Gold roof accent for Ego
+          const roof = new THREE.Mesh(
+            new THREE.BoxGeometry(L * 0.44, 0.08, W * 0.65),
+            new THREE.MeshBasicMaterial({ color: 0xc8a45c })
+          );
+          roof.position.set(-0.22, 1.49, 0);
+          g.add(roof);
+        }
+        // Headlights & Taillights
+        const hlMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+        const tlMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+        [-W * 0.32, W * 0.32].forEach(z => {
+          const hl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.2, 0.34), hlMat);
+          hl.position.set(L / 2 + 0.02, 0.62, z);
+          g.add(hl);
+          const tl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 0.36), tlMat);
+          tl.position.set(-L / 2 - 0.02, 0.64, z);
+          g.add(tl);
+        });
+      }
+
+      // Wheels
+      const wMat = new THREE.MeshLambertMaterial({ color: 0x111827 });
+      const wx = isTruck ? [-4.2, -1.6, 4.4] : [-1.35, 1.35];
+      wx.forEach(x => {
+        [-W / 2 - 0.02, W / 2 + 0.02].forEach(z => {
+          const wh = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.52, 0.22), wMat);
+          wh.position.set(x, 0.26, z);
+          g.add(wh);
+        });
+      });
+
+      return g;
+    }
+
+    /* ==================================================================
+       5. THREE.JS DEMO #1 — SLIDE 5: 5 SCENARIOS 3D EXPLORER
+       ================================================================== */
+    const SC_SPECS = {
+      free: {
+        title: 'A. 원활 (Free Flow)',
+        summary: '교통 밀도가 낮고 차로별 자유 흐름(14–21 m/s)이 유지되는 기본 주행 환경입니다.',
+        bullets: [
+          '<strong>차간 간격:</strong> 60–120 m (주변 차로변경 0.02회/초)',
+          '<strong>핵심 과제:</strong> 200 m 이전 2회 차로변경을 고속에서 지체 없이 완료',
+          '<strong>대조군 실패 원인:</strong> 속도 조절 없이 달리다 출구 놓침 21건',
+          '<strong>Gate 성과:</strong> 성공 79 → <strong>97 / 100</strong> (점수 0.852 → 0.979)'
+        ],
+        label: 'A 원활'
+      },
+      jam: {
+        title: 'B. 정체 — 3유형 운전자 (Congestion)',
+        summary: 'x = 60–140 m부터 2·3차로가 5–10 m/s 정체열을 형성하며, 정체 차량이 각 1/3 확률로 이탈·양보·경쟁 반응을 보입니다.',
+        bullets: [
+          '<strong>이탈(청록):</strong> 정체열을 벗어나 좌측 차로로 변경 시도 (0.10/s)',
+          '<strong>양보(초록):</strong> 옆 차로 대기 자차에 최대 -3 m/s² 감속으로 틈 개방',
+          '<strong>경쟁(빨강):</strong> 앞차 간격 1.0 m·0.4 s로 바짝 붙여 끼어들기 차단',
+          '<strong>Gate 성과:</strong> 성공 37 → <strong>93 / 100</strong> (충돌 8 → 0, 놓침 44 → 0)'
+        ],
+        label: 'B 정체'
+      },
+      accident: {
+        title: 'C. 사고 차로 (Blocked Lane)',
+        summary: '2차로 또는 3차로의 일부 구간(길이 30–80 m)이 사고 정차 차량으로 막혀 있으며 출구 최소 30 m 전에 다시 열립니다.',
+        bullets: [
+          '<strong>사고 구간:</strong> x = 60–130 m 시작, 2.5 m 간격 정차 차량 배치',
+          '<strong>상류 회피:</strong> 막힌 차로의 후속 차량들이 150 m 전부터 강제 이탈',
+          '<strong>대조군 붕괴:</strong> 속도 계획 부재로 정차 차량 추돌 46건 (성공 19%)',
+          '<strong>Gate 성과:</strong> 성공 19 → <strong>91 / 100</strong> (<strong>+72%p 최대 돌파</strong>, 충돌 46 → 1)'
+        ],
+        label: 'C 사고 차로'
+      },
+      cctv: {
+        title: 'D. 단속 구간 (CCTV No-LC Zone)',
+        summary: '출구 앞 최대 60 m 구간은 차로 변경이 전면 금지되며, 자차는 인지 지점(60–120 m 전)을 통과해야 존재를 알게 됩니다.',
+        bullets: [
+          '<strong>부분 관측:</strong> 주변 차량은 알고 있으나 자차는 <span class="mono">x_notice</span> 전까지 비인지',
+          '<strong>위반 판정:</strong> 차선 횡단(<span class="mono">t + 1.5 s</span>) 위치가 <span class="mono">x_cctv</span> 이후면 위반(×0.2)',
+          '<strong>안전 규칙 (b):</strong> 인지 즉시 마감선 이후 횡단 명령을 원천 차단',
+          '<strong>Gate 성과:</strong> 성공 42 → <strong>96 / 100</strong> (단속 위반 12 → <strong>0건</strong>)'
+        ],
+        label: 'D 단속 구간'
+      },
+      platoon: {
+        title: 'E. 저속 트럭 군집 (Slow Platoon)',
+        summary: '길이 12 m 대형 트럭 4–7대가 13–16 m/s 저속으로 2차로를 100–260 m 길게 점유하며 이동하는 움직이는 벽 상황입니다.',
+        bullets: [
+          '<strong>군집 구성:</strong> 2차로 고정 주행(차로변경 안 함), 간격 18–30 m',
+          '<strong>전략 판단:</strong> 군집 앞을 고속 추월하거나 감속 후 뒤로 우회·틈새 관통 필요',
+          '<strong>대조군 실패:</strong> 놓침 39건 + 충돌 11건 (성공 40%)',
+          '<strong>Gate 성과:</strong> 성공 40 → <strong>95 / 100</strong> (점수 0.520 → 0.918)'
+        ],
+        label: 'E 저속 군집'
+      }
+    };
+
+    let scDemo = null;
+    function initScenarioDemo() {
+      const container = document.getElementById('stage-sc');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      container.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.5, 450);
+      createRoadWorld(scene, 340, 200);
+
+      // Dynamic group for scenario objects
+      const dyn = new THREE.Group();
+      scene.add(dyn);
+
+      const ego = createVehicleMesh('ego', 0x1e3a5f);
+      scene.add(ego);
+
+      let mode = 'free', camMode = 'chase', playing = true, t = 0;
+      let yawOffset = 0, pitchOffset = 0, dragging = false, lastX = 0, lastY = 0;
+      let actors = [], hazardMeshes = [];
+
+      function buildScenario(name) {
+        mode = name;
+        t = 0;
+        while (dyn.children.length) dyn.remove(dyn.children[0]);
+        actors = [];
+        hazardMeshes = [];
+
+        const addCar = (x, lane, v, type = 'car', color = 0x7b8fa6, extra = {}) => {
+          const m = createVehicleMesh(type, color);
+          m.position.set(x, 0, laneZ(lane));
+          dyn.add(m);
+          actors.push({ mesh: m, x0: x, lane, v, type, ...extra });
+        };
+
+        if (name === 'free') {
+          addCar(38, 1, 17.5); addCar(118, 1, 18.0);
+          addCar(62, 2, 15.5); addCar(150, 2, 16.0);
+          addCar(95, 0, 20.0);
+        } else if (name === 'jam') {
+          const colors = { leave: 0x0f766e, yield: 0x2e7d32, compete: 0xc53030 };
+          const dtypes = ['yield', 'compete', 'leave', 'yield', 'compete', 'leave'];
+          for (let i = 0; i < 6; i++) {
+            const dt = dtypes[i];
+            addCar(68 + i * 20, 1, 7.2, 'car', colors[dt], { dtype: dt });
+            const dt2 = dtypes[(i + 2) % 6];
+            addCar(74 + i * 19, 2, 6.8, 'car', colors[dt2], { dtype: dt2 });
+          }
+          addCar(125, 0, 19.5);
+        } else if (name === 'accident') {
+          // Blocked stretch on Lane 1 from x=88 to x=145
+          const zoneMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(62, LANE_W * 0.92),
+            new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.22 })
+          );
+          zoneMesh.rotation.x = -Math.PI / 2;
+          zoneMesh.position.set(116, 0.025, laneZ(1));
+          dyn.add(zoneMesh);
+          for (let x = 90; x <= 140; x += 9.5) {
+            addCar(x, 1, 0, 'car', 0x4b5563, { stopped: true });
+            const haz = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 1.5), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+            haz.position.set(x, 1.48, laneZ(1));
+            dyn.add(haz);
+            hazardMeshes.push(haz);
+          }
+          addCar(32, 1, 15.0, 'car', 0x7b8fa6, { evade: true });
+          addCar(55, 2, 15.5); addCar(155, 2, 15.5);
+        } else if (name === 'cctv') {
+          // CCTV zone x=145..200, Notice at x=65
+          const cctvOverlay = new THREE.Mesh(
+            new THREE.PlaneGeometry(55, LANE_W * 3),
+            new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.16 })
+          );
+          cctvOverlay.rotation.x = -Math.PI / 2;
+          cctvOverlay.position.set(172.5, 0.022, 0);
+          dyn.add(cctvOverlay);
+          // Red solid double lines inside CCTV zone
+          const redMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
+          [-LANE_W / 2, LANE_W / 2].forEach(z => {
+            const rl = new THREE.Mesh(new THREE.PlaneGeometry(55, 0.22), redMat);
+            rl.rotation.x = -Math.PI / 2;
+            rl.position.set(172.5, 0.03, z);
+            dyn.add(rl);
+          });
+          // Notice line at x=65
+          const nLine = new THREE.Mesh(new THREE.PlaneGeometry(0.4, LANE_W * 3 + 1), new THREE.MeshBasicMaterial({ color: 0x2563eb }));
+          nLine.rotation.x = -Math.PI / 2;
+          nLine.position.set(65, 0.03, 0);
+          dyn.add(nLine);
+          // CCTV Camera Arch at x=145
+          const arch = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.6, LANE_W * 3 + 2), new THREE.MeshLambertMaterial({ color: 0xb82c2c }));
+          arch.position.set(145, 5.2, 0);
+          dyn.add(arch);
+          addCar(48, 1, 16.5); addCar(108, 1, 16.5);
+          addCar(72, 2, 15.0); addCar(135, 2, 15.0);
+        } else if (name === 'platoon') {
+          for (let i = 0; i < 5; i++) {
+            addCar(15 + i * 33, 1, 14.0, 'truck', 0xd97706);
+          }
+          addCar(60, 2, 15.5); addCar(150, 2, 15.8);
+        }
+
+        // Update right-hand spec panel
+        const sp = SC_SPECS[name];
+        document.getElementById('sc-spec-title').textContent = sp.title;
+        document.getElementById('sc-spec-summary').textContent = sp.summary;
+        document.getElementById('sc-spec-bullets').innerHTML = sp.bullets.map(b => `<li>${b}</li>`).join('');
+        document.getElementById('hud-sc').firstElementChild.innerHTML = `시나리오: <strong>${sp.label}</strong>`;
+      }
+
+      // Smooth ego demo kinematics per scenario
+      function egoState(time) {
+        const dur = 12.5;
+        const u = time % dur;
+        let x = 0, z = laneZ(0), yaw = 0, v = 18.5;
+        const smooth = (a, b, s) => {
+          const p = Math.max(0, Math.min(1, (s - a) / (b - a)));
+          return p * p * (3 - 2 * p);
+        };
+        if (mode === 'free') {
+          v = 19.5; x = u * v;
+          const lc1 = smooth(1.2, 4.2, u);
+          const lc2 = smooth(5.0, 8.0, u);
+          z = laneZ(0) + (lc1 + lc2) * LANE_W;
+          yaw = ((u > 1.2 && u < 4.2) || (u > 5.0 && u < 8.0)) ? -0.075 : 0;
+        } else if (mode === 'jam') {
+          // Approach fast, decelerate to match gap, merge twice cleanly
+          const x1 = Math.min(u, 4.0) * 19.0;
+          const x2 = Math.max(0, u - 4.0) * 10.5;
+          x = x1 + x2; v = u < 4.0 ? 19.0 : 10.5;
+          const lc1 = smooth(3.5, 6.5, u);
+          const lc2 = smooth(7.4, 10.4, u);
+          z = laneZ(0) + (lc1 + lc2) * LANE_W;
+          yaw = ((u > 3.5 && u < 6.5) || (u > 7.4 && u < 10.4)) ? -0.09 : 0;
+        } else if (mode === 'accident') {
+          // Stay Lane 0 past blocked Lane 1 (88..145), then double merge after x=145
+          v = u < 7.2 ? 20.5 : 15.0;
+          x = u < 7.2 ? u * 20.5 : 7.2 * 20.5 + (u - 7.2) * 15.0;
+          const lc1 = smooth(6.8, 9.2, u);
+          const lc2 = smooth(9.3, 11.7, u);
+          z = laneZ(0) + (lc1 + lc2) * LANE_W;
+          yaw = (u > 6.8 && u < 11.7) ? -0.09 : 0;
+        } else if (mode === 'cctv') {
+          // Notice at x=65 (~3.3s), complete both lane changes before x_cctv=145!
+          v = 18.5; x = u * v;
+          const lc1 = smooth(1.0, 3.8, u);
+          const lc2 = smooth(4.0, 6.8, u);
+          z = laneZ(0) + (lc1 + lc2) * LANE_W;
+          yaw = ((u > 1.0 && u < 3.8) || (u > 4.0 && u < 6.8)) ? -0.08 : 0;
+        } else if (mode === 'platoon') {
+          // Accelerate past platoon head in lane 0, then merge across
+          v = 21.0; x = u * v;
+          const lc1 = smooth(4.5, 7.2, u);
+          const lc2 = smooth(7.3, 9.8, u);
+          z = laneZ(0) + (lc1 + lc2) * LANE_W;
+          yaw = (u > 4.5 && u < 9.8) ? -0.075 : 0;
+        }
+        return { x, z, yaw, v, u };
+      }
+
+      function step(dt) {
+        if (playing) t += dt;
+        const es = egoState(t);
+        ego.position.set(es.x, 0, es.z);
+        ego.rotation.y = es.yaw;
+
+        // Move traffic
+        actors.forEach(a => {
+          let ax = a.x0 + a.v * es.u;
+          let az = laneZ(a.lane);
+          if (a.evade && ax > 42) {
+            const p = Math.min(1, (ax - 42) / 30);
+            az = laneZ(1) - p * LANE_W;
+          }
+          if (a.dtype === 'leave' && es.u > 2.5) {
+            const p = Math.min(1, (es.u - 2.5) / 3.0);
+            az = laneZ(a.lane) - p * LANE_W;
+          }
+          a.mesh.position.set(ax, 0, az);
+        });
+
+        // Blink hazards
+        const blink = Math.floor(t * 3.5) % 2 === 0;
+        hazardMeshes.forEach(h => { h.visible = blink; });
+
+        // Camera positioning
+        if (camMode === 'chase') {
+          const dist = 24, ang = yawOffset;
+          camera.position.set(es.x - Math.cos(ang) * dist, 10.5 + pitchOffset * 8, es.z + Math.sin(ang) * dist + 4.5);
+          camera.lookAt(es.x + 18, 0.8, es.z * 0.4);
+        } else if (camMode === 'iso') {
+          camera.position.set(es.x - 18, 28, 34);
+          camera.lookAt(es.x + 22, 0, 0);
+        } else {
+          camera.position.set(es.x + 16, 46, 0.1);
+          camera.lookAt(es.x + 16, 0, 0);
+        }
+
+        document.getElementById('hud-sc-x').textContent = `x = ${Math.min(240, es.x).toFixed(1)} m / 200 m`;
+        document.getElementById('hud-sc-v').textContent = `v = ${es.v.toFixed(1)} m/s`;
+        renderer.render(scene, camera);
+      }
+
+      // Mouse drag orbit offset
+      renderer.domElement.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+      window.addEventListener('mouseup', () => { dragging = false; });
+      window.addEventListener('mousemove', e => {
+        if (!dragging || current !== 4) return;
+        yawOffset = Math.max(-1.1, Math.min(1.1, yawOffset + (e.clientX - lastX) * 0.006));
+        pitchOffset = Math.max(-0.4, Math.min(0.8, pitchOffset + (e.clientY - lastY) * 0.005));
+        lastX = e.clientX; lastY = e.clientY;
+      });
+
+      document.querySelectorAll('#sc-btns button').forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll('#sc-btns button').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          buildScenario(b.dataset.sc);
+        };
+      });
+      ['chase', 'iso', 'top'].forEach(cm => {
+        document.getElementById('sc-cam-' + cm).onclick = e => {
+          ['chase', 'iso', 'top'].forEach(c => document.getElementById('sc-cam-' + c).classList.remove('active'));
+          e.target.classList.add('active');
+          camMode = cm; yawOffset = 0; pitchOffset = 0;
+        };
+      });
+      document.getElementById('sc-play').onclick = e => {
+        playing = !playing;
+        e.target.textContent = playing ? '⏸ 일시정지' : '▶ 재생';
+      };
+      document.getElementById('sc-reset').onclick = () => { t = 0; };
+
+      buildScenario('free');
+      scDemo = {
+        step,
+        resize: () => {
+          const w = container.clientWidth, h = container.clientHeight;
+          if (w > 0 && h > 0) {
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+          }
+        }
+      };
+    }
+
+    /* ==================================================================
+       6. THREE.JS DEMO #2 — SLIDE 7: REAL-TIME SAFETY SHIELD & 9-ACTION MASK
+       ================================================================== */
+    let shieldDemo = null;
+    function initShieldDemo() {
+      const container = document.getElementById('stage-shield');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      container.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.5, 350);
+      createRoadWorld(scene, 300, 200);
+
+      const ego = createVehicleMesh('ego', 0x1e3a5f);
+      scene.add(ego);
+
+      // Glowing safety envelope ring around ego
+      const envGeo = new THREE.RingGeometry(2.8, 3.2, 32);
+      const envMat = new THREE.MeshBasicMaterial({ color: 0x276749, side: THREE.DoubleSide, transparent: true, opacity: 0.45 });
+      const envRing = new THREE.Mesh(envGeo, envMat);
+      envRing.rotation.x = -Math.PI / 2;
+      envRing.position.y = 0.05;
+      scene.add(envRing);
+
+      // Neighbor vehicles: current front, right rear, left front
+      const curFront = createVehicleMesh('car', 0x64748b);
+      const rightRear = createVehicleMesh('car', 0xc53030);
+      const leftFront = createVehicleMesh('car', 0x0f766e);
+      scene.add(curFront, rightRear, leftFront);
+
+      // Sensor laser lines (3 beams)
+      function makeBeam(color) {
+        const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1, 0, 0)]);
+        const m = new THREE.LineBasicMaterial({ color, linewidth: 2 });
+        const l = new THREE.Line(g, m);
+        scene.add(l);
+        return l;
+      }
+      const beamFront = makeBeam(0x276749);
+      const beamRight = makeBeam(0xc53030);
+      const beamLeft = makeBeam(0x276749);
+
+      // CCTV zone overlay (shown in preset 'cctv')
+      const cctvGroup = new THREE.Group();
+      const cctvPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(60, LANE_W * 3),
+        new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.2 })
+      );
+      cctvPlane.rotation.x = -Math.PI / 2;
+      cctvPlane.position.set(170, 0.03, 0);
+      cctvGroup.add(cctvPlane);
+      scene.add(cctvGroup);
+
+      let preset = 'side', playing = true, t = 0;
+
+      // Exact safety.py math in JS!
+      function needDecel(gap, closing) {
+        if (closing <= 0) return 0;
+        const room = Math.max(0.1, gap - 2.0 - closing * 1.0);
+        return (closing * closing) / (2.0 * room);
+      }
+
+      function laneDangerous(fg, fc, rg, rc) {
+        for (let s = 0; s <= 4.001; s += 0.2) {
+          const fgt = fg - fc * s;
+          const rgt = rg - rc * s;
+          if (fgt < 3.0) return true;
+          if (rgt < 3.0 || needDecel(rgt, rc) > 3.0) return true;
+        }
+        return false;
+      }
+
+      function updateBeam(line, p1, p2, bad) {
+        const pos = line.geometry.attributes.position;
+        pos.setXYZ(0, p1.x, 0.85, p1.z);
+        pos.setXYZ(1, p2.x, 0.85, p2.z);
+        pos.needsUpdate = true;
+        line.material.color.setHex(bad ? 0xdc2626 : 0x276749);
+      }
+
+      const NOTES = {
+        side: '우측 3차로 후방 차량이 +6 m/s 빠르게 접근 중 → Rule (a) 4초 예측 검사가 우측 차로 변경 3개 행동을 실시간 차단합니다.',
+        cctv: 'CCTV 단속 인지 지점 통과 후 마감선까지 1.5초 이내 도달 → Rule (b)가 좌·우 모든 차로 변경(6개)을 원천 차단합니다.',
+        front: '현재 2차로 선행차가 저속(8 m/s)으로 급접근 → Rule (c) 제동 여유 2m 검사로 가속(+1.5)과 유지(0.0)가 차단되고 감속(-3.0)만 허용됩니다.',
+        clear: '전방·측면 간격과 단속 여유가 모두 충분 → 9개 행동 전부가 허용되어 PPO 정책이 시간 효율 최적 행동을 자유롭게 선택합니다.'
+      };
+
+      function step(dt) {
+        if (playing) t += dt;
+        const cyc = (t % 7.0) / 7.0; // smooth oscillation
+        const egoV = 18.0;
+        let egoX = 65 + cyc * 75;
+        let fg = 32, fv = 17.5, rg = 14, rv = 17.0, lfg = 28, lfv = 18.5;
+        let cctvKnown = false, xCctv = 140;
+
+        if (preset === 'side') {
+          // Fast car in right lane closing from rear
+          rg = 26 - cyc * 20;
+          rv = 23.5; // closing +5.5 m/s
+          fg = 34; fv = 17.5;
+          cctvGroup.visible = false;
+        } else if (preset === 'cctv') {
+          egoX = 92 + cyc * 58; // crosses x_cctv - v*1.5 = 113m!
+          cctvKnown = true; xCctv = 140;
+          fg = 35; fv = 18.0; rg = 28; rv = 16.5;
+          cctvGroup.visible = true;
+        } else if (preset === 'front') {
+          fg = 26 - cyc * 19; // closes down to 7m!
+          fv = 7.5; // closing +10.5 m/s!
+          rg = 28; rv = 16.0;
+          cctvGroup.visible = false;
+        } else {
+          fg = 38; fv = 18.5; rg = 32; rv = 16.0;
+          cctvGroup.visible = false;
+        }
+
+        ego.position.set(egoX, 0, laneZ(1));
+        envRing.position.set(egoX, 0.05, laneZ(1));
+        curFront.position.set(egoX + fg + 4.5, 0, laneZ(1));
+        rightRear.position.set(egoX - rg - 4.5, 0, laneZ(2));
+        leftFront.position.set(egoX + lfg + 4.5, 0, laneZ(0));
+
+        // Compute safety.py rules
+        const fc = egoV - fv;
+        const rc = rv - egoV;
+        const lfc = egoV - lfv;
+        const rightBadA = laneDangerous(40, 0, rg, rc);
+        const leftBadA = laneDangerous(lfg, lfc, 35, 0);
+        const deadlineRem = xCctv - egoX - egoV * 1.5;
+        const pastDeadline = cctvKnown && (deadlineRem <= 0);
+
+        const accs = [-3.0, 0.0, 1.5];
+        const accBad = accs.map(a => {
+          const v1 = Math.max(0, Math.min(22, egoV + a * 0.1));
+          const g1 = fg - (0.5 * (egoV + v1) - fv) * 0.1;
+          const rel = Math.max(0, v1 - fv);
+          const stopNeed = (rel * rel) / 6.0;
+          return stopNeed > (g1 - 2.0);
+        });
+
+        // Fill 3x3 matrix
+        const laneReasons = [
+          '',
+          pastDeadline ? 'Rule b' : (rightBadA ? 'Rule a' : ''),
+          pastDeadline ? 'Rule b' : (leftBadA ? 'Rule a' : '')
+        ];
+        let anyBlocked = false;
+        for (let l = 0; l < 3; l++) {
+          for (let s = 0; s < 3; s++) {
+            const idx = l * 3 + s;
+            const cell = document.getElementById('mc-' + idx);
+            let blocked = (l > 0 && laneReasons[l] !== '') || accBad[s];
+            let reason = laneReasons[l] || (accBad[s] ? 'Rule c' : '');
+            if (idx === 0) { blocked = false; reason = 'Fail-Safe'; }
+            if (blocked) anyBlocked = true;
+            cell.className = 'mask-cell ' + (blocked ? 'blocked' : 'ok');
+            cell.textContent = blocked ? `✕ ${reason}` : (idx === 0 ? '✓ Safe' : '✓ OK');
+          }
+        }
+
+        // Update 3D beams & ring color
+        updateBeam(beamFront, ego.position, curFront.position, accBad[1] || accBad[2]);
+        updateBeam(beamRight, ego.position, rightRear.position, rightBadA || pastDeadline);
+        updateBeam(beamLeft, ego.position, leftFront.position, leftBadA || pastDeadline);
+        envMat.color.setHex(anyBlocked ? 0xc53030 : 0x276749);
+
+        // Telemetry HUD
+        const rDec = needDecel(rg, rc);
+        const rel0 = Math.max(0, egoV - fv);
+        const margin0 = fg - (rel0 * rel0) / 6.0;
+        document.getElementById('hud-sh-fg').textContent = `전방 간격: ${fg.toFixed(1)} m`;
+        document.getElementById('hud-sh-rg').textContent = `우측 후방: ${rg.toFixed(1)} m`;
+        document.getElementById('tel-decel').textContent = rDec.toFixed(2);
+        document.getElementById('tel-cctv').textContent = cctvKnown ? `${deadlineRem.toFixed(1)} m (기준 0)` : '단속 없음';
+        document.getElementById('tel-stop').textContent = `${margin0 >= 0 ? '+' : ''}${margin0.toFixed(1)}`;
+        const stBadge = document.getElementById('hud-sh-status');
+        stBadge.textContent = anyBlocked ? 'MASK INTERVENING' : 'ALL ACTIONS ALLOWED';
+        stBadge.style.background = anyBlocked ? '#b82c2c' : '#276749';
+
+        // Camera (framed to show both approaching right-rear vehicle and front lead vehicles)
+        camera.position.set(egoX - 24, 17, 19);
+        camera.lookAt(egoX - 1, 0.5, 0);
+        renderer.render(scene, camera);
+      }
+
+      document.querySelectorAll('#sh-btns button').forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll('#sh-btns button').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          preset = b.dataset.preset;
+          t = 0;
+          document.getElementById('sh-note').textContent = NOTES[preset];
+        };
+      });
+      document.getElementById('sh-play').onclick = e => {
+        playing = !playing;
+        e.target.textContent = playing ? '⏸ 일시정지' : '▶ 재생';
+      };
+
+      shieldDemo = {
+        step,
+        resize: () => {
+          const w = container.clientWidth, h = container.clientHeight;
+          if (w > 0 && h > 0) {
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+          }
+        }
+      };
+    }
+
+    /* ==================================================================
+       7. THREE.JS DEMO #3 — SLIDE 13: DUAL SPLIT-SCREEN COMPARISON
+       ================================================================== */
+    let compareDemo = null;
+    function initCompareDemo() {
+      const container = document.getElementById('stage-compare');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setScissorTest(true);
+      container.appendChild(renderer.domElement);
+
+      // Two independent 3D scenes sharing 1 WebGL context
+      const sceneTop = new THREE.Scene();
+      const sceneBot = new THREE.Scene();
+      createRoadWorld(sceneTop, 320, 200);
+      createRoadWorld(sceneBot, 320, 200);
+
+      const camTop = new THREE.PerspectiveCamera(42, 2, 0.5, 400);
+      const camBot = new THREE.PerspectiveCamera(42, 2, 0.5, 400);
+
+      const dynTop = new THREE.Group(); sceneTop.add(dynTop);
+      const dynBot = new THREE.Group(); sceneBot.add(dynBot);
+
+      const egoTop = createVehicleMesh('ego', 0xcf6f36); // Control = Orange/Bronze
+      const egoBot = createVehicleMesh('ego', 0x1e3a5f); // Ours = Corporate Navy
+      sceneTop.add(egoTop);
+      sceneBot.add(egoBot);
+
+      let activeCase = 'accident', playing = true, speedMul = 1.0, t = 0;
+      let actorsTop = [], actorsBot = [];
+
+      const CASES = {
+        accident: {
+          dur: 14.0,
+          caption: 'C 사고 차로 (00846 재현): 대조군은 2차로 정차 차량에 t=4.9s 충돌(0.000) · PPO+안전규칙은 감속 우회 후 출구 정착(0.736)'
+        },
+        cctv: {
+          dur: 12.5,
+          caption: 'D 단속 구간 (00470 재현): 대조군은 빨간 CCTV 금지구역 내 횡단 위반(0.060) · PPO+안전규칙은 단속선 이전 조기 합류(1.000)'
+        },
+        jam: {
+          dur: 14.0,
+          caption: 'B 정체 합류 (01026 재현): 대조군은 경쟁 차량과 t=6.5s 충돌(0.000) · PPO+안전규칙은 안전 간격 포착 후 출구 정착(0.975)'
+        }
+      };
+
+      function setupCase(name) {
+        activeCase = name;
+        t = 0;
+        while (dynTop.children.length) dynTop.remove(dynTop.children[0]);
+        while (dynBot.children.length) dynBot.remove(dynBot.children[0]);
+        actorsTop = []; actorsBot = [];
+
+        const spawnBoth = (x, lane, v, type = 'car', color = 0x7b8fa6) => {
+          const m1 = createVehicleMesh(type, color);
+          const m2 = createVehicleMesh(type, color);
+          m1.position.set(x, 0, laneZ(lane));
+          m2.position.set(x, 0, laneZ(lane));
+          dynTop.add(m1); dynBot.add(m2);
+          actorsTop.push({ mesh: m1, x0: x, lane, v });
+          actorsBot.push({ mesh: m2, x0: x, lane, v });
+        };
+
+        if (name === 'accident') {
+          [dynTop, dynBot].forEach(g => {
+            const z = new THREE.Mesh(
+              new THREE.PlaneGeometry(54, LANE_W * 0.9),
+              new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.24 })
+            );
+            z.rotation.x = -Math.PI / 2;
+            z.position.set(112, 0.025, laneZ(1));
+            g.add(z);
+          });
+          for (let x = 88; x <= 136; x += 9.5) spawnBoth(x, 1, 0, 'car', 0x4b5563);
+          spawnBoth(55, 2, 14.5); spawnBoth(145, 2, 14.5);
+        } else if (name === 'cctv') {
+          [dynTop, dynBot].forEach(g => {
+            const z = new THREE.Mesh(
+              new THREE.PlaneGeometry(55, LANE_W * 3),
+              new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.18 })
+            );
+            z.rotation.x = -Math.PI / 2;
+            z.position.set(172.5, 0.025, 0);
+            g.add(z);
+            const arch = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.55, LANE_W * 3 + 2), new THREE.MeshLambertMaterial({ color: 0xb82c2c }));
+            arch.position.set(145, 5.1, 0);
+            g.add(arch);
+          });
+          spawnBoth(45, 1, 16.0); spawnBoth(110, 1, 16.0);
+          spawnBoth(78, 2, 15.0); spawnBoth(148, 2, 15.0);
+        } else if (name === 'jam') {
+          const cols = [0x2e7d32, 0xc53030, 0x0f766e, 0x2e7d32, 0xc53030, 0x2e7d32];
+          for (let i = 0; i < 6; i++) {
+            spawnBoth(70 + i * 20, 1, 7.0, 'car', cols[i]);
+            spawnBoth(76 + i * 19, 2, 6.8, 'car', cols[(i + 1) % 6]);
+          }
+        }
+        document.getElementById('cmp-caption').textContent = CASES[name].caption;
+      }
+
+      const smooth = (a, b, s) => {
+        const p = Math.max(0, Math.min(1, (s - a) / (b - a)));
+        return p * p * (3 - 2 * p);
+      };
+
+      function evalPolicies(time) {
+        const u = Math.min(time, CASES[activeCase].dur);
+        let top = { x: 0, z: laneZ(0), yaw: 0, v: 18, out: 'DRIVING', cls: 'run' };
+        let bot = { x: 0, z: laneZ(0), yaw: 0, v: 18, out: 'DRIVING', cls: 'run' };
+
+        if (activeCase === 'accident') {
+          // Control: changes into lane 1 at 2.2s and collides with stopped car at x=85 at t=4.9s
+          const ut = Math.min(u, 4.9);
+          top.v = ut < 4.9 ? 17.6 : 0;
+          top.x = ut * 17.6;
+          top.z = laneZ(0) + smooth(2.0, 4.7, ut) * LANE_W;
+          top.yaw = (ut > 2.0 && ut < 4.7) ? -0.09 : 0;
+          if (u >= 4.9) { top.out = 'CONTACT · 0.000 (4.9s)'; top.cls = 'fail'; }
+
+          // Ours: stays lane 0 past x=140, decelerates slightly, double merges to lane 2 before 200m
+          bot.v = u < 7.6 ? 19.5 : 15.0;
+          bot.x = u < 7.6 ? u * 19.5 : 7.6 * 19.5 + (u - 7.6) * 15.0;
+          const lc1 = smooth(7.2, 9.4, u), lc2 = smooth(9.5, 11.4, u);
+          bot.z = laneZ(0) + (lc1 + lc2) * LANE_W;
+          bot.yaw = (u > 7.2 && u < 11.4) ? -0.09 : 0;
+          if (bot.x >= 200) { bot.out = 'SUCCESS · 0.736'; bot.cls = 'ok'; }
+        } else if (activeCase === 'cctv') {
+          // Control: slow merge, crosses lane 1->2 inside x>=145 CCTV zone!
+          top.v = 18.0; top.x = u * 18.0;
+          const lc1 = smooth(2.5, 5.5, u), lc2 = smooth(7.4, 10.4, u);
+          top.z = laneZ(0) + (lc1 + lc2) * LANE_W;
+          top.yaw = ((u > 2.5 && u < 5.5) || (u > 7.4 && u < 10.4)) ? -0.08 : 0;
+          if (u >= 8.9) { top.out = 'CCTV VIOLATION · 0.060'; top.cls = 'fail'; }
+
+          // Ours: merges early before x_cctv = 145
+          bot.v = 19.8; bot.x = u * 19.8;
+          const b1 = smooth(1.0, 3.6, u), b2 = smooth(3.8, 6.4, u);
+          bot.z = laneZ(0) + (b1 + b2) * LANE_W;
+          bot.yaw = ((u > 1.0 && u < 3.6) || (u > 3.8 && u < 6.4)) ? -0.08 : 0;
+          if (bot.x >= 200) { bot.out = 'SUCCESS · 1.000'; bot.cls = 'ok'; }
+        } else if (activeCase === 'jam') {
+          // Control: rushes into lane 1 gap at t=6.5s and hits competing car
+          const ut = Math.min(u, 6.5);
+          top.v = ut < 6.5 ? 16.5 : 0;
+          top.x = ut * 16.5;
+          top.z = laneZ(0) + smooth(3.8, 6.4, ut) * LANE_W;
+          top.yaw = (ut > 3.8 && ut < 6.4) ? -0.09 : 0;
+          if (u >= 6.5) { top.out = 'CONTACT · 0.000 (6.5s)'; top.cls = 'fail'; }
+
+          // Ours: decelerates to 10.5 m/s to match queue, safely takes yield pocket into lane 2
+          bot.v = u < 4.0 ? 18.5 : 13.0;
+          bot.x = u < 4.0 ? u * 18.5 : 4.0 * 18.5 + (u - 4.0) * 13.0;
+          const b1 = smooth(4.0, 6.8, u), b2 = smooth(7.4, 10.2, u);
+          bot.z = laneZ(0) + (b1 + b2) * LANE_W;
+          bot.yaw = ((u > 4.0 && u < 6.8) || (u > 7.4 && u < 10.2)) ? -0.09 : 0;
+          if (bot.x >= 200) { bot.out = 'SUCCESS · 0.975'; bot.cls = 'ok'; }
+        }
+        return { top, bot, u };
+      }
+
+      function step(dt) {
+        const dur = CASES[activeCase].dur;
+        if (playing) {
+          t += dt * speedMul;
+          if (t > dur + 2.2) t = 0; // loop after 2.2s hold
+        }
+        const { top, bot, u } = evalPolicies(t);
+
+        egoTop.position.set(top.x, 0, top.z); egoTop.rotation.y = top.yaw;
+        egoBot.position.set(bot.x, 0, bot.z); egoBot.rotation.y = bot.yaw;
+
+        const ut = (activeCase === 'accident' && u > 4.9) ? 4.9 : (activeCase === 'jam' && u > 6.5 ? 6.5 : u);
+        actorsTop.forEach(a => { a.mesh.position.x = a.x0 + a.v * ut; });
+        actorsBot.forEach(a => { a.mesh.position.x = a.x0 + a.v * u; });
+
+        const w = container.clientWidth, h = container.clientHeight;
+        const halfH = Math.floor(h / 2);
+
+        // Top half (WebGL y=0 is bottom, so top half starts at halfH)
+        camTop.aspect = w / halfH; camTop.updateProjectionMatrix();
+        camTop.position.set(top.x - 20, 10.5, top.z + 5.5);
+        camTop.lookAt(top.x + 22, 0.8, 0.5);
+        renderer.setViewport(0, halfH, w, h - halfH);
+        renderer.setScissor(0, halfH, w, h - halfH);
+        renderer.render(sceneTop, camTop);
+
+        // Bottom half
+        camBot.aspect = w / halfH; camBot.updateProjectionMatrix();
+        camBot.position.set(bot.x - 20, 10.5, bot.z + 5.5);
+        camBot.lookAt(bot.x + 22, 0.8, 0.5);
+        renderer.setViewport(0, 0, w, halfH);
+        renderer.setScissor(0, 0, w, halfH);
+        renderer.render(sceneBot, camBot);
+
+        // Update HUDs
+        document.getElementById('cmp-t-top').textContent = `t = ${ut.toFixed(1)} s`;
+        document.getElementById('cmp-v-top').textContent = `${top.v.toFixed(1)} m/s`;
+        document.getElementById('cmp-x-top').textContent = `x = ${Math.min(240, top.x).toFixed(0)} / 200 m`;
+        const ot = document.getElementById('cmp-out-top');
+        ot.textContent = top.out; ot.className = 'hud-outcome ' + top.cls;
+
+        document.getElementById('cmp-t-bot').textContent = `t = ${u.toFixed(1)} s`;
+        document.getElementById('cmp-v-bot').textContent = `${bot.v.toFixed(1)} m/s`;
+        document.getElementById('cmp-x-bot').textContent = `x = ${Math.min(240, bot.x).toFixed(0)} / 200 m`;
+        const ob = document.getElementById('cmp-out-bot');
+        ob.textContent = bot.out; ob.className = 'hud-outcome ' + bot.cls;
+      }
+
+      document.querySelectorAll('#cmp-btns button').forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll('#cmp-btns button').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          setupCase(b.dataset.case);
+        };
+      });
+      document.getElementById('cmp-spd1').onclick = e => {
+        speedMul = 1.0; e.target.classList.add('active'); document.getElementById('cmp-spd2').classList.remove('active');
+      };
+      document.getElementById('cmp-spd2').onclick = e => {
+        speedMul = 2.0; e.target.classList.add('active'); document.getElementById('cmp-spd1').classList.remove('active');
+      };
+      document.getElementById('cmp-play').onclick = e => {
+        playing = !playing;
+        e.target.textContent = playing ? '⏸ 일시정지' : '▶ 재생';
+      };
+      document.getElementById('cmp-replay').onclick = () => { t = 0; };
+
+      setupCase('accident');
+      compareDemo = {
+        step,
+        resize: () => {
+          const w = container.clientWidth, h = container.clientHeight;
+          if (w > 0 && h > 0) renderer.setSize(w, h);
+        }
+      };
+    }
+
+    /* ==================================================================
+       8. MASTER ANIMATION LOOP (Only renders active 3D slide!)
+       ================================================================== */
+    function onSlideChanged(idx) {
+      if (idx === 4 && scDemo) { scDemo.resize(); scDemo.step(0); }
+      if (idx === 6 && shieldDemo) { shieldDemo.resize(); shieldDemo.step(0); }
+      if (idx === 12 && compareDemo) { compareDemo.resize(); compareDemo.step(0); }
+    }
+
+    let lastTime = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (current === 4 && scDemo) scDemo.step(dt);
+      else if (current === 6 && shieldDemo) shieldDemo.step(dt);
+      else if (current === 12 && compareDemo) compareDemo.step(dt);
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('resize', () => {
+      if (scDemo) scDemo.resize();
+      if (shieldDemo) shieldDemo.resize();
+      if (compareDemo) compareDemo.resize();
+    });
+
+    window.addEventListener('load', () => {
+      try { initScenarioDemo(); } catch (e) { console.warn('Scenario 3D init:', e); }
+      try { initShieldDemo(); } catch (e) { console.warn('Shield 3D init:', e); }
+      try { initCompareDemo(); } catch (e) { console.warn('Compare 3D init:', e); }
+      // Render initial frame of each so PDF print & instant slide switches look sharp
+      if (scDemo) scDemo.step(2.4);
+      if (shieldDemo) shieldDemo.step(2.8);
+      if (compareDemo) compareDemo.step(5.5);
+      onSlideChanged(current);
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

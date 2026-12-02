@@ -1,3 +1,17 @@
+# Python
 __pycache__/
 *.pyc
+.pytest_cache/
 
+# Slides build / export / temp artifacts
+slides/node_modules/
+slides/*.pdf
+slides/*.pptx
+slides/tmp/
+slides/screenshots/
+slides/package-lock.json
+
+# Deploy & OS clutter
+.vercel/
+.DS_Store
+Thumbs.db
