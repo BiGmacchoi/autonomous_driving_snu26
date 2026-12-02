@@ -893,6 +893,18 @@
       border-color: #f4bebe;
     }
 
+    .mask-cell.nolane {
+      background: #eef1f5;
+      color: #8c95a3;
+      border-color: #dce1e8;
+    }
+
+    .mask-cell.chosen {
+      box-shadow: inset 0 0 0 2.5px var(--accent), 0 0 0 1px var(--accent-gold);
+      background: #dff0e6;
+      color: var(--accent);
+    }
+
     /* ===== Dual Split HUD (Slide 13) ===== */
     .split-hud-top, .split-hud-bot {
       position: absolute;
@@ -1362,20 +1374,20 @@
     <section class="slide" data-notes="[약 65초] [데모 조작] 팀에서 확정한 5가지 주행 상황을 직접 Three.js 3D 시뮬레이터로 구현했습니다. 상단 버튼으로 5개 시나리오를 실시간 전환해 보겠습니다. A 원활은 기본 교통 흐름이고, B 정체는 2·3차로가 5~10m/s로 막히며 주변 차량이 1/3 확률로 이탈(청록), 양보(초록), 경쟁(빨강) 성향을 보입니다. C 사고 차로는 2·3차로 중 일부 구간이 정차 차량으로 막혀 상류 차량이 강제 이탈합니다. D 단속 구간은 출구 앞 차로변경 금지 구역이 있으며 자차는 인지 지점에서야 알게 됩니다. 마지막 E 저속 군집은 12m 대형 트럭 4~7대가 2차로를 길게 막고 달리는 난이도 높은 상황입니다. 마우스 드래그나 시점 버튼으로 3D 각도를 바꿀 수 있습니다.">
       <div class="slide-wrap">
         <div class="slide-header a" style="margin-bottom: 12px;">
-          <div class="slide-kicker">02 · Interactive 3D Scenario Explorer (Three.js)</div>
-          <h2>5대 주행 시나리오 3D 시뮬레이터</h2>
-          <p class="lead">버튼으로 A–E 시나리오와 카메라 시점을 전환하며 도로 물리 환경을 실시간 확인 (드래그로 시점 회전)</p>
+          <div class="slide-kicker">02 · Interactive 3D Scenario Explorer (Three.js · Real 0.1s Gate Data)</div>
+          <h2>5대 주행 시나리오 3D 시뮬레이터 (실제 주행 재생)</h2>
+          <p class="lead">실제 시뮬레이터(<span class="mono">gostop3/env.py</span>)에서 추출한 0.1초 간격 Test 궤적을 Three.js 3D로 60fps 보간 재생 (드래그로 회전)</p>
         </div>
 
         <div class="two-col-6040 a">
           <div class="sim-shell" onclick="event.stopPropagation()">
             <div class="sim-toolbar">
               <div class="sim-btn-group" id="sc-btns">
-                <button class="sim-btn active" data-sc="free">A 원활</button>
-                <button class="sim-btn" data-sc="jam">B 정체</button>
-                <button class="sim-btn" data-sc="accident">C 사고 차로</button>
-                <button class="sim-btn" data-sc="cctv">D 단속 구간</button>
-                <button class="sim-btn" data-sc="platoon">E 저속 군집</button>
+                <button class="sim-btn active" data-sc="free">A 원활 (00153)</button>
+                <button class="sim-btn" data-sc="jam">B 정체 (00890)</button>
+                <button class="sim-btn" data-sc="accident">C 사고 (00846)</button>
+                <button class="sim-btn" data-sc="cctv">D 단속 (00470)</button>
+                <button class="sim-btn" data-sc="platoon">E 군집 (01590)</button>
               </div>
               <div class="sim-btn-group">
                 <button class="sim-btn gold active" data-cam="chase" id="sc-cam-chase">3D 추적</button>
@@ -1388,10 +1400,11 @@
             <div class="sim-stage" id="stage-sc" style="height: 360px;">
               <div class="sim-hud" id="hud-sc">
                 <span>시나리오: <strong>A 원활</strong></span>
-                <span id="hud-sc-x">x = 0.0 m</span>
-                <span id="hud-sc-v">v = 19.0 m/s</span>
+                <span id="hud-sc-t">t = 0.0 s</span>
+                <span id="hud-sc-x">x = 0.0 m / 200 m</span>
+                <span id="hud-sc-v">v = 18.0 m/s</span>
               </div>
-              <div class="sim-hud-badge" id="hud-sc-tag">Three.js WebGL 3D</div>
+              <div class="sim-hud-badge" id="hud-sc-tag">REAL GATE 0.1s DATA</div>
             </div>
             <div class="sim-legend">
               <span><i class="leg-dot" style="background:#1e3a5f; border:1px solid #c8a45c;"></i>자차 (Ego)</span>
@@ -1493,44 +1506,46 @@
     <section class="slide" data-notes="[약 60초] [데모 조작] 안전 규칙 쉴드가 실제로 어떻게 작동하는지 Three.js 3D 센서 뷰와 실시간 3x3 행동 마스크 행렬로 확인해 보겠습니다. 왼쪽 3D 화면에서 자차가 주변 6개 슬롯의 차량 간격과 접근 속도를 측정하며, 오른쪽 3x3 매트릭스는 gostop3/safety.py의 수식을 그대로 실행해 실시간으로 허용(초록)과 차단(빨강)을 표시합니다. '측면 고속 접근'을 누르면 3차로 후방 고속 차량 때문에 우측 변경 3개 행동이 Rule (a)로 즉시 빨갛게 차단되고, 'CCTV 접근'에서는 Rule (b)가 양쪽 차로 변경을 막고, '전방 급감속'에서는 Rule (c)가 가속과 유지를 막고 Action 0 감속만 남기는 것을 바로 보실 수 있습니다.">
       <div class="slide-wrap">
         <div class="slide-header a" style="margin-bottom: 12px;">
-          <div class="slide-kicker">03 · Interactive 3D Safety Shield Demo (Three.js)</div>
-          <h2>실시간 3D 안전 규칙 쉴드 & 9-Action 마스크 시뮬레이터</h2>
-          <p class="lead"><span class="mono">gostop3/safety.py</span> 판정식을 브라우저에서 매 프레임 실시간 계산하여 차단 원인을 시각화</p>
+          <div class="slide-kicker">03 · Interactive 3D Safety Shield Replay (Three.js · Real safety.py)</div>
+          <h2>실시간 3D 안전 규칙 쉴드 & 9-Action 마스크 재생</h2>
+          <p class="lead">실제 Test 주행 매 0.1초의 <span class="mono">safety.allowed_actions(obs, cfg)</span> 차단 원인과 PPO 선택 행동을 그대로 재생</p>
         </div>
 
         <div class="two-col-6040 a">
           <div class="sim-shell" onclick="event.stopPropagation()">
             <div class="sim-toolbar">
               <div class="sim-btn-group" id="sh-btns">
-                <button class="sim-btn active" data-preset="side">1. 측면 고속 접근 (Rule a)</button>
-                <button class="sim-btn" data-preset="cctv">2. CCTV 접근 (Rule b)</button>
-                <button class="sim-btn" data-preset="front">3. 전방 급감속 (Rule c)</button>
-                <button class="sim-btn" data-preset="clear">4. 안전 틈새 (ALL OK)</button>
+                <button class="sim-btn active" data-preset="accident">1. C 사고 (00846 · 개입 153)</button>
+                <button class="sim-btn" data-preset="jam_col">2. B 정체 (01026 · 개입 142)</button>
+                <button class="sim-btn" data-preset="cctv">3. D 단속 (00470 · Rule b)</button>
+                <button class="sim-btn" data-preset="platoon">4. E 군집 (01590 · 트럭)</button>
               </div>
               <div class="sim-btn-group">
                 <button class="sim-btn" id="sh-play">⏸ 일시정지</button>
+                <button class="sim-btn" id="sh-reset">↺</button>
               </div>
             </div>
             <div class="sim-stage" id="stage-shield" style="height: 356px;">
               <div class="sim-hud" id="hud-sh">
-                <span id="hud-sh-v">Ego v = 18.0 m/s</span>
-                <span id="hud-sh-fg">전방 간격: -- m</span>
-                <span id="hud-sh-rg">우측 후방: -- m</span>
+                <span id="hud-sh-t">t = 0.0 s</span>
+                <span id="hud-sh-v">v = 18.0 m/s</span>
+                <span id="hud-sh-fg">전방: -- m</span>
+                <span id="hud-sh-rg">우후방: -- m</span>
               </div>
-              <div class="sim-hud-badge" id="hud-sh-status">SHIELD ACTIVE</div>
+              <div class="sim-hud-badge" id="hud-sh-status">REAL SAFETY.PY</div>
             </div>
             <div class="sim-legend">
               <span><i class="leg-dot" style="background:#276749;"></i>안전 센서 빔</span>
-              <span><i class="leg-dot" style="background:#c53030;"></i>위험/차단 감지 빔</span>
-              <span><i class="leg-dot" style="background:#c8a45c;"></i>4초 예측 안전 궤적</span>
+              <span><i class="leg-dot" style="background:#c53030;"></i>차단 유발 차량 빔</span>
+              <span><i class="leg-dot" style="background:#1e3a5f; border:1px solid #c8a45c;"></i>★ 실제 실행 행동</span>
             </div>
           </div>
 
           <div class="panel" style="min-height: 440px; display:flex; flex-direction:column; justify-content:space-between;">
             <div>
-              <h3>실시간 9-Action 마스크 행렬</h3>
+              <h3>실제 0.1초 9-Action 마스크 행렬</h3>
               <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:6px;">
-                매 0.1초 <span class="mono">allowed_actions(obs, cfg)</span> 계산 결과
+                실제 <span class="mono">ppo_bc_dagger_r2.pt</span> + <span class="mono">allowed_actions</span> 실시간 기록
               </p>
               <div class="mask-grid" id="mask-grid">
                 <div class="mask-hdr">차로 \ 가속</div>
@@ -1539,7 +1554,7 @@
                 <div class="mask-hdr">+1.5 (가속)</div>
 
                 <div class="mask-row-lbl">유지 (0)</div>
-                <div class="mask-cell ok" id="mc-0">OK (Safe)</div>
+                <div class="mask-cell ok" id="mc-0">OK</div>
                 <div class="mask-cell ok" id="mc-1">OK</div>
                 <div class="mask-cell ok" id="mc-2">OK</div>
 
@@ -1554,15 +1569,15 @@
                 <div class="mask-cell ok" id="mc-8">OK</div>
               </div>
 
-              <div class="panel-white" style="padding:12px 14px; font-family:var(--font-mono); font-size:0.76rem; line-height:1.65;" id="sh-telemetry">
-                <div><strong>[Rule a]</strong> 우측 후방 요구감속: <span id="tel-decel">0.00</span> m/s² (한계 3.0)</div>
-                <div><strong>[Rule b]</strong> CCTV 마감 여유: <span id="tel-cctv">N/A</span></div>
-                <div><strong>[Rule c]</strong> 전방 정지 여유: <span id="tel-stop">+20.0</span> m (한계 2.0)</div>
+              <div class="panel-white" style="padding:11px 14px; font-family:var(--font-mono); font-size:0.75rem; line-height:1.62;" id="sh-telemetry">
+                <div><strong>실행 행동:</strong> <span id="tel-act">--</span> &nbsp;|&nbsp; <strong>상태:</strong> <span id="tel-lc">차로 유지</span></div>
+                <div><strong>[Rule b]</strong> CCTV 마감 여유: <span id="tel-cctv">단속 없음</span></div>
+                <div><strong>[관측]</strong> 전방 <span id="tel-fg">--</span> · 우측후방 <span id="tel-rg">--</span></div>
               </div>
             </div>
 
             <div class="callout" style="font-size:0.8rem; padding:10px 12px;" id="sh-note">
-              우측 후방 차량이 빠르게 접근 중일 때, 4초 호라이즌 검사(Rule a)가 우측 차로 변경 3개 행동을 사전 차단합니다.
+              실제 Gate 테스트 00846(C 사고 차로)의 0.1초 시뮬레이터 상태와 safety.py 마스크 출력이 동기 재생됩니다.
             </div>
           </div>
         </div>
@@ -1908,17 +1923,19 @@ else:
     <section class="slide" data-notes="[약 65초] [데모 조작] 이제 대조군과 제안 모델이 동일한 도로 상황에서 어떻게 다르게 의사결정하는지 Three.js 3D 분할 화면으로 동시 비교해 보겠습니다. 상단이 대조군(현재 간격 규칙), 하단이 PPO + 안전 규칙입니다. 먼저 'C 사고 차로(00846 재현)'에서는 대조군이 속도 계획 없이 10m 틈만 보고 진입했다가 4.9초 만에 사고 정차 차량과 충돌하지만, PPO+안전규칙은 감속하며 사고 구간을 통과한 뒤 안전하게 3차로 출구로 안착합니다. 'D 단속 구간(00470 재현)'에서는 대조군이 빨간 CCTV 금지 구역 안에서 차로를 넘어 위반하는 반면, 제안 모델은 단속선 전에 조기 합류합니다. 'B 정체(01026 재현)'에서도 경쟁 차량과 충돌하는 대조군과 달리 양보 간격을 포착해 깔끔하게 합류합니다.">
       <div class="slide-wrap">
         <div class="slide-header a" style="margin-bottom: 10px;">
-          <div class="slide-kicker">05 · Interactive 3D Head-to-Head Simulation (Three.js)</div>
+          <div class="slide-kicker">05 · Interactive 3D Head-to-Head Replay (Three.js · Exact 0.1s Gate Data)</div>
           <h2>3D 동시 주행 비교: 대조군 vs PPO + 안전 규칙</h2>
-          <p class="lead">Gate 대표 개선 사례 3종을 단일 WebGL 이중 뷰포트(상단 대조군 / 하단 제안 모델)로 실시간 재현</p>
+          <p class="lead">Gate 평가(<span class="mono">seed=0</span>, <span class="mono">comparison.json</span> 일치 검증) 실제 0.1초 궤적을 이중 WebGL 뷰포트로 동시 재생</p>
         </div>
 
         <div class="sim-shell a" onclick="event.stopPropagation()">
           <div class="sim-toolbar">
             <div class="sim-btn-group" id="cmp-btns">
-              <button class="sim-btn active" data-case="accident">1. C 사고 차로 (00846 재현)</button>
-              <button class="sim-btn" data-case="cctv">2. D 단속 구간 (00470 재현)</button>
-              <button class="sim-btn" data-case="jam">3. B 정체 합류 (01026 재현)</button>
+              <button class="sim-btn active" data-case="accident">1. C 사고 (00846)</button>
+              <button class="sim-btn" data-case="cctv">2. D 단속 (00470)</button>
+              <button class="sim-btn" data-case="jam_col">3. B 정체 (01026)</button>
+              <button class="sim-btn" data-case="platoon">4. E 군집 (01590)</button>
+              <button class="sim-btn" data-case="free">5. A 원활 (00153)</button>
             </div>
             <div class="sim-btn-group">
               <button class="sim-btn gold active" id="cmp-spd1">1× 속도</button>
@@ -2086,6 +2103,8 @@ else:
 
   <!-- Three.js (Offline local vendor first, CDN fallback) -->
   <script src="vendor/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';document.head.appendChild(s);"></script>
+  <!-- Exact 0.1s Real Gate Simulator Trajectories & Safety Masks (verified against runs/comparison.json) -->
+  <script src="data/real_trajectories.js"></script>
 
   <script>
     /* ==================================================================
@@ -2427,9 +2446,9 @@ else:
     const LANE_W = 3.5;
     const laneZ = i => (i - 1) * LANE_W; // lane 0 = -3.5 (left), lane 1 = 0, lane 2 = +3.5 (right/exit)
 
-    function createRoadWorld(scene, roadLen = 340, xExit = 200) {
+    function createRoadWorld(scene, roadLen = 460, xExit = 200) {
       scene.background = new THREE.Color(0xeef3f8);
-      scene.fog = new THREE.Fog(0xeef3f8, 110, 270);
+      scene.fog = new THREE.Fog(0xeef3f8, 120, 300);
 
       // Lighting
       const hemi = new THREE.HemisphereLight(0xffffff, 0x8da0b8, 0.92);
@@ -2438,36 +2457,36 @@ else:
       dir.position.set(40, 80, -35);
       scene.add(dir);
 
-      // Grass / shoulder ground
+      // Grass / shoulder ground (covers x = -140 .. +380)
       const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(roadLen + 120, 140),
+        new THREE.PlaneGeometry(560, 160),
         new THREE.MeshLambertMaterial({ color: 0xdce4ee })
       );
       ground.rotation.x = -Math.PI / 2;
-      ground.position.set(roadLen / 2 - 40, -0.06, 0);
+      ground.position.set(120, -0.06, 0);
       scene.add(ground);
 
-      // Asphalt surface (width = 3 lanes * 3.5 + 1.6m shoulders = 12.1m)
+      // Asphalt surface (width = 3 lanes * 3.5 + 1.4m shoulders, x = -130 .. +370)
       const asphalt = new THREE.Mesh(
-        new THREE.PlaneGeometry(roadLen + 80, LANE_W * 3 + 1.4),
+        new THREE.PlaneGeometry(500, LANE_W * 3 + 1.4),
         new THREE.MeshLambertMaterial({ color: 0x2f3744 })
       );
       asphalt.rotation.x = -Math.PI / 2;
-      asphalt.position.set(roadLen / 2 - 20, 0, 0);
+      asphalt.position.set(120, 0, 0);
       scene.add(asphalt);
 
       // Solid outer edge lines
       const whiteMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
       const goldMat = new THREE.MeshBasicMaterial({ color: 0xc8a45c });
       [-LANE_W * 1.5 - 0.15, LANE_W * 1.5 + 0.15].forEach(z => {
-        const edge = new THREE.Mesh(new THREE.PlaneGeometry(roadLen + 80, 0.16), whiteMat);
+        const edge = new THREE.Mesh(new THREE.PlaneGeometry(500, 0.16), whiteMat);
         edge.rotation.x = -Math.PI / 2;
-        edge.position.set(roadLen / 2 - 20, 0.015, z);
+        edge.position.set(120, 0.015, z);
         scene.add(edge);
       });
 
       // Dashed lane dividers between lane 0-1 (z=-1.75) and lane 1-2 (z=+1.75 up to xExit)
-      for (let x = -30; x < roadLen + 20; x += 9) {
+      for (let x = -120; x < 360; x += 9) {
         const d1 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.14), whiteMat);
         d1.rotation.x = -Math.PI / 2;
         d1.position.set(x, 0.015, -LANE_W / 2);
@@ -2668,10 +2687,146 @@ else:
       }
     };
 
+    /* ==================================================================
+       4.5 REAL 0.1s SIMULATOR PLAYBACK HELPERS (window.REAL_TRAJ)
+       ================================================================== */
+    const DTYPE_COLORS = [0x7b8fa6, 0x0f766e, 0x2e7d32, 0xc53030]; // normal, leave, yield, compete
+    const OUTCOME_LABEL = {
+      success: 'SUCCESS',
+      collision: 'CONTACT',
+      danger: 'DANGER LC',
+      violation: 'CCTV VIOLATION',
+      missed: 'MISSED EXIT',
+      timeout: 'TIMEOUT'
+    };
+    const ACTION_NAMES = [
+      '유지 · -3.0', '유지 · 0.0', '유지 · +1.5',
+      '우측 · -3.0', '우측 · 0.0', '우측 · +1.5',
+      '좌측 · -3.0', '좌측 · 0.0', '좌측 · +1.5'
+    ];
+
+    function buildRealActors(dynGroup, sc, run) {
+      while (dynGroup.children.length) dynGroup.remove(dynGroup.children[0]);
+      const meshes = [];
+      const hazards = [];
+
+      // 1. Add CCTV zone & notice line directly from scenario coordinates
+      if (sc.x_cctv !== null && sc.x_cctv !== undefined) {
+        const len = Math.max(1.0, sc.x_exit - sc.x_cctv);
+        const cx = (sc.x_cctv + sc.x_exit) / 2;
+        const overlay = new THREE.Mesh(
+          new THREE.PlaneGeometry(len, LANE_W * 3),
+          new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.17 })
+        );
+        overlay.rotation.x = -Math.PI / 2;
+        overlay.position.set(cx, 0.022, 0);
+        dynGroup.add(overlay);
+        const redMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
+        [-LANE_W / 2, LANE_W / 2].forEach(z => {
+          const rl = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.22), redMat);
+          rl.rotation.x = -Math.PI / 2;
+          rl.position.set(cx, 0.03, z);
+          dynGroup.add(rl);
+        });
+        const arch = new THREE.Mesh(
+          new THREE.BoxGeometry(0.4, 0.58, LANE_W * 3 + 2.2),
+          new THREE.MeshLambertMaterial({ color: 0xb82c2c })
+        );
+        arch.position.set(sc.x_cctv, 5.2, 0);
+        dynGroup.add(arch);
+        if (sc.x_notice !== null && sc.x_notice !== undefined) {
+          const nl = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.45, LANE_W * 3 + 1.2),
+            new THREE.MeshBasicMaterial({ color: 0x2563eb })
+          );
+          nl.rotation.x = -Math.PI / 2;
+          nl.position.set(sc.x_notice, 0.03, 0);
+          dynGroup.add(nl);
+        }
+      }
+
+      // 2. Highlight actual accident stopped-car stretch if any stopped vehicles exist
+      const f0 = run.frames[0];
+      const stoppedX = [];
+      let stoppedZ = 0;
+      run.cars.forEach((meta, idx) => {
+        if (meta[2] === 2) {
+          stoppedX.push(f0.c[idx][0]);
+          stoppedZ = -f0.c[idx][1];
+        }
+      });
+      if (stoppedX.length > 0) {
+        const minX = Math.min(...stoppedX) - 3.0;
+        const maxX = Math.max(...stoppedX) + 3.0;
+        const zone = new THREE.Mesh(
+          new THREE.PlaneGeometry(maxX - minX, LANE_W * 0.92),
+          new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.22 })
+        );
+        zone.rotation.x = -Math.PI / 2;
+        zone.position.set((minX + maxX) / 2, 0.025, stoppedZ);
+        dynGroup.add(zone);
+      }
+
+      // 3. Create exact 3D mesh for each real vehicle in this scenario
+      run.cars.forEach((meta) => {
+        const [, , kind, dtype] = meta;
+        const type = kind === 1 ? 'truck' : 'car';
+        const color = kind === 1 ? 0xd97706 : (kind === 2 ? 0x4b5563 : (DTYPE_COLORS[dtype] || 0x7b8fa6));
+        const m = createVehicleMesh(type, color);
+        if (kind === 2) {
+          const haz = new THREE.Mesh(
+            new THREE.BoxGeometry(0.45, 0.22, 1.45),
+            new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+          );
+          haz.position.set(0, 1.52, 0);
+          m.add(haz);
+          hazards.push(haz);
+        }
+        dynGroup.add(m);
+        meshes.push(m);
+      });
+
+      return { meshes, hazards };
+    }
+
+    function interpRunFrame(run, timeSec) {
+      const dt = (window.REAL_TRAJ && window.REAL_TRAJ.dt) || 0.1;
+      const frames = run.frames;
+      const maxIdx = frames.length - 1;
+      const raw = Math.max(0, timeSec / dt);
+      const i0 = Math.min(maxIdx, Math.floor(raw));
+      const i1 = Math.min(maxIdx, i0 + 1);
+      const a = i1 === i0 ? 0 : (raw - i0);
+      const f0 = frames[i0], f1 = frames[i1];
+      const lerp = (u, v) => u + (v - u) * a;
+      const ego = [
+        lerp(f0.e[0], f1.e[0]),
+        lerp(f0.e[1], f1.e[1]),
+        lerp(f0.e[2], f1.e[2]),
+        lerp(f0.e[3], f1.e[3])
+      ];
+      return { i0, i1, a, ego, f0, f1, finished: raw >= maxIdx };
+    }
+
+    function applyRealFrame(egoMesh, carMeshes, st) {
+      // gostop3: y = +3.5 (lane 0, left) .. -3.5 (lane 2, right/exit) -> Three.js z = -y, rotY = yaw
+      egoMesh.position.set(st.ego[0], 0, -st.ego[1]);
+      egoMesh.rotation.y = st.ego[2];
+      const c0 = st.f0.c, c1 = st.f1.c, a = st.a;
+      for (let k = 0; k < carMeshes.length; k++) {
+        const p0 = c0[k], p1 = c1[k];
+        carMeshes[k].position.set(p0[0] + (p1[0] - p0[0]) * a, 0, -(p0[1] + (p1[1] - p0[1]) * a));
+        carMeshes[k].rotation.y = p0[2] + (p1[2] - p0[2]) * a;
+      }
+    }
+
+    /* ==================================================================
+       5. THREE.JS DEMO #1 — SLIDE 5: 5 SCENARIOS REAL 0.1s PLAYBACK
+       ================================================================== */
     let scDemo = null;
     function initScenarioDemo() {
       const container = document.getElementById('stage-sc');
-      if (!container || typeof THREE === 'undefined') return;
+      if (!container || typeof THREE === 'undefined' || !window.REAL_TRAJ) return;
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -2679,203 +2834,73 @@ else:
       container.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.5, 450);
-      createRoadWorld(scene, 340, 200);
+      const camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.5, 460);
+      createRoadWorld(scene, 460, 200);
 
-      // Dynamic group for scenario objects
       const dyn = new THREE.Group();
       scene.add(dyn);
-
       const ego = createVehicleMesh('ego', 0x1e3a5f);
       scene.add(ego);
 
       let mode = 'free', camMode = 'chase', playing = true, t = 0;
       let yawOffset = 0, pitchOffset = 0, dragging = false, lastX = 0, lastY = 0;
-      let actors = [], hazardMeshes = [];
+      let built = { meshes: [], hazards: [] }, curSc = null, curRun = null;
 
       function buildScenario(name) {
         mode = name;
         t = 0;
-        while (dyn.children.length) dyn.remove(dyn.children[0]);
-        actors = [];
-        hazardMeshes = [];
+        curSc = window.REAL_TRAJ.scenarios[name];
+        curRun = curSc.ours;
+        built = buildRealActors(dyn, curSc, curRun);
 
-        const addCar = (x, lane, v, type = 'car', color = 0x7b8fa6, extra = {}) => {
-          const m = createVehicleMesh(type, color);
-          m.position.set(x, 0, laneZ(lane));
-          dyn.add(m);
-          actors.push({ mesh: m, x0: x, lane, v, type, ...extra });
-        };
-
-        if (name === 'free') {
-          addCar(38, 1, 17.5); addCar(118, 1, 18.0);
-          addCar(62, 2, 15.5); addCar(150, 2, 16.0);
-          addCar(95, 0, 20.0);
-        } else if (name === 'jam') {
-          const colors = { leave: 0x0f766e, yield: 0x2e7d32, compete: 0xc53030 };
-          const dtypes = ['yield', 'compete', 'leave', 'yield', 'compete', 'leave'];
-          for (let i = 0; i < 6; i++) {
-            const dt = dtypes[i];
-            addCar(68 + i * 20, 1, 7.2, 'car', colors[dt], { dtype: dt });
-            const dt2 = dtypes[(i + 2) % 6];
-            addCar(74 + i * 19, 2, 6.8, 'car', colors[dt2], { dtype: dt2 });
-          }
-          addCar(125, 0, 19.5);
-        } else if (name === 'accident') {
-          // Blocked stretch on Lane 1 from x=88 to x=145
-          const zoneMesh = new THREE.Mesh(
-            new THREE.PlaneGeometry(62, LANE_W * 0.92),
-            new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.22 })
-          );
-          zoneMesh.rotation.x = -Math.PI / 2;
-          zoneMesh.position.set(116, 0.025, laneZ(1));
-          dyn.add(zoneMesh);
-          for (let x = 90; x <= 140; x += 9.5) {
-            addCar(x, 1, 0, 'car', 0x4b5563, { stopped: true });
-            const haz = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 1.5), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
-            haz.position.set(x, 1.48, laneZ(1));
-            dyn.add(haz);
-            hazardMeshes.push(haz);
-          }
-          addCar(32, 1, 15.0, 'car', 0x7b8fa6, { evade: true });
-          addCar(55, 2, 15.5); addCar(155, 2, 15.5);
-        } else if (name === 'cctv') {
-          // CCTV zone x=145..200, Notice at x=65
-          const cctvOverlay = new THREE.Mesh(
-            new THREE.PlaneGeometry(55, LANE_W * 3),
-            new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.16 })
-          );
-          cctvOverlay.rotation.x = -Math.PI / 2;
-          cctvOverlay.position.set(172.5, 0.022, 0);
-          dyn.add(cctvOverlay);
-          // Red solid double lines inside CCTV zone
-          const redMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
-          [-LANE_W / 2, LANE_W / 2].forEach(z => {
-            const rl = new THREE.Mesh(new THREE.PlaneGeometry(55, 0.22), redMat);
-            rl.rotation.x = -Math.PI / 2;
-            rl.position.set(172.5, 0.03, z);
-            dyn.add(rl);
-          });
-          // Notice line at x=65
-          const nLine = new THREE.Mesh(new THREE.PlaneGeometry(0.4, LANE_W * 3 + 1), new THREE.MeshBasicMaterial({ color: 0x2563eb }));
-          nLine.rotation.x = -Math.PI / 2;
-          nLine.position.set(65, 0.03, 0);
-          dyn.add(nLine);
-          // CCTV Camera Arch at x=145
-          const arch = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.6, LANE_W * 3 + 2), new THREE.MeshLambertMaterial({ color: 0xb82c2c }));
-          arch.position.set(145, 5.2, 0);
-          dyn.add(arch);
-          addCar(48, 1, 16.5); addCar(108, 1, 16.5);
-          addCar(72, 2, 15.0); addCar(135, 2, 15.0);
-        } else if (name === 'platoon') {
-          for (let i = 0; i < 5; i++) {
-            addCar(15 + i * 33, 1, 14.0, 'truck', 0xd97706);
-          }
-          addCar(60, 2, 15.5); addCar(150, 2, 15.8);
-        }
-
-        // Update right-hand spec panel
         const sp = SC_SPECS[name];
         document.getElementById('sc-spec-title').textContent = sp.title;
         document.getElementById('sc-spec-summary').textContent = sp.summary;
         document.getElementById('sc-spec-bullets').innerHTML = sp.bullets.map(b => `<li>${b}</li>`).join('');
-        document.getElementById('hud-sc').firstElementChild.innerHTML = `시나리오: <strong>${sp.label}</strong>`;
-      }
-
-      // Smooth ego demo kinematics per scenario
-      function egoState(time) {
-        const dur = 12.5;
-        const u = time % dur;
-        let x = 0, z = laneZ(0), yaw = 0, v = 18.5;
-        const smooth = (a, b, s) => {
-          const p = Math.max(0, Math.min(1, (s - a) / (b - a)));
-          return p * p * (3 - 2 * p);
-        };
-        if (mode === 'free') {
-          v = 19.5; x = u * v;
-          const lc1 = smooth(1.2, 4.2, u);
-          const lc2 = smooth(5.0, 8.0, u);
-          z = laneZ(0) + (lc1 + lc2) * LANE_W;
-          yaw = ((u > 1.2 && u < 4.2) || (u > 5.0 && u < 8.0)) ? -0.075 : 0;
-        } else if (mode === 'jam') {
-          // Approach fast, decelerate to match gap, merge twice cleanly
-          const x1 = Math.min(u, 4.0) * 19.0;
-          const x2 = Math.max(0, u - 4.0) * 10.5;
-          x = x1 + x2; v = u < 4.0 ? 19.0 : 10.5;
-          const lc1 = smooth(3.5, 6.5, u);
-          const lc2 = smooth(7.4, 10.4, u);
-          z = laneZ(0) + (lc1 + lc2) * LANE_W;
-          yaw = ((u > 3.5 && u < 6.5) || (u > 7.4 && u < 10.4)) ? -0.09 : 0;
-        } else if (mode === 'accident') {
-          // Stay Lane 0 past blocked Lane 1 (88..145), then double merge after x=145
-          v = u < 7.2 ? 20.5 : 15.0;
-          x = u < 7.2 ? u * 20.5 : 7.2 * 20.5 + (u - 7.2) * 15.0;
-          const lc1 = smooth(6.8, 9.2, u);
-          const lc2 = smooth(9.3, 11.7, u);
-          z = laneZ(0) + (lc1 + lc2) * LANE_W;
-          yaw = (u > 6.8 && u < 11.7) ? -0.09 : 0;
-        } else if (mode === 'cctv') {
-          // Notice at x=65 (~3.3s), complete both lane changes before x_cctv=145!
-          v = 18.5; x = u * v;
-          const lc1 = smooth(1.0, 3.8, u);
-          const lc2 = smooth(4.0, 6.8, u);
-          z = laneZ(0) + (lc1 + lc2) * LANE_W;
-          yaw = ((u > 1.0 && u < 3.8) || (u > 4.0 && u < 6.8)) ? -0.08 : 0;
-        } else if (mode === 'platoon') {
-          // Accelerate past platoon head in lane 0, then merge across
-          v = 21.0; x = u * v;
-          const lc1 = smooth(4.5, 7.2, u);
-          const lc2 = smooth(7.3, 9.8, u);
-          z = laneZ(0) + (lc1 + lc2) * LANE_W;
-          yaw = (u > 4.5 && u < 9.8) ? -0.075 : 0;
-        }
-        return { x, z, yaw, v, u };
+        document.getElementById('hud-sc').firstElementChild.innerHTML =
+          `<strong>${sp.label}</strong>`;
       }
 
       function step(dt) {
-        if (playing) t += dt;
-        const es = egoState(t);
-        ego.position.set(es.x, 0, es.z);
-        ego.rotation.y = es.yaw;
+        if (!curRun) return;
+        const dur = curRun.seconds;
+        if (playing) {
+          t += dt;
+          if (t > dur + 2.2) t = 0;
+        }
+        const st = interpRunFrame(curRun, Math.min(t, dur));
+        applyRealFrame(ego, built.meshes, st);
 
-        // Move traffic
-        actors.forEach(a => {
-          let ax = a.x0 + a.v * es.u;
-          let az = laneZ(a.lane);
-          if (a.evade && ax > 42) {
-            const p = Math.min(1, (ax - 42) / 30);
-            az = laneZ(1) - p * LANE_W;
-          }
-          if (a.dtype === 'leave' && es.u > 2.5) {
-            const p = Math.min(1, (es.u - 2.5) / 3.0);
-            az = laneZ(a.lane) - p * LANE_W;
-          }
-          a.mesh.position.set(ax, 0, az);
-        });
-
-        // Blink hazards
         const blink = Math.floor(t * 3.5) % 2 === 0;
-        hazardMeshes.forEach(h => { h.visible = blink; });
+        built.hazards.forEach(h => { h.visible = blink; });
 
-        // Camera positioning
+        const ex = st.ego[0], ez = -st.ego[1], ev = st.ego[3];
         if (camMode === 'chase') {
           const dist = 24, ang = yawOffset;
-          camera.position.set(es.x - Math.cos(ang) * dist, 10.5 + pitchOffset * 8, es.z + Math.sin(ang) * dist + 4.5);
-          camera.lookAt(es.x + 18, 0.8, es.z * 0.4);
+          camera.position.set(ex - Math.cos(ang) * dist, 10.5 + pitchOffset * 8, ez + Math.sin(ang) * dist + 4.5);
+          camera.lookAt(ex + 18, 0.8, ez * 0.4);
         } else if (camMode === 'iso') {
-          camera.position.set(es.x - 18, 28, 34);
-          camera.lookAt(es.x + 22, 0, 0);
+          camera.position.set(ex - 18, 28, 34);
+          camera.lookAt(ex + 22, 0, 0);
         } else {
-          camera.position.set(es.x + 16, 46, 0.1);
-          camera.lookAt(es.x + 16, 0, 0);
+          camera.position.set(ex + 16, 46, 0.1);
+          camera.lookAt(ex + 16, 0, 0);
         }
 
-        document.getElementById('hud-sc-x').textContent = `x = ${Math.min(240, es.x).toFixed(1)} m / 200 m`;
-        document.getElementById('hud-sc-v').textContent = `v = ${es.v.toFixed(1)} m/s`;
+        document.getElementById('hud-sc-t').textContent = `t=${Math.min(t, dur).toFixed(1)}s`;
+        document.getElementById('hud-sc-x').textContent = `x=${ex.toFixed(0)}/200m`;
+        document.getElementById('hud-sc-v').textContent = `${ev.toFixed(1)}m/s`;
+        const tag = document.getElementById('hud-sc-tag');
+        if (st.finished) {
+          tag.textContent = `SUCCESS · ${curRun.score.toFixed(3)} (${dur.toFixed(1)}s)`;
+          tag.style.background = '#276749';
+        } else {
+          tag.textContent = `REAL 0.1s GATE · ${curSc.token.split('_').pop()}`;
+          tag.style.background = 'rgba(30, 58, 95, 0.92)';
+        }
         renderer.render(scene, camera);
       }
 
-      // Mouse drag orbit offset
       renderer.domElement.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
       window.addEventListener('mouseup', () => { dragging = false; });
       window.addEventListener('mousemove', e => {
@@ -2920,12 +2945,12 @@ else:
     }
 
     /* ==================================================================
-       6. THREE.JS DEMO #2 — SLIDE 7: REAL-TIME SAFETY SHIELD & 9-ACTION MASK
+       6. THREE.JS DEMO #2 — SLIDE 7: REAL 0.1s SAFETY SHIELD & 9-ACTION MASK
        ================================================================== */
     let shieldDemo = null;
     function initShieldDemo() {
       const container = document.getElementById('stage-shield');
-      if (!container || typeof THREE === 'undefined') return;
+      if (!container || typeof THREE === 'undefined' || !window.REAL_TRAJ) return;
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -2933,178 +2958,133 @@ else:
       container.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.5, 350);
-      createRoadWorld(scene, 300, 200);
+      const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.5, 420);
+      createRoadWorld(scene, 460, 200);
 
+      const dyn = new THREE.Group();
+      scene.add(dyn);
       const ego = createVehicleMesh('ego', 0x1e3a5f);
       scene.add(ego);
 
-      // Glowing safety envelope ring around ego
-      const envGeo = new THREE.RingGeometry(2.8, 3.2, 32);
-      const envMat = new THREE.MeshBasicMaterial({ color: 0x276749, side: THREE.DoubleSide, transparent: true, opacity: 0.45 });
-      const envRing = new THREE.Mesh(envGeo, envMat);
+      const envRing = new THREE.Mesh(
+        new THREE.RingGeometry(2.8, 3.25, 32),
+        new THREE.MeshBasicMaterial({ color: 0x276749, side: THREE.DoubleSide, transparent: true, opacity: 0.5 })
+      );
       envRing.rotation.x = -Math.PI / 2;
       envRing.position.y = 0.05;
       scene.add(envRing);
 
-      // Neighbor vehicles: current front, right rear, left front
-      const curFront = createVehicleMesh('car', 0x64748b);
-      const rightRear = createVehicleMesh('car', 0xc53030);
-      const leftFront = createVehicleMesh('car', 0x0f766e);
-      scene.add(curFront, rightRear, leftFront);
-
-      // Sensor laser lines (3 beams)
       function makeBeam(color) {
         const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1, 0, 0)]);
-        const m = new THREE.LineBasicMaterial({ color, linewidth: 2 });
-        const l = new THREE.Line(g, m);
+        const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color }));
         scene.add(l);
         return l;
       }
       const beamFront = makeBeam(0x276749);
       const beamRight = makeBeam(0xc53030);
-      const beamLeft = makeBeam(0x276749);
 
-      // CCTV zone overlay (shown in preset 'cctv')
-      const cctvGroup = new THREE.Group();
-      const cctvPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(60, LANE_W * 3),
-        new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.2 })
-      );
-      cctvPlane.rotation.x = -Math.PI / 2;
-      cctvPlane.position.set(170, 0.03, 0);
-      cctvGroup.add(cctvPlane);
-      scene.add(cctvGroup);
+      const SH_NOTES = {
+        accident: '실제 Gate 00846 (C 사고 차로, 총 153회 마스크 개입): 2차로 사고 정차 구간 통과 전 Rule (a)/(c)가 비안전 진입과 과속을 실시간 차단합니다.',
+        jam_col: '실제 Gate 01026 (B 정체 합류, 총 142회 개입): 정체 차량이 밀집한 구간에서 Rule (a)가 위험 끼어들기를 막고 안전한 틈새가 열릴 때만 허용합니다.',
+        cctv: '실제 Gate 00470 (D 단속 구간, x_notice=84.2m, x_cctv=150.7m): 인지 지점 이후 단속선 임박 시 Rule (b)가 차로 변경을 즉시 차단합니다.',
+        platoon: '실제 Gate 01590 (E 저속 군집, 총 76회 개입): 12m 대형 트럭 대열 옆에서 4초 호라이즌 검사(Rule a)가 위험 변경을 원천 봉쇄합니다.'
+      };
 
-      let preset = 'side', playing = true, t = 0;
+      let preset = 'accident', playing = true, t = 0;
+      let built = { meshes: [], hazards: [] }, curSc = null, curRun = null;
 
-      // Exact safety.py math in JS!
-      function needDecel(gap, closing) {
-        if (closing <= 0) return 0;
-        const room = Math.max(0.1, gap - 2.0 - closing * 1.0);
-        return (closing * closing) / (2.0 * room);
+      function loadPreset(name) {
+        preset = name;
+        t = 0;
+        curSc = window.REAL_TRAJ.scenarios[name];
+        curRun = curSc.ours;
+        built = buildRealActors(dyn, curSc, curRun);
+        document.getElementById('sh-note').textContent = SH_NOTES[name] || '';
       }
 
-      function laneDangerous(fg, fc, rg, rc) {
-        for (let s = 0; s <= 4.001; s += 0.2) {
-          const fgt = fg - fc * s;
-          const rgt = rg - rc * s;
-          if (fgt < 3.0) return true;
-          if (rgt < 3.0 || needDecel(rgt, rc) > 3.0) return true;
-        }
-        return false;
-      }
-
-      function updateBeam(line, p1, p2, bad) {
+      function setBeam(line, p1, p2, visible, bad) {
+        line.visible = visible;
+        if (!visible) return;
         const pos = line.geometry.attributes.position;
-        pos.setXYZ(0, p1.x, 0.85, p1.z);
-        pos.setXYZ(1, p2.x, 0.85, p2.z);
+        pos.setXYZ(0, p1.x, 0.9, p1.z);
+        pos.setXYZ(1, p2.x, 0.9, p2.z);
         pos.needsUpdate = true;
         line.material.color.setHex(bad ? 0xdc2626 : 0x276749);
       }
 
-      const NOTES = {
-        side: '우측 3차로 후방 차량이 +6 m/s 빠르게 접근 중 → Rule (a) 4초 예측 검사가 우측 차로 변경 3개 행동을 실시간 차단합니다.',
-        cctv: 'CCTV 단속 인지 지점 통과 후 마감선까지 1.5초 이내 도달 → Rule (b)가 좌·우 모든 차로 변경(6개)을 원천 차단합니다.',
-        front: '현재 2차로 선행차가 저속(8 m/s)으로 급접근 → Rule (c) 제동 여유 2m 검사로 가속(+1.5)과 유지(0.0)가 차단되고 감속(-3.0)만 허용됩니다.',
-        clear: '전방·측면 간격과 단속 여유가 모두 충분 → 9개 행동 전부가 허용되어 PPO 정책이 시간 효율 최적 행동을 자유롭게 선택합니다.'
-      };
-
       function step(dt) {
-        if (playing) t += dt;
-        const cyc = (t % 7.0) / 7.0; // smooth oscillation
-        const egoV = 18.0;
-        let egoX = 65 + cyc * 75;
-        let fg = 32, fv = 17.5, rg = 14, rv = 17.0, lfg = 28, lfv = 18.5;
-        let cctvKnown = false, xCctv = 140;
-
-        if (preset === 'side') {
-          // Fast car in right lane closing from rear
-          rg = 26 - cyc * 20;
-          rv = 23.5; // closing +5.5 m/s
-          fg = 34; fv = 17.5;
-          cctvGroup.visible = false;
-        } else if (preset === 'cctv') {
-          egoX = 92 + cyc * 58; // crosses x_cctv - v*1.5 = 113m!
-          cctvKnown = true; xCctv = 140;
-          fg = 35; fv = 18.0; rg = 28; rv = 16.5;
-          cctvGroup.visible = true;
-        } else if (preset === 'front') {
-          fg = 26 - cyc * 19; // closes down to 7m!
-          fv = 7.5; // closing +10.5 m/s!
-          rg = 28; rv = 16.0;
-          cctvGroup.visible = false;
-        } else {
-          fg = 38; fv = 18.5; rg = 32; rv = 16.0;
-          cctvGroup.visible = false;
+        if (!curRun) return;
+        const dur = curRun.seconds;
+        if (playing) {
+          t += dt;
+          if (t > dur + 2.0) t = 0;
         }
+        const st = interpRunFrame(curRun, Math.min(t, dur));
+        applyRealFrame(ego, built.meshes, st);
+        const blink = Math.floor(t * 3.5) % 2 === 0;
+        built.hazards.forEach(h => { h.visible = blink; });
 
-        ego.position.set(egoX, 0, laneZ(1));
-        envRing.position.set(egoX, 0.05, laneZ(1));
-        curFront.position.set(egoX + fg + 4.5, 0, laneZ(1));
-        rightRear.position.set(egoX - rg - 4.5, 0, laneZ(2));
-        leftFront.position.set(egoX + lfg + 4.5, 0, laneZ(0));
+        const ex = st.ego[0], ez = -st.ego[1], ev = st.ego[3];
+        envRing.position.set(ex, 0.05, ez);
 
-        // Compute safety.py rules
-        const fc = egoV - fv;
-        const rc = rv - egoV;
-        const lfc = egoV - lfv;
-        const rightBadA = laneDangerous(40, 0, rg, rc);
-        const leftBadA = laneDangerous(lfg, lfc, 35, 0);
-        const deadlineRem = xCctv - egoX - egoV * 1.5;
-        const pastDeadline = cctvKnown && (deadlineRem <= 0);
-
-        const accs = [-3.0, 0.0, 1.5];
-        const accBad = accs.map(a => {
-          const v1 = Math.max(0, Math.min(22, egoV + a * 0.1));
-          const g1 = fg - (0.5 * (egoV + v1) - fv) * 0.1;
-          const rel = Math.max(0, v1 - fv);
-          const stopNeed = (rel * rel) / 6.0;
-          return stopNeed > (g1 - 2.0);
-        });
-
-        // Fill 3x3 matrix
-        const laneReasons = [
-          '',
-          pastDeadline ? 'Rule b' : (rightBadA ? 'Rule a' : ''),
-          pastDeadline ? 'Rule b' : (leftBadA ? 'Rule a' : '')
-        ];
+        const sinfo = curRun.safety[st.i0];
+        const reasons = sinfo.r; // 0=ok, 1=Rule a, 2=Rule b, 3=Rule c, 4=no lane
+        const reasonTxt = { 0: '✓ OK', 1: '✕ Rule a', 2: '✕ Rule b', 3: '✕ Rule c', 4: '— 없음' };
         let anyBlocked = false;
-        for (let l = 0; l < 3; l++) {
-          for (let s = 0; s < 3; s++) {
-            const idx = l * 3 + s;
-            const cell = document.getElementById('mc-' + idx);
-            let blocked = (l > 0 && laneReasons[l] !== '') || accBad[s];
-            let reason = laneReasons[l] || (accBad[s] ? 'Rule c' : '');
-            if (idx === 0) { blocked = false; reason = 'Fail-Safe'; }
-            if (blocked) anyBlocked = true;
-            cell.className = 'mask-cell ' + (blocked ? 'blocked' : 'ok');
-            cell.textContent = blocked ? `✕ ${reason}` : (idx === 0 ? '✓ Safe' : '✓ OK');
-          }
+        let rightBad = false, frontBad = false;
+        for (let idx = 0; idx < 9; idx++) {
+          const r = reasons[idx];
+          const cell = document.getElementById('mc-' + idx);
+          const isChosen = idx === sinfo.act;
+          if (r === 1 || r === 2 || r === 3) anyBlocked = true;
+          if (idx >= 3 && idx <= 5 && (r === 1 || r === 2)) rightBad = true;
+          if (r === 3) frontBad = true;
+          let cls = 'mask-cell ' + (r === 0 ? 'ok' : (r === 4 ? 'nolane' : 'blocked'));
+          if (isChosen) cls += ' chosen';
+          cell.className = cls;
+          cell.textContent = isChosen ? '★ 선택' : (idx === 0 ? '✓ Safe' : reasonTxt[r]);
         }
 
-        // Update 3D beams & ring color
-        updateBeam(beamFront, ego.position, curFront.position, accBad[1] || accBad[2]);
-        updateBeam(beamRight, ego.position, rightRear.position, rightBadA || pastDeadline);
-        updateBeam(beamLeft, ego.position, leftFront.position, leftBadA || pastDeadline);
-        envMat.color.setHex(anyBlocked ? 0xc53030 : 0x276749);
+        // Point 3D sensor beams to nearest actual front car in current lane & nearest car in right lane
+        let bestF = null, bestFD = 999, bestR = null, bestRD = 999;
+        built.meshes.forEach(m => {
+          const dx = m.position.x - ex;
+          const dz = m.position.z - ez;
+          if (Math.abs(dz) < 1.8 && dx > 1 && dx < bestFD) { bestFD = dx; bestF = m.position; }
+          if (dz > 1.7 && dz < 5.3 && Math.abs(dx) < bestRD) { bestRD = Math.abs(dx); bestR = m.position; }
+        });
+        setBeam(beamFront, ego.position, bestF || ego.position, !!bestF && bestFD < 65, frontBad);
+        setBeam(beamRight, ego.position, bestR || ego.position, !!bestR && bestRD < 65, rightBad);
+        envRing.material.color.setHex(anyBlocked ? 0xc53030 : 0x276749);
 
-        // Telemetry HUD
-        const rDec = needDecel(rg, rc);
-        const rel0 = Math.max(0, egoV - fv);
-        const margin0 = fg - (rel0 * rel0) / 6.0;
-        document.getElementById('hud-sh-fg').textContent = `전방 간격: ${fg.toFixed(1)} m`;
-        document.getElementById('hud-sh-rg').textContent = `우측 후방: ${rg.toFixed(1)} m`;
-        document.getElementById('tel-decel').textContent = rDec.toFixed(2);
-        document.getElementById('tel-cctv').textContent = cctvKnown ? `${deadlineRem.toFixed(1)} m (기준 0)` : '단속 없음';
-        document.getElementById('tel-stop').textContent = `${margin0 >= 0 ? '+' : ''}${margin0.toFixed(1)}`;
+        const overridden = sinfo.raw !== sinfo.act;
+        document.getElementById('hud-sh-t').textContent = `t = ${Math.min(t, dur).toFixed(1)} s`;
+        document.getElementById('hud-sh-v').textContent = `v = ${ev.toFixed(1)} m/s`;
+        document.getElementById('hud-sh-fg').textContent = `전방: ${sinfo.fg !== null ? sinfo.fg.toFixed(1) + 'm' : '여유'}`;
+        document.getElementById('hud-sh-rg').textContent = `우후방: ${sinfo.rg_r !== null ? sinfo.rg_r.toFixed(1) + 'm' : '여유'}`;
+
+        document.getElementById('tel-act').textContent = overridden
+          ? `${ACTION_NAMES[sinfo.act]} (마스크 교정 ← ${ACTION_NAMES[sinfo.raw]})`
+          : ACTION_NAMES[sinfo.act];
+        document.getElementById('tel-lc').textContent = sinfo.lc ? '차로 변경 진행 중 (3s)' : '차로 주행';
+        document.getElementById('tel-cctv').textContent = sinfo.kn ? `${sinfo.dr.toFixed(1)} m (인지됨)` : '미인지 / 없음';
+        document.getElementById('tel-fg').textContent = sinfo.fg !== null ? `${sinfo.fg.toFixed(1)} m` : '없음';
+        document.getElementById('tel-rg').textContent = sinfo.rg_r !== null ? `${sinfo.rg_r.toFixed(1)} m (접근 ${sinfo.rc_r >= 0 ? '+' : ''}${sinfo.rc_r.toFixed(1)} m/s)` : '없음';
+
         const stBadge = document.getElementById('hud-sh-status');
-        stBadge.textContent = anyBlocked ? 'MASK INTERVENING' : 'ALL ACTIONS ALLOWED';
-        stBadge.style.background = anyBlocked ? '#b82c2c' : '#276749';
+        if (overridden) {
+          stBadge.textContent = 'SHIELD OVERRIDE';
+          stBadge.style.background = '#b82c2c';
+        } else if (anyBlocked) {
+          stBadge.textContent = 'MASK ACTIVE';
+          stBadge.style.background = '#a16207';
+        } else {
+          stBadge.textContent = 'ALL ALLOWED';
+          stBadge.style.background = '#276749';
+        }
 
-        // Camera (framed to show both approaching right-rear vehicle and front lead vehicles)
-        camera.position.set(egoX - 24, 17, 19);
-        camera.lookAt(egoX - 1, 0.5, 0);
+        camera.position.set(ex - 23, 16, ez + 17);
+        camera.lookAt(ex + 6, 0.5, ez * 0.3);
         renderer.render(scene, camera);
       }
 
@@ -3112,16 +3092,16 @@ else:
         b.onclick = () => {
           document.querySelectorAll('#sh-btns button').forEach(x => x.classList.remove('active'));
           b.classList.add('active');
-          preset = b.dataset.preset;
-          t = 0;
-          document.getElementById('sh-note').textContent = NOTES[preset];
+          loadPreset(b.dataset.preset);
         };
       });
       document.getElementById('sh-play').onclick = e => {
         playing = !playing;
         e.target.textContent = playing ? '⏸ 일시정지' : '▶ 재생';
       };
+      document.getElementById('sh-reset').onclick = () => { t = 0; };
 
+      loadPreset('accident');
       shieldDemo = {
         step,
         resize: () => {
@@ -3136,12 +3116,12 @@ else:
     }
 
     /* ==================================================================
-       7. THREE.JS DEMO #3 — SLIDE 13: DUAL SPLIT-SCREEN COMPARISON
+       7. THREE.JS DEMO #3 — SLIDE 13: DUAL SPLIT-SCREEN REAL GATE REPLAY
        ================================================================== */
     let compareDemo = null;
     function initCompareDemo() {
       const container = document.getElementById('stage-compare');
-      if (!container || typeof THREE === 'undefined') return;
+      if (!container || typeof THREE === 'undefined' || !window.REAL_TRAJ) return;
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -3149,201 +3129,103 @@ else:
       renderer.setScissorTest(true);
       container.appendChild(renderer.domElement);
 
-      // Two independent 3D scenes sharing 1 WebGL context
       const sceneTop = new THREE.Scene();
       const sceneBot = new THREE.Scene();
-      createRoadWorld(sceneTop, 320, 200);
-      createRoadWorld(sceneBot, 320, 200);
+      createRoadWorld(sceneTop, 460, 200);
+      createRoadWorld(sceneBot, 460, 200);
 
-      const camTop = new THREE.PerspectiveCamera(42, 2, 0.5, 400);
-      const camBot = new THREE.PerspectiveCamera(42, 2, 0.5, 400);
+      const camTop = new THREE.PerspectiveCamera(42, 2, 0.5, 440);
+      const camBot = new THREE.PerspectiveCamera(42, 2, 0.5, 440);
 
       const dynTop = new THREE.Group(); sceneTop.add(dynTop);
       const dynBot = new THREE.Group(); sceneBot.add(dynBot);
 
-      const egoTop = createVehicleMesh('ego', 0xcf6f36); // Control = Orange/Bronze
+      const egoTop = createVehicleMesh('ego', 0xcf6f36); // Control = Bronze/Orange
       const egoBot = createVehicleMesh('ego', 0x1e3a5f); // Ours = Corporate Navy
       sceneTop.add(egoTop);
       sceneBot.add(egoBot);
 
-      let activeCase = 'accident', playing = true, speedMul = 1.0, t = 0;
-      let actorsTop = [], actorsBot = [];
-
-      const CASES = {
-        accident: {
-          dur: 14.0,
-          caption: 'C 사고 차로 (00846 재현): 대조군은 2차로 정차 차량에 t=4.9s 충돌(0.000) · PPO+안전규칙은 감속 우회 후 출구 정착(0.736)'
-        },
-        cctv: {
-          dur: 12.5,
-          caption: 'D 단속 구간 (00470 재현): 대조군은 빨간 CCTV 금지구역 내 횡단 위반(0.060) · PPO+안전규칙은 단속선 이전 조기 합류(1.000)'
-        },
-        jam: {
-          dur: 14.0,
-          caption: 'B 정체 합류 (01026 재현): 대조군은 경쟁 차량과 t=6.5s 충돌(0.000) · PPO+안전규칙은 안전 간격 포착 후 출구 정착(0.975)'
-        }
+      const CMP_CAPTIONS = {
+        accident: '실제 Gate 00846 (C 사고 차로): 대조군 t=4.9s 사고 차량 충돌(0.000) vs PPO+안전규칙 감속 우회 후 출구 정착(0.736, 24.2s)',
+        cctv: '실제 Gate 00470 (D 단속 구간): 대조군 CCTV 구역 내 차선 위반(0.060, 11.5s) vs PPO+안전규칙 단속선 이전 조기 합류(1.000, 10.5s)',
+        jam_col: '실제 Gate 01026 (B 정체 합류): 대조군 t=6.5s 정체 열 진입 충돌(0.000) vs PPO+안전규칙 속도 일치·안전 합류(0.975, 23.0s)',
+        platoon: '실제 Gate 01590 (E 저속 군집): 대조군 t=5.9s 12m 트럭 군집 충돌(0.000) vs PPO+안전규칙 안전 통과·합류(0.979, 14.6s)',
+        free: '실제 Gate 00153 (A 원활): 대조군 속도 계획 부재로 출구 놓침(0.300, 11.1s) vs PPO+안전규칙 9.5s 만점 정착(1.000)'
       };
+
+      let activeCase = 'accident', playing = true, speedMul = 1.0, t = 0;
+      let curSc = null, builtTop = null, builtBot = null;
 
       function setupCase(name) {
         activeCase = name;
         t = 0;
-        while (dynTop.children.length) dynTop.remove(dynTop.children[0]);
-        while (dynBot.children.length) dynBot.remove(dynBot.children[0]);
-        actorsTop = []; actorsBot = [];
-
-        const spawnBoth = (x, lane, v, type = 'car', color = 0x7b8fa6) => {
-          const m1 = createVehicleMesh(type, color);
-          const m2 = createVehicleMesh(type, color);
-          m1.position.set(x, 0, laneZ(lane));
-          m2.position.set(x, 0, laneZ(lane));
-          dynTop.add(m1); dynBot.add(m2);
-          actorsTop.push({ mesh: m1, x0: x, lane, v });
-          actorsBot.push({ mesh: m2, x0: x, lane, v });
-        };
-
-        if (name === 'accident') {
-          [dynTop, dynBot].forEach(g => {
-            const z = new THREE.Mesh(
-              new THREE.PlaneGeometry(54, LANE_W * 0.9),
-              new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.24 })
-            );
-            z.rotation.x = -Math.PI / 2;
-            z.position.set(112, 0.025, laneZ(1));
-            g.add(z);
-          });
-          for (let x = 88; x <= 136; x += 9.5) spawnBoth(x, 1, 0, 'car', 0x4b5563);
-          spawnBoth(55, 2, 14.5); spawnBoth(145, 2, 14.5);
-        } else if (name === 'cctv') {
-          [dynTop, dynBot].forEach(g => {
-            const z = new THREE.Mesh(
-              new THREE.PlaneGeometry(55, LANE_W * 3),
-              new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.18 })
-            );
-            z.rotation.x = -Math.PI / 2;
-            z.position.set(172.5, 0.025, 0);
-            g.add(z);
-            const arch = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.55, LANE_W * 3 + 2), new THREE.MeshLambertMaterial({ color: 0xb82c2c }));
-            arch.position.set(145, 5.1, 0);
-            g.add(arch);
-          });
-          spawnBoth(45, 1, 16.0); spawnBoth(110, 1, 16.0);
-          spawnBoth(78, 2, 15.0); spawnBoth(148, 2, 15.0);
-        } else if (name === 'jam') {
-          const cols = [0x2e7d32, 0xc53030, 0x0f766e, 0x2e7d32, 0xc53030, 0x2e7d32];
-          for (let i = 0; i < 6; i++) {
-            spawnBoth(70 + i * 20, 1, 7.0, 'car', cols[i]);
-            spawnBoth(76 + i * 19, 2, 6.8, 'car', cols[(i + 1) % 6]);
-          }
-        }
-        document.getElementById('cmp-caption').textContent = CASES[name].caption;
+        curSc = window.REAL_TRAJ.scenarios[name];
+        builtTop = buildRealActors(dynTop, curSc, curSc.ctrl);
+        builtBot = buildRealActors(dynBot, curSc, curSc.ours);
+        document.getElementById('cmp-caption').textContent = CMP_CAPTIONS[name] || '';
       }
 
-      const smooth = (a, b, s) => {
-        const p = Math.max(0, Math.min(1, (s - a) / (b - a)));
-        return p * p * (3 - 2 * p);
-      };
-
-      function evalPolicies(time) {
-        const u = Math.min(time, CASES[activeCase].dur);
-        let top = { x: 0, z: laneZ(0), yaw: 0, v: 18, out: 'DRIVING', cls: 'run' };
-        let bot = { x: 0, z: laneZ(0), yaw: 0, v: 18, out: 'DRIVING', cls: 'run' };
-
-        if (activeCase === 'accident') {
-          // Control: changes into lane 1 at 2.2s and collides with stopped car at x=85 at t=4.9s
-          const ut = Math.min(u, 4.9);
-          top.v = ut < 4.9 ? 17.6 : 0;
-          top.x = ut * 17.6;
-          top.z = laneZ(0) + smooth(2.0, 4.7, ut) * LANE_W;
-          top.yaw = (ut > 2.0 && ut < 4.7) ? -0.09 : 0;
-          if (u >= 4.9) { top.out = 'CONTACT · 0.000 (4.9s)'; top.cls = 'fail'; }
-
-          // Ours: stays lane 0 past x=140, decelerates slightly, double merges to lane 2 before 200m
-          bot.v = u < 7.6 ? 19.5 : 15.0;
-          bot.x = u < 7.6 ? u * 19.5 : 7.6 * 19.5 + (u - 7.6) * 15.0;
-          const lc1 = smooth(7.2, 9.4, u), lc2 = smooth(9.5, 11.4, u);
-          bot.z = laneZ(0) + (lc1 + lc2) * LANE_W;
-          bot.yaw = (u > 7.2 && u < 11.4) ? -0.09 : 0;
-          if (bot.x >= 200) { bot.out = 'SUCCESS · 0.736'; bot.cls = 'ok'; }
-        } else if (activeCase === 'cctv') {
-          // Control: slow merge, crosses lane 1->2 inside x>=145 CCTV zone!
-          top.v = 18.0; top.x = u * 18.0;
-          const lc1 = smooth(2.5, 5.5, u), lc2 = smooth(7.4, 10.4, u);
-          top.z = laneZ(0) + (lc1 + lc2) * LANE_W;
-          top.yaw = ((u > 2.5 && u < 5.5) || (u > 7.4 && u < 10.4)) ? -0.08 : 0;
-          if (u >= 8.9) { top.out = 'CCTV VIOLATION · 0.060'; top.cls = 'fail'; }
-
-          // Ours: merges early before x_cctv = 145
-          bot.v = 19.8; bot.x = u * 19.8;
-          const b1 = smooth(1.0, 3.6, u), b2 = smooth(3.8, 6.4, u);
-          bot.z = laneZ(0) + (b1 + b2) * LANE_W;
-          bot.yaw = ((u > 1.0 && u < 3.6) || (u > 3.8 && u < 6.4)) ? -0.08 : 0;
-          if (bot.x >= 200) { bot.out = 'SUCCESS · 1.000'; bot.cls = 'ok'; }
-        } else if (activeCase === 'jam') {
-          // Control: rushes into lane 1 gap at t=6.5s and hits competing car
-          const ut = Math.min(u, 6.5);
-          top.v = ut < 6.5 ? 16.5 : 0;
-          top.x = ut * 16.5;
-          top.z = laneZ(0) + smooth(3.8, 6.4, ut) * LANE_W;
-          top.yaw = (ut > 3.8 && ut < 6.4) ? -0.09 : 0;
-          if (u >= 6.5) { top.out = 'CONTACT · 0.000 (6.5s)'; top.cls = 'fail'; }
-
-          // Ours: decelerates to 10.5 m/s to match queue, safely takes yield pocket into lane 2
-          bot.v = u < 4.0 ? 18.5 : 13.0;
-          bot.x = u < 4.0 ? u * 18.5 : 4.0 * 18.5 + (u - 4.0) * 13.0;
-          const b1 = smooth(4.0, 6.8, u), b2 = smooth(7.4, 10.2, u);
-          bot.z = laneZ(0) + (b1 + b2) * LANE_W;
-          bot.yaw = ((u > 4.0 && u < 6.8) || (u > 7.4 && u < 10.2)) ? -0.09 : 0;
-          if (bot.x >= 200) { bot.out = 'SUCCESS · 0.975'; bot.cls = 'ok'; }
+      function formatOutcome(run, st) {
+        if (st.finished) {
+          const lbl = OUTCOME_LABEL[run.out] || run.out.toUpperCase();
+          return { text: `${lbl} · ${run.score.toFixed(3)} (${run.seconds.toFixed(1)}s)`, cls: run.out === 'success' ? 'ok' : 'fail' };
         }
-        return { top, bot, u };
+        if (st.f0.f[1]) return { text: 'CCTV VIOLATION', cls: 'fail' };
+        if (st.f0.f[0]) return { text: 'DANGEROUS LC', cls: 'fail' };
+        return { text: 'DRIVING', cls: 'run' };
       }
 
       function step(dt) {
-        const dur = CASES[activeCase].dur;
+        if (!curSc) return;
+        const maxDur = Math.max(curSc.ctrl.seconds, curSc.ours.seconds);
         if (playing) {
           t += dt * speedMul;
-          if (t > dur + 2.2) t = 0; // loop after 2.2s hold
+          if (t > maxDur + 2.5) t = 0;
         }
-        const { top, bot, u } = evalPolicies(t);
 
-        egoTop.position.set(top.x, 0, top.z); egoTop.rotation.y = top.yaw;
-        egoBot.position.set(bot.x, 0, bot.z); egoBot.rotation.y = bot.yaw;
+        const stTop = interpRunFrame(curSc.ctrl, Math.min(t, curSc.ctrl.seconds));
+        const stBot = interpRunFrame(curSc.ours, Math.min(t, curSc.ours.seconds));
+        applyRealFrame(egoTop, builtTop.meshes, stTop);
+        applyRealFrame(egoBot, builtBot.meshes, stBot);
 
-        const ut = (activeCase === 'accident' && u > 4.9) ? 4.9 : (activeCase === 'jam' && u > 6.5 ? 6.5 : u);
-        actorsTop.forEach(a => { a.mesh.position.x = a.x0 + a.v * ut; });
-        actorsBot.forEach(a => { a.mesh.position.x = a.x0 + a.v * u; });
+        const blink = Math.floor(t * 3.5) % 2 === 0;
+        builtTop.hazards.forEach(h => { h.visible = blink; });
+        builtBot.hazards.forEach(h => { h.visible = blink; });
 
         const w = container.clientWidth, h = container.clientHeight;
         const halfH = Math.floor(h / 2);
 
-        // Top half (WebGL y=0 is bottom, so top half starts at halfH)
+        const tx = stTop.ego[0], tz = -stTop.ego[1], tv = stTop.ego[3];
         camTop.aspect = w / halfH; camTop.updateProjectionMatrix();
-        camTop.position.set(top.x - 20, 10.5, top.z + 5.5);
-        camTop.lookAt(top.x + 22, 0.8, 0.5);
+        camTop.position.set(tx - 21, 10.5, tz + 5.5);
+        camTop.lookAt(tx + 22, 0.8, 0.5);
         renderer.setViewport(0, halfH, w, h - halfH);
         renderer.setScissor(0, halfH, w, h - halfH);
         renderer.render(sceneTop, camTop);
 
-        // Bottom half
+        const bx = stBot.ego[0], bz = -stBot.ego[1], bv = stBot.ego[3];
         camBot.aspect = w / halfH; camBot.updateProjectionMatrix();
-        camBot.position.set(bot.x - 20, 10.5, bot.z + 5.5);
-        camBot.lookAt(bot.x + 22, 0.8, 0.5);
+        camBot.position.set(bx - 21, 10.5, bz + 5.5);
+        camBot.lookAt(bx + 22, 0.8, 0.5);
         renderer.setViewport(0, 0, w, halfH);
         renderer.setScissor(0, 0, w, halfH);
         renderer.render(sceneBot, camBot);
 
-        // Update HUDs
-        document.getElementById('cmp-t-top').textContent = `t = ${ut.toFixed(1)} s`;
-        document.getElementById('cmp-v-top').textContent = `${top.v.toFixed(1)} m/s`;
-        document.getElementById('cmp-x-top').textContent = `x = ${Math.min(240, top.x).toFixed(0)} / 200 m`;
+        const tTopDisp = Math.min(t, curSc.ctrl.seconds);
+        const tBotDisp = Math.min(t, curSc.ours.seconds);
+        document.getElementById('cmp-t-top').textContent = `t = ${tTopDisp.toFixed(1)} s`;
+        document.getElementById('cmp-v-top').textContent = `${tv.toFixed(1)} m/s`;
+        document.getElementById('cmp-x-top').textContent = `x = ${tx.toFixed(0)} / 200 m`;
         const ot = document.getElementById('cmp-out-top');
-        ot.textContent = top.out; ot.className = 'hud-outcome ' + top.cls;
+        const foTop = formatOutcome(curSc.ctrl, stTop);
+        ot.textContent = foTop.text; ot.className = 'hud-outcome ' + foTop.cls;
 
-        document.getElementById('cmp-t-bot').textContent = `t = ${u.toFixed(1)} s`;
-        document.getElementById('cmp-v-bot').textContent = `${bot.v.toFixed(1)} m/s`;
-        document.getElementById('cmp-x-bot').textContent = `x = ${Math.min(240, bot.x).toFixed(0)} / 200 m`;
+        document.getElementById('cmp-t-bot').textContent = `t = ${tBotDisp.toFixed(1)} s`;
+        document.getElementById('cmp-v-bot').textContent = `${bv.toFixed(1)} m/s`;
+        document.getElementById('cmp-x-bot').textContent = `x = ${bx.toFixed(0)} / 200 m`;
         const ob = document.getElementById('cmp-out-bot');
-        ob.textContent = bot.out; ob.className = 'hud-outcome ' + bot.cls;
+        const foBot = formatOutcome(curSc.ours, stBot);
+        ob.textContent = foBot.text; ob.className = 'hud-outcome ' + foBot.cls;
       }
 
       document.querySelectorAll('#cmp-btns button').forEach(b => {
@@ -3404,10 +3286,10 @@ else:
       try { initScenarioDemo(); } catch (e) { console.warn('Scenario 3D init:', e); }
       try { initShieldDemo(); } catch (e) { console.warn('Shield 3D init:', e); }
       try { initCompareDemo(); } catch (e) { console.warn('Compare 3D init:', e); }
-      // Render initial frame of each so PDF print & instant slide switches look sharp
-      if (scDemo) scDemo.step(2.4);
-      if (shieldDemo) shieldDemo.step(2.8);
-      if (compareDemo) compareDemo.step(5.5);
+      // Render meaningful initial frame of each so PDF print & instant switches look sharp
+      if (scDemo) scDemo.step(3.0);
+      if (shieldDemo) shieldDemo.step(6.0);
+      if (compareDemo) compareDemo.step(6.5);
       onSlideChanged(current);
       requestAnimationFrame(tick);
     });
