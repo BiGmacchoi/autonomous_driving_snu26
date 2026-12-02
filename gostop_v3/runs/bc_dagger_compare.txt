@@ -1,0 +1,42 @@
+
+=== A. validation 150, seed 42 (the seed used to pick epochs/rounds -> optimistic) ===
+  round 0                      success   111.0/150 ( 74.0%)  score 0.7788  coll   2.0  danger  11.0  missed  29.0  timeout   2.0  rule/ep  40.0  lc/ep 1.81
+  round 1                      success   115.0/150 ( 76.7%)  score 0.7856  coll   2.0  danger   3.0  missed  30.0  timeout   0.0  rule/ep  19.3  lc/ep 1.84
+  round 2                      success   116.0/150 ( 77.3%)  score 0.7799  coll   2.0  danger   5.0  missed  23.0  timeout   4.0  rule/ep  29.0  lc/ep 1.90
+
+=== B. validation 150, unseen traffic seeds 1-9 (mean per seed; not used for any choice) ===
+  round 0                      success   111.4/150 ( 74.3%)  score 0.7866  coll   1.4  danger   8.7  missed  29.6  timeout   2.4  rule/ep  43.1  lc/ep 1.80
+  round 1                      success   112.4/150 ( 75.0%)  score 0.7721  coll   2.4  danger   4.4  missed  30.7  timeout   0.3  rule/ep  20.8  lc/ep 1.84
+  round 2                      success   118.2/150 ( 78.8%)  score 0.7924  coll   2.0  danger   4.8  missed  21.6  timeout   3.4  rule/ep  27.5  lc/ep 1.90
+   per situation score:
+     round 0: free 0.914  jam 0.726  accident 0.762  cctv 0.698  platoon 0.833
+     round 1: free 0.971  jam 0.735  accident 0.689  cctv 0.720  platoon 0.745
+     round 2: free 0.969  jam 0.855  accident 0.691  cctv 0.745  platoon 0.702
+   per-seed mean score (spread):
+     round 0: 0.795 0.787 0.765 0.781 0.784 0.801 0.784 0.793 0.790   min 0.765 max 0.801
+     round 1: 0.768 0.771 0.779 0.754 0.772 0.772 0.788 0.760 0.785   min 0.754 max 0.788
+     round 2: 0.784 0.794 0.776 0.807 0.788 0.810 0.783 0.786 0.804   min 0.776 max 0.810
+
+   paired difference over the 150 val scenarios (seeds 1-9 averaged per scenario), bootstrap 95% CI:
+     round 1 - round 0  score    -0.0145  [-0.0607, +0.0311]
+     round 1 - round 0  success  +0.0067  [-0.0556, +0.0696]
+     round 2 - round 1  score    +0.0203  [-0.0170, +0.0570]
+     round 2 - round 1  success  +0.0385  [-0.0215, +0.0970]
+     round 2 - round 0  score    +0.0058  [-0.0466, +0.0566]
+     round 2 - round 0  success  +0.0452  [-0.0274, +0.1185]
+
+=== C. 1,350 training scenarios (in-sample: expert + DAgger labels came from these at seed 42) ===
+  round 0 seed 42              success   880.0/1350 ( 65.2%)  score 0.7215  coll  48.0  danger  97.0  missed 347.0  timeout  23.0  rule/ep  51.6  lc/ep 1.74
+  round 0 seed 1               success   871.0/1350 ( 64.5%)  score 0.7185  coll  42.0  danger  86.0  missed 365.0  timeout  26.0  rule/ep  55.4  lc/ep 1.74
+  round 0 seed 2               success   889.0/1350 ( 65.9%)  score 0.7256  coll  49.0  danger  97.0  missed 338.0  timeout  26.0  rule/ep  53.0  lc/ep 1.75
+  round 1 seed 42              success  1006.0/1350 ( 74.5%)  score 0.7750  coll  30.0  danger  39.0  missed 290.0  timeout   3.0  rule/ep  23.5  lc/ep 1.85
+  round 1 seed 1               success  1000.0/1350 ( 74.1%)  score 0.7725  coll  25.0  danger  39.0  missed 298.0  timeout   7.0  rule/ep  25.5  lc/ep 1.85
+  round 1 seed 2               success  1014.0/1350 ( 75.1%)  score 0.7795  coll  27.0  danger  39.0  missed 285.0  timeout   3.0  rule/ep  22.5  lc/ep 1.85
+  round 2 seed 42              success  1064.0/1350 ( 78.8%)  score 0.7872  coll  26.0  danger  26.0  missed 208.0  timeout  32.0  rule/ep  33.0  lc/ep 1.88
+  round 2 seed 1               success  1073.0/1350 ( 79.5%)  score 0.7877  coll  28.0  danger  23.0  missed 201.0  timeout  30.0  rule/ep  32.2  lc/ep 1.87
+  round 2 seed 2               success  1067.0/1350 ( 79.0%)  score 0.7863  coll  29.0  danger  23.0  missed 205.0  timeout  28.0  rule/ep  30.8  lc/ep 1.88
+
+=== D. validation 150, SAMPLED actions under the rule (how PPO's roll-outs start), seeds 1-9 ===
+  round 0                      success   114.0/150 ( 76.0%)  score 0.7916  coll   3.3  danger   5.6  missed  27.6  timeout   1.1  rule/ep   0.0  lc/ep 1.91
+  round 1                      success   130.4/150 ( 87.0%)  score 0.8633  coll   3.1  danger   4.7  missed  12.9  timeout   0.9  rule/ep   0.0  lc/ep 1.96
+  round 2                      success   139.1/150 ( 92.7%)  score 0.8924  coll   2.6  danger   5.6  missed   3.9  timeout   0.7  rule/ep   0.0  lc/ep 1.99

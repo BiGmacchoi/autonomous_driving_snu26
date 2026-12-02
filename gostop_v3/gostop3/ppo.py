@@ -88,7 +88,9 @@ def train_ppo(bank, cfg, model=None, envs=1024, rollout=64, total_steps=10_000_0
     """``fresh_draws=False``: the other drivers' draws are fixed by ``seed`` (every episode of a scenario
     sees the same traffic, e.g. seed 42 as in the expert data).
     ``mask_train``: the policy samples only the actions the safety rule allows (H1); otherwise
-    the rule is applied at evaluation only."""
+    the rule is applied at evaluation only. ``critic_warmup``: during the first that many iterations
+    only the critic learns (value loss only), so the initial policy, e.g. a BC policy, stays exactly
+    as it is; the actor gets no gradient, not even from the entropy bonus."""
     dev = bank.v0.device
     torch.manual_seed(seed)
     if model is None:
@@ -171,9 +173,10 @@ def train_ppo(bank, cfg, model=None, envs=1024, rollout=64, total_steps=10_000_0
                 cl = ratio.clamp(1 - clip, 1 + clip) * f_adv[j]
                 loss_pi = -torch.min(un, cl).mean()
                 loss_v = ((vpred - f_ret[j]) ** 2).mean()
-                loss = vf_coef * loss_v - ent_coef * ent.mean()
-                if not policy_frozen:
-                    loss = loss + loss_pi
+                if policy_frozen:                       # warm-up: no actor term at all (the entropy bonus too)
+                    loss = vf_coef * loss_v
+                else:                                   # same expression and order as before the fix
+                    loss = vf_coef * loss_v - ent_coef * ent.mean() + loss_pi
                 opt.zero_grad(set_to_none=True)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)

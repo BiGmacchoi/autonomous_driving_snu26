@@ -520,3 +520,26 @@ def test_rule_reads_only_the_observation(bank):
     env.x_cctv[:] = 150.0; env.x_notice[:] = 140.0          # a zone the ego has not been told about
     obs2 = env.observe()
     assert torch.equal(obs, obs2) and torch.equal(ok, allowed_actions(obs2, cfg))
+
+
+@pytest.mark.parametrize("mask_train", [False, True])
+def test_critic_warmup_keeps_the_policy_fixed(bank, mask_train):
+    """During the critic warm-up only the critic learns, so the initial (BC) policy is exactly
+    unchanged; once the warm-up is over the actor is trained as usual."""
+    import copy
+    from gostop3.ppo import ActorCritic, train_ppo
+    cfg = SimConfig()
+    torch.manual_seed(0)
+    init = ActorCritic.for_cfg(cfg)
+    envs, rollout = 16, 8
+    batch = envs * rollout
+    frozen = copy.deepcopy(init)
+    train_ppo(bank, cfg, model=frozen, envs=envs, rollout=rollout, total_steps=2 * batch, critic_warmup=2,
+              verbose=False, mask_train=mask_train)
+    for p0, p in zip(init.actor.parameters(), frozen.actor.parameters()):
+        assert torch.equal(p0, p.cpu())
+    assert any(not torch.equal(c0, c.cpu()) for c0, c in zip(init.critic.parameters(), frozen.critic.parameters()))
+    after = copy.deepcopy(init)
+    train_ppo(bank, cfg, model=after, envs=envs, rollout=rollout, total_steps=3 * batch, critic_warmup=2,
+              verbose=False, mask_train=mask_train)
+    assert any(not torch.equal(p0, p.cpu()) for p0, p in zip(init.actor.parameters(), after.actor.parameters()))

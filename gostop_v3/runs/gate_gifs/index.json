@@ -1,0 +1,470 @@
+[
+ {
+  "category": "1_improved",
+  "situation": "free",
+  "token": "gostop3_s15500512_00153",
+  "why": "deck slide",
+  "gif": "runs/gate_gifs/1_improved/free_control-missed_ours-success_00153.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "control",
+    "outcome": "missed",
+    "score": 0.3,
+    "seconds": 11.1
+   },
+   {
+    "policy": "ours",
+    "outcome": "success",
+    "score": 1.0,
+    "seconds": 9.5
+   }
+  ]
+ },
+ {
+  "category": "1_improved",
+  "situation": "jam",
+  "token": "gostop3_s15500512_00890",
+  "why": "deck slide",
+  "gif": "runs/gate_gifs/1_improved/jam_control-missed_ours-success_00890.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "control",
+    "outcome": "missed",
+    "score": 0.3,
+    "seconds": 13.6
+   },
+   {
+    "policy": "ours",
+    "outcome": "success",
+    "score": 1.0,
+    "seconds": 16.1
+   }
+  ]
+ },
+ {
+  "category": "1_improved",
+  "situation": "jam",
+  "token": "gostop3_s15500512_01026",
+  "why": "control collision",
+  "gif": "runs/gate_gifs/1_improved/jam_control-collision_ours-success_01026.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "control",
+    "outcome": "collision",
+    "score": 0.0,
+    "seconds": 6.5
+   },
+   {
+    "policy": "ours",
+    "outcome": "success",
+    "score": 0.9745,
+    "seconds": 23.0
+   }
+  ]
+ },
+ {
+  "category": "1_improved",
+  "situation": "accident",
+  "token": "gostop3_s15500512_00846",
+  "why": "deck slide",
+  "gif": "runs/gate_gifs/1_improved/accident_control-collision_ours-success_00846.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "control",
+    "outcome": "collision",
+    "score": 0.0,
+    "seconds": 4.9
+   },
+   {
+    "policy": "ours",
+    "outcome": "success",
+    "score": 0.7363,
+    "seconds": 24.2
+   }
+  ]
+ },
+ {
+  "category": "1_improved",
+  "situation": "cctv",
+  "token": "gostop3_s15500512_00111",
+  "why": "deck slide",
+  "gif": "runs/gate_gifs/1_improved/cctv_control-missed_ours-success_00111.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "control",
+    "outcome": "missed",
+    "score": 0.3,
+    "seconds": 11.5
+   },
+   {
+    "policy": "ours",
+    "outcome": "success",
+    "score": 1.0,
+    "seconds": 9.7
+   }
+  ]
+ },
+ {
+  "category": "1_improved",
+  "situation": "cctv",
+  "token": "gostop3_s15500512_00470",
+  "why": "control violation",
+  "gif": "runs/gate_gifs/1_improved/cctv_control-violation_ours-success_00470.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "control",
+    "outcome": "violation",
+    "score": 0.06,
+    "seconds": 11.5
+   },
+   {
+    "policy": "ours",
+    "outcome": "success",
+    "score": 1.0,
+    "seconds": 10.5
+   }
+  ]
+ },
+ {
+  "category": "1_improved",
+  "situation": "platoon",
+  "token": "gostop3_s15500512_01910",
+  "why": "deck slide",
+  "gif": "runs/gate_gifs/1_improved/platoon_control-missed_ours-success_01910.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "control",
+    "outcome": "missed",
+    "score": 0.3,
+    "seconds": 12.1
+   },
+   {
+    "policy": "ours",
+    "outcome": "success",
+    "score": 0.9572,
+    "seconds": 14.1
+   }
+  ]
+ },
+ {
+  "category": "1_improved",
+  "situation": "platoon",
+  "token": "gostop3_s15500512_01590",
+  "why": "control collision",
+  "gif": "runs/gate_gifs/1_improved/platoon_control-collision_ours-success_01590.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "control",
+    "outcome": "collision",
+    "score": 0.0,
+    "seconds": 5.9
+   },
+   {
+    "policy": "ours",
+    "outcome": "success",
+    "score": 0.9793,
+    "seconds": 14.6
+   }
+  ]
+ },
+ {
+  "category": "2_rule_recovery",
+  "situation": "free",
+  "token": "gostop3_s15500512_00169",
+  "why": "no-rule contact",
+  "gif": "runs/gate_gifs/2_rule_recovery/free_norule-collision_ours-success_00169.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "norule",
+    "outcome": "collision",
+    "score": 0.0,
+    "seconds": 4.4
+   },
+   {
+    "policy": "ours",
+    "outcome": "success",
+    "score": 1.0,
+    "seconds": 9.5
+   }
+  ]
+ },
+ {
+  "category": "2_rule_recovery",
+  "situation": "jam",
+  "token": "gostop3_s15500512_00636",
+  "why": "no-rule contact",
+  "gif": "runs/gate_gifs/2_rule_recovery/jam_norule-collision_ours-success_00636.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "norule",
+    "outcome": "collision",
+    "score": 0.0,
+    "seconds": 14.3
+   },
+   {
+    "policy": "ours",
+    "outcome": "success",
+    "score": 1.0,
+    "seconds": 14.9
+   }
+  ]
+ },
+ {
+  "category": "2_rule_recovery",
+  "situation": "accident",
+  "token": "gostop3_s15500512_00152",
+  "why": "no-rule contact",
+  "gif": "runs/gate_gifs/2_rule_recovery/accident_norule-collision_ours-success_00152.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "norule",
+    "outcome": "collision",
+    "score": 0.0,
+    "seconds": 4.6
+   },
+   {
+    "policy": "ours",
+    "outcome": "success",
+    "score": 0.9735,
+    "seconds": 13.4
+   }
+  ]
+ },
+ {
+  "category": "2_rule_recovery",
+  "situation": "cctv",
+  "token": "gostop3_s15500512_01369",
+  "why": "no-rule contact",
+  "gif": "runs/gate_gifs/2_rule_recovery/cctv_norule-collision_ours-success_01369.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "norule",
+    "outcome": "collision",
+    "score": 0.0,
+    "seconds": 9.9
+   },
+   {
+    "policy": "ours",
+    "outcome": "success",
+    "score": 1.0,
+    "seconds": 10.7
+   }
+  ]
+ },
+ {
+  "category": "2_rule_recovery",
+  "situation": "platoon",
+  "token": "gostop3_s15500512_00375",
+  "why": "no-rule contact",
+  "gif": "runs/gate_gifs/2_rule_recovery/platoon_norule-collision_ours-success_00375.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "norule",
+    "outcome": "collision",
+    "score": 0.0,
+    "seconds": 1.5
+   },
+   {
+    "policy": "ours",
+    "outcome": "success",
+    "score": 1.0,
+    "seconds": 12.4
+   }
+  ]
+ },
+ {
+  "category": "3_regressed",
+  "situation": "free",
+  "token": "gostop3_s15500512_00197",
+  "why": "ours missed",
+  "gif": "runs/gate_gifs/3_regressed/free_control-success_ours-missed_00197.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "control",
+    "outcome": "success",
+    "score": 1.0,
+    "seconds": 13.7
+   },
+   {
+    "policy": "ours",
+    "outcome": "missed",
+    "score": 0.3,
+    "seconds": 10.7
+   }
+  ]
+ },
+ {
+  "category": "3_regressed",
+  "situation": "free",
+  "token": "gostop3_s15500512_00510",
+  "why": "ours missed",
+  "gif": "runs/gate_gifs/3_regressed/free_control-success_ours-missed_00510.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "control",
+    "outcome": "success",
+    "score": 1.0,
+    "seconds": 12.3
+   },
+   {
+    "policy": "ours",
+    "outcome": "missed",
+    "score": 0.3,
+    "seconds": 10.4
+   }
+  ]
+ },
+ {
+  "category": "3_regressed",
+  "situation": "free",
+  "token": "gostop3_s15500512_01048",
+  "why": "ours missed",
+  "gif": "runs/gate_gifs/3_regressed/free_control-success_ours-missed_01048.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "control",
+    "outcome": "success",
+    "score": 1.0,
+    "seconds": 13.0
+   },
+   {
+    "policy": "ours",
+    "outcome": "missed",
+    "score": 0.3,
+    "seconds": 10.0
+   }
+  ]
+ },
+ {
+  "category": "3_regressed",
+  "situation": "platoon",
+  "token": "gostop3_s15500512_01394",
+  "why": "ours collision",
+  "gif": "runs/gate_gifs/3_regressed/platoon_control-success_ours-collision_01394.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "control",
+    "outcome": "success",
+    "score": 0.9471,
+    "seconds": 15.5
+   },
+   {
+    "policy": "ours",
+    "outcome": "collision",
+    "score": 0.0,
+    "seconds": 8.2
+   }
+  ]
+ },
+ {
+  "category": "3_regressed",
+  "situation": "cctv",
+  "token": "gostop3_s15500512_01944",
+  "why": "ours missed",
+  "gif": "runs/gate_gifs/3_regressed/cctv_control-success_ours-missed_01944.gif",
+  "size_px": [
+   890,
+   508
+  ],
+  "speed": 1.0,
+  "rows": [
+   {
+    "policy": "control",
+    "outcome": "success",
+    "score": 0.9787,
+    "seconds": 14.8
+   },
+   {
+    "policy": "ours",
+    "outcome": "missed",
+    "score": 0.3,
+    "seconds": 11.6
+   }
+  ]
+ }
+]

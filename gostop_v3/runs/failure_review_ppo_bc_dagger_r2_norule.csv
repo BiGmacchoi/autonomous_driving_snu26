@@ -1,0 +1,134 @@
+﻿token,type,n_lanes,baseline_success,candidate_success,baseline_failure,candidate_failure,baseline_score,candidate_score,candidate_t_exit
+gostop3_s15500512_00006,jam,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_00010,platoon,3,True,False,,위험 차로 변경,1.0,0.2,9.5
+gostop3_s15500512_00018,accident,3,False,True,위험 차로 변경,,0.2,1.0,10.5
+gostop3_s15500512_00058,jam,3,False,True,출구 놓침,,0.3,1.0,19.4
+gostop3_s15500512_00077,platoon,3,True,False,,충돌,0.9607,0.0,
+gostop3_s15500512_00083,jam,3,False,True,출구 놓침,,0.3,1.0,13.1
+gostop3_s15500512_00114,jam,3,False,True,출구 놓침,,0.3,0.9965,18.1
+gostop3_s15500512_00116,jam,3,False,True,출구 놓침,,0.3,1.0,17.1
+gostop3_s15500512_00121,platoon,3,True,False,,충돌,0.9482,0.0,
+gostop3_s15500512_00131,jam,3,False,True,출구 놓침,,0.3,1.0,22.0
+gostop3_s15500512_00134,free,3,False,True,출구 놓침,,0.3,1.0,9.8
+gostop3_s15500512_00140,cctv,3,False,True,출구 놓침,,0.3,1.0,11.1
+gostop3_s15500512_00157,platoon,3,True,False,,충돌,0.9419,0.0,
+gostop3_s15500512_00163,platoon,3,True,False,,위험 차로 변경,0.9007,0.2,10.7
+gostop3_s15500512_00169,free,3,True,False,,충돌,0.9992,0.0,
+gostop3_s15500512_00174,jam,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_00202,accident,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_00222,cctv,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_00256,cctv,3,False,True,출구 놓침,,0.3,1.0,12.1
+gostop3_s15500512_00286,platoon,3,True,False,,위험 차로 변경,0.9988,0.2,10.0
+gostop3_s15500512_00308,platoon,3,True,False,,충돌,0.958,0.0,
+gostop3_s15500512_00320,jam,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_00322,accident,3,True,False,,충돌,0.7591,0.0,
+gostop3_s15500512_00327,jam,3,False,True,출구 놓침,,0.3,1.0,15.3
+gostop3_s15500512_00332,platoon,3,False,True,출구 놓침,,0.3,1.0,11.1
+gostop3_s15500512_00358,accident,3,False,True,출구 놓침,,0.3,1.0,12.1
+gostop3_s15500512_00375,platoon,3,True,False,,충돌,0.9454,0.0,
+gostop3_s15500512_00398,free,3,True,False,,위험 차로 변경,1.0,0.2,9.2
+gostop3_s15500512_00442,accident,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_00453,accident,3,False,True,충돌,,0.0,1.0,10.5
+gostop3_s15500512_00487,accident,3,True,False,,충돌,0.817,0.0,
+gostop3_s15500512_00563,accident,3,True,False,,충돌,0.9886,0.0,
+gostop3_s15500512_00581,jam,3,True,False,,위험 차로 변경,1.0,0.2,11.7
+gostop3_s15500512_00598,accident,3,True,False,,충돌,0.9206,0.0,
+gostop3_s15500512_00626,accident,3,True,False,,충돌,0.8438,0.0,
+gostop3_s15500512_00628,cctv,3,True,False,,충돌,0.9963,0.0,
+gostop3_s15500512_00631,cctv,3,True,False,,충돌,0.9747,0.0,
+gostop3_s15500512_00636,jam,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_00670,platoon,3,True,False,,충돌,0.9741,0.0,
+gostop3_s15500512_00692,accident,3,True,False,,충돌,0.7362,0.0,
+gostop3_s15500512_00710,free,3,False,True,출구 놓침,,0.3,1.0,9.5
+gostop3_s15500512_00711,platoon,3,True,False,,충돌,0.97,0.0,
+gostop3_s15500512_00735,jam,3,True,False,,위험 차로 변경,1.0,0.2,14.9
+gostop3_s15500512_00755,cctv,3,True,False,,충돌,0.9855,0.0,
+gostop3_s15500512_00788,platoon,3,True,False,,충돌,0.9734,0.0,
+gostop3_s15500512_00804,cctv,3,True,False,,위험 차로 변경,1.0,0.2,9.9
+gostop3_s15500512_00820,free,3,True,False,,충돌,0.9702,0.0,
+gostop3_s15500512_00821,cctv,3,True,False,,충돌,0.9974,0.0,
+gostop3_s15500512_00854,cctv,3,True,False,,충돌,0.9676,0.0,
+gostop3_s15500512_00890,jam,3,False,True,출구 놓침,,0.3,1.0,15.9
+gostop3_s15500512_00902,accident,3,True,False,,충돌,0.9668,0.0,
+gostop3_s15500512_00904,platoon,3,True,False,,충돌,0.955,0.0,
+gostop3_s15500512_00919,jam,3,False,True,출구 놓침,,0.3,1.0,18.3
+gostop3_s15500512_00925,cctv,3,True,False,,충돌,0.974,0.0,
+gostop3_s15500512_00937,platoon,3,False,True,출구 놓침,,0.3,0.9888,12.5
+gostop3_s15500512_00943,cctv,3,True,False,,충돌,0.9776,0.0,
+gostop3_s15500512_00945,cctv,3,True,False,,위험 차로 변경,1.0,0.2,9.7
+gostop3_s15500512_00959,cctv,3,False,True,출구 놓침,,0.3,0.9974,13.1
+gostop3_s15500512_00962,accident,3,False,True,위험 차로 변경,,0.1658,1.0,10.5
+gostop3_s15500512_00963,jam,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_00969,accident,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_00973,cctv,3,False,True,출구 놓침,,0.3,1.0,11.4
+gostop3_s15500512_00996,cctv,3,False,True,단속 구간 위반,,0.1958,1.0,11.0
+gostop3_s15500512_00999,cctv,3,True,False,,충돌,0.9827,0.0,
+gostop3_s15500512_01028,cctv,3,True,False,,충돌,0.978,0.0,
+gostop3_s15500512_01038,platoon,3,False,True,출구 놓침,,0.3,1.0,11.3
+gostop3_s15500512_01051,cctv,3,True,False,,충돌,0.9922,0.0,
+gostop3_s15500512_01064,platoon,3,True,False,,충돌,0.9505,0.0,
+gostop3_s15500512_01073,platoon,3,True,False,,충돌,0.9642,0.0,
+gostop3_s15500512_01102,platoon,3,True,False,,충돌,0.9372,0.0,
+gostop3_s15500512_01122,free,3,True,False,,위험 차로 변경,1.0,0.2,9.2
+gostop3_s15500512_01127,platoon,3,True,False,,충돌,0.9529,0.0,
+gostop3_s15500512_01145,accident,3,False,True,위험 차로 변경,,0.1957,1.0,11.0
+gostop3_s15500512_01171,platoon,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_01177,cctv,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_01187,cctv,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_01219,cctv,3,True,False,,위험 차로 변경,1.0,0.2,9.6
+gostop3_s15500512_01236,jam,3,False,True,출구 놓침,,0.3,1.0,19.6
+gostop3_s15500512_01252,jam,3,False,True,출구 놓침,,0.3,1.0,19.6
+gostop3_s15500512_01291,jam,3,True,False,,충돌,0.9609,0.0,
+gostop3_s15500512_01296,free,3,False,True,출구 놓침,,0.3,1.0,9.5
+gostop3_s15500512_01301,platoon,3,True,False,,충돌,0.9838,0.0,
+gostop3_s15500512_01302,platoon,3,True,False,,충돌,0.9737,0.0,
+gostop3_s15500512_01310,accident,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_01314,jam,3,True,False,,충돌,0.9256,0.0,
+gostop3_s15500512_01316,cctv,3,True,False,,충돌,0.9959,0.0,
+gostop3_s15500512_01329,platoon,3,True,False,,위험 차로 변경,0.9363,0.2,10.7
+gostop3_s15500512_01358,free,3,True,False,,위험 차로 변경,1.0,0.2,9.3
+gostop3_s15500512_01364,platoon,3,False,True,출구 놓침,,0.3,1.0,12.1
+gostop3_s15500512_01369,cctv,3,True,False,,충돌,0.997,0.0,
+gostop3_s15500512_01378,platoon,3,False,True,위험 차로 변경,,0.1907,1.0,13.7
+gostop3_s15500512_01382,jam,3,True,False,,충돌,0.9736,0.0,
+gostop3_s15500512_01394,platoon,3,True,False,,충돌,0.9471,0.0,
+gostop3_s15500512_01395,cctv,3,True,False,,충돌,0.987,0.0,
+gostop3_s15500512_01401,jam,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_01407,accident,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_01426,platoon,3,False,True,출구 놓침,,0.3,1.0,12.2
+gostop3_s15500512_01438,cctv,3,False,True,출구 놓침,,0.3,1.0,11.6
+gostop3_s15500512_01447,accident,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_01464,platoon,3,True,False,,충돌,0.9694,0.0,
+gostop3_s15500512_01481,platoon,3,True,False,,위험 차로 변경,1.0,0.2,9.8
+gostop3_s15500512_01483,platoon,3,True,False,,충돌,0.9812,0.0,
+gostop3_s15500512_01496,accident,3,True,False,,충돌,0.9868,0.0,
+gostop3_s15500512_01517,accident,3,True,False,,충돌,0.9308,0.0,
+gostop3_s15500512_01556,cctv,3,False,True,출구 놓침,,0.3,1.0,10.8
+gostop3_s15500512_01582,jam,3,False,True,출구 놓침,,0.3,1.0,14.8
+gostop3_s15500512_01586,jam,3,True,False,,충돌,0.9154,0.0,
+gostop3_s15500512_01627,platoon,3,False,True,위험 차로 변경,,0.1886,1.0,11.4
+gostop3_s15500512_01642,cctv,3,True,False,,충돌,0.9645,0.0,
+gostop3_s15500512_01663,accident,3,False,True,충돌,,0.0,1.0,10.2
+gostop3_s15500512_01670,jam,3,True,False,,충돌,0.951,0.0,
+gostop3_s15500512_01679,cctv,3,False,True,출구 놓침,,0.3,1.0,10.4
+gostop3_s15500512_01682,cctv,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_01706,free,3,True,False,,충돌,0.988,0.0,
+gostop3_s15500512_01708,platoon,3,False,True,출구 놓침,,0.3,1.0,13.2
+gostop3_s15500512_01736,accident,3,True,False,,충돌,0.9836,0.0,
+gostop3_s15500512_01746,cctv,3,True,False,,충돌,0.9674,0.0,
+gostop3_s15500512_01749,free,3,True,False,,충돌,0.9823,0.0,
+gostop3_s15500512_01774,platoon,3,True,False,,위험 차로 변경,0.9493,0.1949,15.3
+gostop3_s15500512_01798,platoon,3,True,False,,위험 차로 변경,0.9249,0.2,11.4
+gostop3_s15500512_01802,jam,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_01828,cctv,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_01858,cctv,3,True,False,,충돌,0.9918,0.0,
+gostop3_s15500512_01865,jam,3,False,True,출구 놓침,,0.3,1.0,14.2
+gostop3_s15500512_01872,jam,3,False,True,출구 놓침,,0.3,1.0,14.0
+gostop3_s15500512_01880,platoon,3,False,True,위험 차로 변경,,0.1854,1.0,10.8
+gostop3_s15500512_01885,free,3,False,True,출구 놓침,,0.3,1.0,9.4
+gostop3_s15500512_01912,cctv,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_01918,jam,3,False,True,출구 놓침,,0.3,1.0,16.2
+gostop3_s15500512_01932,free,3,True,False,,위험 차로 변경,1.0,0.2,9.2
+gostop3_s15500512_01941,accident,3,True,False,,충돌,1.0,0.0,
+gostop3_s15500512_01962,platoon,3,True,False,,위험 차로 변경,0.9314,0.2,10.4
+gostop3_s15500512_01976,cctv,3,True,False,,충돌,0.9952,0.0,
