@@ -91,3 +91,32 @@ python lab.py compare --model runs/ppo_bc_dagger.pt
 | `plan_expert.py`, `plan_refine.py` | 플래너 정답 궤적 생성 (`runs/planner_train_seed42*.csv`) |
 | `select_best_expert.py`, `verify_best3.py` | 세 팀 결과에서 시나리오별 최고 선택, 재생 검증 (팀원 결과 폴더가 필요) |
 | `export_expert_xlsx.py`, `make_expert_gifs.py`, `gostop3/render_pretty.py` | 엑셀 내보내기, 실제 비율 애니메이션 |
+
+## 비교 실험 (baseline / ablation)
+
+모든 RL은 학습 1,500개, 20M 스텝, 매 에피소드 새로운 주변 차량 무작위(`fresh_draws`), 학습 seed 0으로 돌립니다.
+평가는 테스트 500개, seed 0(`lab.py compare`와 같음)입니다.
+
+| 정책 | 명령 | GPU 메모리 / 시간 |
+|---|---|---|
+| ours: BC+DAgger → PPO | (완료) `runs/ppo_bc_dagger_r2.pt`, 초기값 `runs/bc_dagger/round2.pt` | – |
+| BC+DAgger만 (RL 없음) | `python analyze_failures.py --model runs/bc_dagger/round2.pt` | 0.4 GB / 1분 |
+| PPO만 (BC 없음) | `python lab.py ppo --mask-train --lr 3e-4 --steps 20e6 --out runs/ppo_scratch.pt` | 0.6 GB / 약 30분 |
+| GRPO (BC+DAgger에서 시작) | `python lab.py grpo --init runs/bc_dagger/round2.pt --mask-train --steps 20e6 --out runs/grpo_bc_dagger.pt` | 0.6 GB / 약 30분 |
+| ours, 마스크 없이 학습 | 아래 두 줄 | 수 GB / 1~2시간 |
+
+- PPO만(BC 없음)은 학습률 3e-4를 쓰고 critic 워밍업을 뺐습니다. ours의 1e-4와 워밍업은 BC로 만든 정책을 조금씩 고치는 용도라서, 빈 정책에서 시작하는 학습에는 맞지 않습니다.
+- GRPO에는 critic이 없습니다. 같은 시나리오와 같은 주변 차량 무작위로 8번 주행한 에피소드끼리 보상을 상대 비교합니다. 기준 정책(BC)과의 KL 계수는 0.01입니다(`gostop3/grpo.py`).
+
+마스크 없이 학습 (BC, DAgger, PPO 모두 마스크 끔, 평가도 마스크 없이 `_norule` 행을 봄):
+```bash
+python bc_dagger.py --no-mask --out runs/bc_dagger_nomask          # GPU 메모리가 부족하면 --chunk 10000
+python lab.py ppo --init runs/bc_dagger_nomask/last.pt --critic-warmup 20 --lr 1e-4 --steps 20e6 --out runs/ppo_bc_dagger_nomask.pt
+```
+- `--mask-train`을 붙이지 않습니다. ours의 초기값이 마지막 라운드(`round2`)였으므로, 여기서도 마지막 라운드(`last.pt`)에서 시작합니다.
+
+평가와 실패 분석:
+```bash
+python lab.py compare --model runs/<모델>.pt     # 규칙 정책과 함께 비교표 (runs/comparison*.csv)
+python analyze_failures.py --model runs/<모델>.pt [--norule] [--gifs]   # 실패 원인 분류 runs/failures_<모델>.md
+```

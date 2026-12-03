@@ -31,11 +31,12 @@ from gostop3.env import VecEnv
 from gostop3.planner import (HIGH, LOW, NEVER, PARAMS, RULE_NAMES, Best, cem_population, quantize,
                              sample_uniform, simulate)
 from gostop3.ppo import ActorCritic
-from gostop3.rollout import run_episodes
+from gostop3.rollout import run_episodes, torch_policy
 from gostop3.safety import allowed_actions, masked_logits, shielded_policy
 from gostop3.synth import TYPES
 
 SEED = 42
+MASK = True       # False with --no-mask (ablation)
 T0 = time.time()
 
 
@@ -64,7 +65,7 @@ def mask_of(X, cfg, dev):
 
 # ------------------------------------------------------------------ evaluation
 def evaluate(model, bank, cfg, ids, seeds):
-    fn = shielded_policy(model, cfg)
+    fn = shielded_policy(model, cfg) if MASK else torch_policy(model)
     out = {}
     for s in seeds:
         r = run_episodes(bank, fn, ids, cfg, seed=s)
@@ -138,7 +139,8 @@ def student_rollout(model, bank, cfg, ids):
         if not bool(env.alive.any()):
             break
         with torch.no_grad():
-            a = masked_logits(model.actor(obs), allowed_actions(obs, cfg)).argmax(-1)
+            lg = model.actor(obs)
+            a = (masked_logits(lg, allowed_actions(obs, cfg)) if MASK else lg).argmax(-1)
         A[:, t] = a
         V[:, t] = env.v
         obs, _, _, info = env.step(a)
@@ -248,7 +250,11 @@ def main():
     ap.add_argument("--chunk", type=int, default=30000)
     ap.add_argument("--rng", type=int, default=0)
     ap.add_argument("--torch-seed", type=int, default=0)
+    ap.add_argument("--no-mask", action="store_true",
+                    help="ablation: no safety rule in the BC loss, the DAgger roll-outs or validation")
     args = ap.parse_args()
+    global MASK
+    MASK = not args.no_mask
     os.makedirs(args.out, exist_ok=True)
     fh = open(os.path.join(args.out, "log.txt"), "a")
     log(f"args {vars(args)}", fh)
@@ -276,6 +282,8 @@ def main():
         Y = torch.as_tensor(data["act"], device=dev)
         OK = mask_of(X, cfg, dev)
         assert bool(OK.gather(1, Y[:, None]).all()), "a label is removed by the safety rule"
+        if not MASK:
+            OK = torch.ones_like(OK)
         log(f"round {rnd}: {len(Y)} rows ({int((Y >= 3).sum())} lane-change labels)", fh)
         model, hist, ep = train_bc(X, Y, OK, cfg, bank, val_ids, args, fh, f"r{rnd}")
         ev = evaluate(model, bank, cfg, val_ids, [SEED, 1, 2])
@@ -283,10 +291,10 @@ def main():
         log(f"round {rnd} val (policy + rule): seed 42 success {ev[SEED]['success'] * len(val_ids):.0f}/{len(val_ids)} "
             f"score {ev[SEED]['score']:.4f} by situation {({k: round(v, 3) for k, v in by_sit.items()})}; "
             f"reference seeds 1/2 score {ev[1]['score']:.4f}/{ev[2]['score']:.4f}; "
-            f"rule interventions per episode {ev[SEED]['interventions']:.2f}", fh)
+            f"(rule {'on' if MASK else 'off'}) rule interventions per episode {ev[SEED]['interventions']:.2f}", fh)
         path = os.path.join(args.out, f"round{rnd}.pt")
         model.save(path, sim_cfg=cfg, extra={"kind": "bc_dagger", "round": rnd, "epoch": ep, "seed": SEED,
-                                             "data": args.data, "rows": int(len(Y)), "mask": True,
+                                             "data": args.data, "rows": int(len(Y)), "mask": MASK,
                                              "val_score_seed42": ev[SEED]["score"]})
         rec = {"round": rnd, "rows": int(len(Y)), "epoch": ep, "history": hist,
                "val": {str(s): {k: v for k, v in ev[s].items() if k != "score_vec"} for s in ev},
@@ -311,6 +319,7 @@ def main():
 
     import shutil
     shutil.copy(best_path, os.path.join(args.out, "best.pt"))
+    shutil.copy(path, os.path.join(args.out, "last.pt"))      # the last round trained (ours: PPO init = round2 = last)
     summary["best"] = {"path": best_path, "val_score_seed42": best_val}
     json.dump(summary, open(os.path.join(args.out, "summary.json"), "w"), indent=1)
     log(f"best: {best_path} (val score {best_val:.4f}) -> {args.out}/best.pt", fh)

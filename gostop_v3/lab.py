@@ -229,6 +229,20 @@ def main():
     p.add_argument("--mask-train", action="store_true", help="안전 규칙을 학습 중에도 적용 (H1); 기본은 평가 때만")
     p.add_argument("--fixed-draws", action="store_true",
                    help="주변 차량 무작위를 --seed 로 고정 (예: --seed 42, 정답 궤적과 같은 세계); 기본은 에피소드마다 새로 뽑음")
+    p = sub.add_parser("grpo", help="GRPO 후보 학습 (critic 없음, 같은 시나리오·같은 무작위 그룹 내 상대 보상)")
+    p.add_argument("--steps", type=float, default=20e6)
+    p.add_argument("--scenarios", type=int, default=64, help="반복마다 시나리오 수")
+    p.add_argument("--group", type=int, default=8, help="시나리오당 에피소드 수 (scenarios x group = 동시 환경 수)")
+    p.add_argument("--eval-every", type=int, default=10)
+    p.add_argument("--device", default="cuda")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--out", default="runs/grpo.pt")
+    p.add_argument("--overwrite", action="store_true")
+    p.add_argument("--ent", type=float, default=0.01)
+    p.add_argument("--kl", type=float, default=0.01, help="초기 정책(참조)과의 KL 계수")
+    p.add_argument("--lr", type=float, default=1e-4)
+    p.add_argument("--init", default="")
+    p.add_argument("--mask-train", action="store_true")
     p = sub.add_parser("bc", help="규칙 정책을 행동 모방해 PPO 초기화 모델 생성")
     p.add_argument("--teacher", default="gap_seeker", choices=list(RULES))
     p.add_argument("--epochs", type=int, default=20)
@@ -317,6 +331,35 @@ def main():
         with open(out.with_suffix(".log.json"), "w") as f:
             json.dump(hist, f)
         plot_learning(hist, out.with_name(out.stem + "_learning.png"))
+        print("저장:", out.relative_to(ROOT))
+    elif args.command == "grpo":
+        import torch
+        from gostop3.grpo import train_grpo
+        from gostop3.ppo import ActorCritic
+        from gostop3.safety import shielded_policy
+        out = ROOT / args.out
+        if out.exists() and not args.overwrite:
+            raise SystemExit(f"{out.name} 이 이미 있습니다. 재학습은 --overwrite 를 지정하세요.")
+        dev = args.device if torch.cuda.is_available() else "cpu"
+        cfg = SimConfig()
+        tr = ScenarioBank(DATA, sorted(split["train"]), dev)
+        print(f"GRPO: 학습 {tr.S}개, 장치 {dev}, 예산 {args.steps / 1e6:.1f}M 스텝, 그룹 {args.scenarios}x{args.group}, "
+              f"안전 규칙 {'학습+평가' if args.mask_train else '평가만'}, 초기화 {args.init or '없음'}")
+        init_model = ActorCritic.load(ROOT / args.init, device=dev)[0] if args.init else None
+
+        def eval_fn(model):
+            r = run_episodes(tr, shielded_policy(model, cfg), np.arange(tr.S), cfg)
+            return {"train": {m: round(float(np.nanmean(r[m])), 4)
+                              for m in ("success", "score", "at_fault", "collision", "danger", "reached", "missed", "time_eff")}}
+
+        model, hist = train_grpo(tr, cfg, model=init_model, scenarios=args.scenarios, group=args.group,
+                                 total_steps=int(args.steps), lr=args.lr, ent_coef=args.ent, kl_coef=args.kl,
+                                 eval_every=args.eval_every, eval_fn=eval_fn, seed=args.seed, mask_train=args.mask_train)
+        model.save(out, sim_cfg=cfg, extra={"kind": "grpo", "steps": hist["steps_total"], "minutes": hist["minutes"],
+                                            "data_seed": tr.data_seed, "seed": args.seed, "init": args.init,
+                                            "mask_train": bool(args.mask_train)})
+        with open(out.with_suffix(".log.json"), "w") as f:
+            json.dump(hist, f)
         print("저장:", out.relative_to(ROOT))
     elif args.command == "bc":
         import torch
