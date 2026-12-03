@@ -227,6 +227,8 @@ def main():
     p.add_argument("--init", default="")
     p.add_argument("--critic-warmup", type=int, default=0)
     p.add_argument("--mask-train", action="store_true", help="안전 규칙을 학습 중에도 적용 (H1); 기본은 평가 때만")
+    p.add_argument("--hidden", type=int, default=128, help="--init 없이 새로 만들 때 은닉층 크기 (ours = 256)")
+    p.add_argument("--layers", type=int, default=2)
     p.add_argument("--fixed-draws", action="store_true",
                    help="주변 차량 무작위를 --seed 로 고정 (예: --seed 42, 정답 궤적과 같은 세계); 기본은 에피소드마다 새로 뽑음")
     p = sub.add_parser("grpo", help="GRPO 후보 학습 (critic 없음, 같은 시나리오·같은 무작위 그룹 내 상대 보상)")
@@ -310,6 +312,8 @@ def main():
         init_model = None
         if args.init:
             init_model, _ = ActorCritic.load(ROOT / args.init, device=dev)
+        else:
+            init_model = ActorCritic.for_cfg(cfg, hidden=args.hidden, layers=args.layers)
 
         def eval_fn(model):
             fn = shielded_policy(model, cfg)                # the candidate is PPO + safety rule
