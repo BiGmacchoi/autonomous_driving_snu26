@@ -1,0 +1,286 @@
+GRPO: 학습 1500개, 장치 cuda, 예산 20.0M 스텝, 그룹 64x8, 안전 규칙 학습+평가, 초기화 runs/bc_dagger/round2.pt
+  it    1    0.09M    0.2min  score 0.864  at-fault 0.021  danger 0.045  return 7.191  ent 0.570  kl_ref 0.0025  groups w/o signal 0.00  lr 1.00e-04
+  it    2    0.17M    0.3min  score 0.841  at-fault 0.037  danger 0.045  return 6.525  ent 0.608  kl_ref 0.0060  groups w/o signal 0.00  lr 9.96e-05
+  it    3    0.26M    0.5min  score 0.917  at-fault 0.004  danger 0.021  return 7.990  ent 0.582  kl_ref 0.0087  groups w/o signal 0.00  lr 9.91e-05
+  it    4    0.34M    0.6min  score 0.876  at-fault 0.008  danger 0.027  return 7.556  ent 0.604  kl_ref 0.0131  groups w/o signal 0.00  lr 9.87e-05
+  it    5    0.42M    0.7min  score 0.913  at-fault 0.000  danger 0.014  return 8.110  ent 0.592  kl_ref 0.0254  groups w/o signal 0.00  lr 9.83e-05
+  it    6    0.51M    0.8min  score 0.914  at-fault 0.012  danger 0.045  return 7.826  ent 0.590  kl_ref 0.0212  groups w/o signal 0.00  lr 9.79e-05
+  it    7    0.58M    0.9min  score 0.922  at-fault 0.031  danger 0.029  return 7.574  ent 0.557  kl_ref 0.0202  groups w/o signal 0.00  lr 9.75e-05
+  it    8    0.67M    1.1min  score 0.880  at-fault 0.029  danger 0.023  return 7.260  ent 0.543  kl_ref 0.0260  groups w/o signal 0.00  lr 9.71e-05
+  it    9    0.75M    1.2min  score 0.889  at-fault 0.010  danger 0.053  return 7.551  ent 0.586  kl_ref 0.0309  groups w/o signal 0.00  lr 9.67e-05
+  it   10    0.83M    1.3min  score 0.920  at-fault 0.023  danger 0.012  return 7.745  ent 0.578  kl_ref 0.0259  groups w/o signal 0.00  lr 9.63e-05
+    eval  train score 0.843 at-fault 0.021 danger 0.030
+  it   11    0.91M    1.9min  score 0.841  at-fault 0.041  danger 0.047  return 6.560  ent 0.600  kl_ref 0.0351  groups w/o signal 0.00  lr 9.59e-05
+  it   12    0.99M    2.0min  score 0.907  at-fault 0.014  danger 0.018  return 7.802  ent 0.575  kl_ref 0.0402  groups w/o signal 0.00  lr 9.55e-05
+  it   13    1.07M    2.1min  score 0.898  at-fault 0.021  danger 0.033  return 7.504  ent 0.554  kl_ref 0.0532  groups w/o signal 0.00  lr 9.51e-05
+  it   14    1.16M    2.3min  score 0.893  at-fault 0.008  danger 0.059  return 7.636  ent 0.575  kl_ref 0.0559  groups w/o signal 0.00  lr 9.46e-05
+  it   15    1.24M    2.4min  score 0.875  at-fault 0.029  danger 0.014  return 7.167  ent 0.546  kl_ref 0.0498  groups w/o signal 0.00  lr 9.42e-05
+  it   16    1.32M    2.5min  score 0.861  at-fault 0.047  danger 0.035  return 6.851  ent 0.558  kl_ref 0.0628  groups w/o signal 0.00  lr 9.38e-05
+  it   17    1.40M    2.6min  score 0.944  at-fault 0.006  danger 0.010  return 8.287  ent 0.555  kl_ref 0.0487  groups w/o signal 0.00  lr 9.34e-05
+  it   18    1.49M    2.8min  score 0.852  at-fault 0.035  danger 0.031  return 6.909  ent 0.571  kl_ref 0.0678  groups w/o signal 0.00  lr 9.30e-05
+  it   19    1.57M    2.9min  score 0.917  at-fault 0.012  danger 0.018  return 7.856  ent 0.567  kl_ref 0.0816  groups w/o signal 0.00  lr 9.26e-05
+  it   20    1.64M    3.1min  score 0.928  at-fault 0.016  danger 0.023  return 7.971  ent 0.538  kl_ref 0.0643  groups w/o signal 0.00  lr 9.22e-05
+    eval  train score 0.866 at-fault 0.023 danger 0.029
+  it   21    1.72M    3.6min  score 0.900  at-fault 0.025  danger 0.029  return 7.551  ent 0.561  kl_ref 0.0743  groups w/o signal 0.00  lr 9.18e-05
+  it   22    1.79M    3.7min  score 0.901  at-fault 0.029  danger 0.023  return 7.495  ent 0.564  kl_ref 0.0638  groups w/o signal 0.00  lr 9.14e-05
+  it   23    1.87M    3.8min  score 0.936  at-fault 0.004  danger 0.018  return 8.225  ent 0.567  kl_ref 0.0988  groups w/o signal 0.00  lr 9.10e-05
+  it   24    1.96M    4.0min  score 0.903  at-fault 0.000  danger 0.023  return 7.903  ent 0.611  kl_ref 0.0758  groups w/o signal 0.00  lr 9.07e-05
+  it   25    2.04M    4.1min  score 0.897  at-fault 0.004  danger 0.014  return 7.845  ent 0.633  kl_ref 0.0802  groups w/o signal 0.00  lr 9.02e-05
+  it   26    2.11M    4.1min  score 0.925  at-fault 0.021  danger 0.020  return 7.847  ent 0.615  kl_ref 0.1913  groups w/o signal 0.00  lr 8.98e-05
+  it   27    2.19M    4.4min  score 0.896  at-fault 0.037  danger 0.035  return 7.177  ent 0.600  kl_ref 0.0789  groups w/o signal 0.00  lr 8.94e-05
+  it   28    2.27M    4.5min  score 0.892  at-fault 0.021  danger 0.023  return 7.512  ent 0.556  kl_ref 0.0844  groups w/o signal 0.00  lr 8.90e-05
+  it   29    2.35M    4.6min  score 0.888  at-fault 0.045  danger 0.012  return 7.169  ent 0.608  kl_ref 0.0797  groups w/o signal 0.00  lr 8.86e-05
+  it   30    2.42M    4.7min  score 0.817  at-fault 0.076  danger 0.080  return 5.657  ent 0.582  kl_ref 0.0918  groups w/o signal 0.00  lr 8.83e-05
+    eval  train score 0.872 at-fault 0.023 danger 0.042
+  it   31    2.51M    5.1min  score 0.919  at-fault 0.004  danger 0.018  return 8.042  ent 0.574  kl_ref 0.0891  groups w/o signal 0.00  lr 8.79e-05
+  it   32    2.59M    5.3min  score 0.893  at-fault 0.020  danger 0.012  return 7.577  ent 0.596  kl_ref 0.0921  groups w/o signal 0.00  lr 8.75e-05
+  it   33    2.66M    5.5min  score 0.886  at-fault 0.020  danger 0.037  return 7.371  ent 0.563  kl_ref 0.0893  groups w/o signal 0.00  lr 8.71e-05
+  it   34    2.74M    5.6min  score 0.897  at-fault 0.014  danger 0.053  return 7.519  ent 0.607  kl_ref 0.0960  groups w/o signal 0.00  lr 8.67e-05
+  it   35    2.82M    5.8min  score 0.899  at-fault 0.008  danger 0.016  return 7.771  ent 0.546  kl_ref 0.0716  groups w/o signal 0.00  lr 8.63e-05
+  it   36    2.90M    5.9min  score 0.859  at-fault 0.025  danger 0.045  return 6.949  ent 0.577  kl_ref 0.1054  groups w/o signal 0.00  lr 8.59e-05
+  it   37    2.98M    6.1min  score 0.910  at-fault 0.004  danger 0.025  return 7.950  ent 0.597  kl_ref 0.1099  groups w/o signal 0.00  lr 8.55e-05
+  it   38    3.07M    6.2min  score 0.855  at-fault 0.037  danger 0.031  return 6.903  ent 0.565  kl_ref 0.1054  groups w/o signal 0.00  lr 8.51e-05
+  it   39    3.14M    6.4min  score 0.888  at-fault 0.021  danger 0.053  return 7.391  ent 0.572  kl_ref 0.0979  groups w/o signal 0.00  lr 8.47e-05
+  it   40    3.22M    6.5min  score 0.909  at-fault 0.018  danger 0.041  return 7.693  ent 0.556  kl_ref 0.0935  groups w/o signal 0.00  lr 8.43e-05
+    eval  train score 0.882 at-fault 0.017 danger 0.045
+  it   41    3.30M    6.9min  score 0.898  at-fault 0.016  danger 0.037  return 7.623  ent 0.570  kl_ref 0.0947  groups w/o signal 0.00  lr 8.39e-05
+  it   42    3.37M    7.0min  score 0.911  at-fault 0.006  danger 0.010  return 7.972  ent 0.576  kl_ref 0.1003  groups w/o signal 0.00  lr 8.35e-05
+  it   43    3.47M    7.2min  score 0.855  at-fault 0.018  danger 0.057  return 7.047  ent 0.549  kl_ref 0.0991  groups w/o signal 0.00  lr 8.31e-05
+  it   44    3.55M    7.4min  score 0.880  at-fault 0.021  danger 0.035  return 7.333  ent 0.559  kl_ref 0.1000  groups w/o signal 0.00  lr 8.27e-05
+  it   45    3.62M    7.5min  score 0.874  at-fault 0.021  danger 0.035  return 7.150  ent 0.549  kl_ref 0.0976  groups w/o signal 0.00  lr 8.23e-05
+  it   46    3.71M    7.6min  score 0.910  at-fault 0.000  danger 0.027  return 8.029  ent 0.560  kl_ref 0.0908  groups w/o signal 0.00  lr 8.19e-05
+  it   47    3.79M    7.8min  score 0.903  at-fault 0.010  danger 0.045  return 7.750  ent 0.573  kl_ref 0.0920  groups w/o signal 0.00  lr 8.14e-05
+  it   48    3.87M    7.9min  score 0.888  at-fault 0.027  danger 0.021  return 7.363  ent 0.576  kl_ref 0.0945  groups w/o signal 0.00  lr 8.10e-05
+  it   49    3.95M    8.1min  score 0.903  at-fault 0.004  danger 0.023  return 7.786  ent 0.567  kl_ref 0.1070  groups w/o signal 0.00  lr 8.06e-05
+  it   50    4.03M    8.2min  score 0.886  at-fault 0.062  danger 0.027  return 6.831  ent 0.584  kl_ref 0.1026  groups w/o signal 0.00  lr 8.02e-05
+    eval  train score 0.878 at-fault 0.019 danger 0.045
+  it   51    4.11M    8.8min  score 0.908  at-fault 0.018  danger 0.031  return 7.721  ent 0.598  kl_ref 0.1200  groups w/o signal 0.00  lr 7.99e-05
+  it   52    4.18M    9.0min  score 0.915  at-fault 0.016  danger 0.021  return 7.737  ent 0.580  kl_ref 0.1146  groups w/o signal 0.00  lr 7.95e-05
+  it   53    4.26M    9.1min  score 0.928  at-fault 0.000  danger 0.023  return 8.212  ent 0.615  kl_ref 0.1274  groups w/o signal 0.00  lr 7.91e-05
+  it   54    4.34M    9.2min  score 0.920  at-fault 0.002  danger 0.043  return 8.022  ent 0.582  kl_ref 0.0994  groups w/o signal 0.00  lr 7.87e-05
+  it   55    4.42M    9.3min  score 0.933  at-fault 0.012  danger 0.020  return 8.056  ent 0.605  kl_ref 0.1313  groups w/o signal 0.00  lr 7.83e-05
+  it   56    4.49M    9.5min  score 0.911  at-fault 0.008  danger 0.020  return 7.856  ent 0.606  kl_ref 0.1193  groups w/o signal 0.00  lr 7.79e-05
+  it   57    4.57M    9.6min  score 0.928  at-fault 0.002  danger 0.020  return 8.103  ent 0.605  kl_ref 0.1392  groups w/o signal 0.00  lr 7.75e-05
+  it   58    4.65M    9.7min  score 0.911  at-fault 0.010  danger 0.037  return 7.810  ent 0.597  kl_ref 0.1238  groups w/o signal 0.00  lr 7.71e-05
+  it   59    4.72M    9.8min  score 0.911  at-fault 0.018  danger 0.043  return 7.601  ent 0.579  kl_ref 0.1275  groups w/o signal 0.00  lr 7.68e-05
+  it   60    4.81M   10.0min  score 0.930  at-fault 0.016  danger 0.004  return 8.046  ent 0.600  kl_ref 0.1262  groups w/o signal 0.00  lr 7.64e-05
+    eval  train score 0.902 at-fault 0.011 danger 0.024
+  it   61    4.88M   10.5min  score 0.933  at-fault 0.002  danger 0.014  return 8.209  ent 0.627  kl_ref 0.1330  groups w/o signal 0.00  lr 7.60e-05
+  it   62    4.96M   10.5min  score 0.956  at-fault 0.002  danger 0.012  return 8.452  ent 0.566  kl_ref 0.1153  groups w/o signal 0.00  lr 7.56e-05
+  it   63    5.03M   10.6min  score 0.899  at-fault 0.031  danger 0.031  return 7.464  ent 0.617  kl_ref 0.1232  groups w/o signal 0.00  lr 7.52e-05
+  it   64    5.11M   10.7min  score 0.941  at-fault 0.006  danger 0.021  return 8.184  ent 0.584  kl_ref 0.1147  groups w/o signal 0.00  lr 7.48e-05
+  it   65    5.19M   10.8min  score 0.902  at-fault 0.018  danger 0.023  return 7.698  ent 0.579  kl_ref 0.1117  groups w/o signal 0.00  lr 7.45e-05
+  it   66    5.26M   11.0min  score 0.916  at-fault 0.025  danger 0.025  return 7.694  ent 0.602  kl_ref 0.1180  groups w/o signal 0.00  lr 7.41e-05
+  it   67    5.35M   11.1min  score 0.889  at-fault 0.025  danger 0.029  return 7.400  ent 0.596  kl_ref 0.2257  groups w/o signal 0.00  lr 7.37e-05
+  it   68    5.43M   11.3min  score 0.954  at-fault 0.002  danger 0.010  return 8.436  ent 0.563  kl_ref 0.1033  groups w/o signal 0.00  lr 7.33e-05
+  it   69    5.50M   11.3min  score 0.929  at-fault 0.000  danger 0.012  return 8.198  ent 0.662  kl_ref 0.1378  groups w/o signal 0.00  lr 7.29e-05
+  it   70    5.58M   11.5min  score 0.879  at-fault 0.039  danger 0.016  return 7.112  ent 0.586  kl_ref 0.1417  groups w/o signal 0.00  lr 7.25e-05
+    eval  train score 0.907 at-fault 0.011 danger 0.036
+  it   71    5.66M   12.1min  score 0.920  at-fault 0.000  danger 0.029  return 8.010  ent 0.579  kl_ref 0.1312  groups w/o signal 0.00  lr 7.21e-05
+  it   72    5.73M   12.1min  score 0.967  at-fault 0.000  danger 0.006  return 8.611  ent 0.625  kl_ref 0.1414  groups w/o signal 0.00  lr 7.17e-05
+  it   73    5.82M   12.2min  score 0.898  at-fault 0.010  danger 0.031  return 7.723  ent 0.612  kl_ref 0.1246  groups w/o signal 0.00  lr 7.14e-05
+  it   74    5.89M   12.4min  score 0.950  at-fault 0.000  danger 0.006  return 8.444  ent 0.591  kl_ref 0.1634  groups w/o signal 0.00  lr 7.09e-05
+  it   75    5.96M   12.4min  score 0.926  at-fault 0.023  danger 0.014  return 7.861  ent 0.607  kl_ref 0.1151  groups w/o signal 0.00  lr 7.05e-05
+  it   76    6.04M   12.6min  score 0.891  at-fault 0.020  danger 0.031  return 7.507  ent 0.629  kl_ref 0.1634  groups w/o signal 0.00  lr 7.02e-05
+  it   77    6.12M   12.7min  score 0.907  at-fault 0.002  danger 0.047  return 7.897  ent 0.621  kl_ref 0.1471  groups w/o signal 0.00  lr 6.98e-05
+  it   78    6.21M   12.8min  score 0.914  at-fault 0.002  danger 0.029  return 8.026  ent 0.621  kl_ref 0.1363  groups w/o signal 0.00  lr 6.94e-05
+  it   79    6.28M   12.9min  score 0.952  at-fault 0.000  danger 0.014  return 8.424  ent 0.611  kl_ref 0.1398  groups w/o signal 0.00  lr 6.90e-05
+  it   80    6.36M   13.0min  score 0.919  at-fault 0.020  danger 0.041  return 7.698  ent 0.586  kl_ref 0.1472  groups w/o signal 0.00  lr 6.86e-05
+    eval  train score 0.902 at-fault 0.013 danger 0.044
+  it   81    6.44M   13.6min  score 0.913  at-fault 0.000  danger 0.045  return 7.993  ent 0.538  kl_ref 0.1388  groups w/o signal 0.00  lr 6.82e-05
+  it   82    6.52M   13.7min  score 0.928  at-fault 0.014  danger 0.016  return 7.999  ent 0.578  kl_ref 0.1512  groups w/o signal 0.00  lr 6.78e-05
+  it   83    6.60M   13.9min  score 0.900  at-fault 0.004  danger 0.025  return 7.794  ent 0.590  kl_ref 0.1872  groups w/o signal 0.00  lr 6.74e-05
+  it   84    6.67M   13.9min  score 0.913  at-fault 0.002  danger 0.053  return 7.906  ent 0.581  kl_ref 0.1415  groups w/o signal 0.00  lr 6.70e-05
+  it   85    6.75M   14.0min  score 0.893  at-fault 0.033  danger 0.035  return 7.323  ent 0.591  kl_ref 0.1527  groups w/o signal 0.00  lr 6.66e-05
+  it   86    6.83M   14.2min  score 0.880  at-fault 0.039  danger 0.047  return 7.074  ent 0.561  kl_ref 0.1454  groups w/o signal 0.00  lr 6.63e-05
+  it   87    6.90M   14.3min  score 0.901  at-fault 0.016  danger 0.062  return 7.603  ent 0.559  kl_ref 0.1349  groups w/o signal 0.00  lr 6.59e-05
+  it   88    6.99M   14.4min  score 0.841  at-fault 0.033  danger 0.025  return 6.749  ent 0.538  kl_ref 0.1232  groups w/o signal 0.00  lr 6.55e-05
+  it   89    7.08M   14.6min  score 0.913  at-fault 0.002  danger 0.016  return 8.022  ent 0.589  kl_ref 0.1370  groups w/o signal 0.00  lr 6.50e-05
+  it   90    7.15M   14.8min  score 0.912  at-fault 0.002  danger 0.021  return 7.954  ent 0.551  kl_ref 0.1247  groups w/o signal 0.00  lr 6.46e-05
+    eval  train score 0.890 at-fault 0.016 danger 0.046
+  it   91    7.22M   15.3min  score 0.884  at-fault 0.020  danger 0.010  return 7.416  ent 0.604  kl_ref 0.1550  groups w/o signal 0.00  lr 6.42e-05
+  it   92    7.30M   15.4min  score 0.909  at-fault 0.006  danger 0.023  return 7.839  ent 0.591  kl_ref 0.1840  groups w/o signal 0.00  lr 6.39e-05
+  it   93    7.37M   15.5min  score 0.879  at-fault 0.033  danger 0.045  return 7.152  ent 0.565  kl_ref 0.1501  groups w/o signal 0.00  lr 6.35e-05
+  it   94    7.45M   15.6min  score 0.929  at-fault 0.002  danger 0.016  return 8.179  ent 0.531  kl_ref 0.1437  groups w/o signal 0.00  lr 6.31e-05
+  it   95    7.53M   15.7min  score 0.897  at-fault 0.016  danger 0.033  return 7.564  ent 0.607  kl_ref 0.1827  groups w/o signal 0.00  lr 6.27e-05
+  it   96    7.61M   15.8min  score 0.890  at-fault 0.020  danger 0.057  return 7.379  ent 0.560  kl_ref 0.1810  groups w/o signal 0.00  lr 6.24e-05
+  it   97    7.68M   15.9min  score 0.936  at-fault 0.002  danger 0.014  return 8.204  ent 0.574  kl_ref 0.1773  groups w/o signal 0.00  lr 6.20e-05
+  it   98    7.76M   16.0min  score 0.941  at-fault 0.000  danger 0.021  return 8.288  ent 0.555  kl_ref 0.1533  groups w/o signal 0.00  lr 6.16e-05
+  it   99    7.84M   16.1min  score 0.889  at-fault 0.004  danger 0.041  return 7.653  ent 0.576  kl_ref 0.1792  groups w/o signal 0.00  lr 6.12e-05
+  it  100    7.92M   16.3min  score 0.906  at-fault 0.000  danger 0.031  return 7.878  ent 0.539  kl_ref 0.1684  groups w/o signal 0.00  lr 6.08e-05
+    eval  train score 0.895 at-fault 0.018 danger 0.042
+  it  101    8.00M   16.8min  score 0.913  at-fault 0.000  danger 0.029  return 7.977  ent 0.573  kl_ref 0.2097  groups w/o signal 0.00  lr 6.04e-05
+  it  102    8.08M   16.9min  score 0.923  at-fault 0.002  danger 0.018  return 8.066  ent 0.594  kl_ref 0.2170  groups w/o signal 0.00  lr 6.00e-05
+  it  103    8.15M   17.1min  score 0.910  at-fault 0.043  danger 0.025  return 7.351  ent 0.565  kl_ref 0.2166  groups w/o signal 0.00  lr 5.96e-05
+  it  104    8.23M   17.2min  score 0.919  at-fault 0.004  danger 0.033  return 7.995  ent 0.574  kl_ref 0.2126  groups w/o signal 0.00  lr 5.92e-05
+  it  105    8.31M   17.4min  score 0.928  at-fault 0.000  danger 0.031  return 8.150  ent 0.568  kl_ref 0.2050  groups w/o signal 0.00  lr 5.89e-05
+  it  106    8.38M   17.5min  score 0.951  at-fault 0.002  danger 0.016  return 8.367  ent 0.597  kl_ref 0.1889  groups w/o signal 0.00  lr 5.85e-05
+  it  107    8.45M   17.6min  score 0.919  at-fault 0.029  danger 0.018  return 7.629  ent 0.633  kl_ref 0.2224  groups w/o signal 0.00  lr 5.81e-05
+  it  108    8.53M   17.8min  score 0.936  at-fault 0.000  danger 0.023  return 8.256  ent 0.563  kl_ref 0.1835  groups w/o signal 0.00  lr 5.78e-05
+  it  109    8.60M   18.0min  score 0.955  at-fault 0.000  danger 0.023  return 8.374  ent 0.571  kl_ref 0.1946  groups w/o signal 0.00  lr 5.74e-05
+  it  110    8.67M   18.1min  score 0.931  at-fault 0.000  danger 0.014  return 8.193  ent 0.589  kl_ref 0.1983  groups w/o signal 0.00  lr 5.70e-05
+    eval  train score 0.910 at-fault 0.015 danger 0.024
+  it  111    8.75M   18.5min  score 0.912  at-fault 0.025  danger 0.025  return 7.624  ent 0.617  kl_ref 0.1799  groups w/o signal 0.00  lr 5.66e-05
+  it  112    8.83M   18.6min  score 0.941  at-fault 0.002  danger 0.006  return 8.273  ent 0.592  kl_ref 0.1814  groups w/o signal 0.00  lr 5.63e-05
+  it  113    8.91M   18.7min  score 0.920  at-fault 0.000  danger 0.033  return 8.098  ent 0.619  kl_ref 0.1789  groups w/o signal 0.00  lr 5.59e-05
+  it  114    8.98M   18.9min  score 0.941  at-fault 0.006  danger 0.014  return 8.262  ent 0.552  kl_ref 0.2008  groups w/o signal 0.00  lr 5.55e-05
+  it  115    9.06M   19.0min  score 0.933  at-fault 0.000  danger 0.010  return 8.263  ent 0.629  kl_ref 0.2150  groups w/o signal 0.00  lr 5.51e-05
+  it  116    9.14M   19.2min  score 0.914  at-fault 0.006  danger 0.037  return 7.919  ent 0.625  kl_ref 0.1857  groups w/o signal 0.00  lr 5.47e-05
+  it  117    9.21M   19.4min  score 0.954  at-fault 0.000  danger 0.020  return 8.458  ent 0.597  kl_ref 0.1505  groups w/o signal 0.00  lr 5.43e-05
+  it  118    9.28M   19.4min  score 0.939  at-fault 0.004  danger 0.020  return 8.185  ent 0.656  kl_ref 0.2157  groups w/o signal 0.00  lr 5.40e-05
+  it  119    9.36M   19.6min  score 0.958  at-fault 0.000  danger 0.012  return 8.511  ent 0.668  kl_ref 0.2371  groups w/o signal 0.00  lr 5.36e-05
+  it  120    9.43M   19.7min  score 0.936  at-fault 0.018  danger 0.012  return 7.985  ent 0.665  kl_ref 0.1927  groups w/o signal 0.00  lr 5.32e-05
+    eval  train score 0.909 at-fault 0.021 danger 0.031
+  it  121    9.52M   20.2min  score 0.882  at-fault 0.057  danger 0.045  return 6.622  ent 0.599  kl_ref 0.1829  groups w/o signal 0.00  lr 5.28e-05
+  it  122    9.59M   20.3min  score 0.930  at-fault 0.014  danger 0.031  return 7.974  ent 0.637  kl_ref 0.2050  groups w/o signal 0.00  lr 5.24e-05
+  it  123    9.67M   20.5min  score 0.935  at-fault 0.020  danger 0.014  return 7.946  ent 0.632  kl_ref 0.2155  groups w/o signal 0.00  lr 5.20e-05
+  it  124    9.74M   20.6min  score 0.916  at-fault 0.010  danger 0.035  return 7.797  ent 0.658  kl_ref 0.2346  groups w/o signal 0.00  lr 5.17e-05
+  it  125    9.82M   20.7min  score 0.933  at-fault 0.002  danger 0.023  return 8.188  ent 0.630  kl_ref 0.1946  groups w/o signal 0.00  lr 5.13e-05
+  it  126    9.90M   21.0min  score 0.911  at-fault 0.014  danger 0.027  return 7.774  ent 0.640  kl_ref 0.2126  groups w/o signal 0.00  lr 5.09e-05
+  it  127    9.97M   21.1min  score 0.904  at-fault 0.027  danger 0.033  return 7.516  ent 0.606  kl_ref 0.2177  groups w/o signal 0.00  lr 5.05e-05
+  it  128   10.05M   21.2min  score 0.905  at-fault 0.014  danger 0.047  return 7.672  ent 0.639  kl_ref 0.2176  groups w/o signal 0.00  lr 5.02e-05
+  it  129   10.13M   21.4min  score 0.911  at-fault 0.002  danger 0.021  return 7.986  ent 0.631  kl_ref 0.2106  groups w/o signal 0.00  lr 4.98e-05
+  it  130   10.21M   21.5min  score 0.902  at-fault 0.002  danger 0.014  return 7.867  ent 0.576  kl_ref 0.2280  groups w/o signal 0.00  lr 4.94e-05
+    eval  train score 0.915 at-fault 0.015 danger 0.029
+  it  131   10.29M   22.0min  score 0.895  at-fault 0.018  danger 0.023  return 7.606  ent 0.645  kl_ref 0.2533  groups w/o signal 0.00  lr 4.89e-05
+  it  132   10.37M   22.1min  score 0.880  at-fault 0.051  danger 0.047  return 6.844  ent 0.648  kl_ref 0.3236  groups w/o signal 0.00  lr 4.85e-05
+  it  133   10.44M   22.2min  score 0.945  at-fault 0.018  danger 0.031  return 7.991  ent 0.636  kl_ref 0.1939  groups w/o signal 0.00  lr 4.82e-05
+  it  134   10.51M   22.4min  score 0.939  at-fault 0.000  danger 0.014  return 8.243  ent 0.601  kl_ref 0.1985  groups w/o signal 0.00  lr 4.78e-05
+  it  135   10.60M   22.5min  score 0.862  at-fault 0.047  danger 0.029  return 6.842  ent 0.580  kl_ref 0.1798  groups w/o signal 0.00  lr 4.74e-05
+  it  136   10.68M   22.6min  score 0.925  at-fault 0.018  danger 0.023  return 7.893  ent 0.583  kl_ref 0.1912  groups w/o signal 0.00  lr 4.70e-05
+  it  137   10.76M   22.7min  score 0.917  at-fault 0.010  danger 0.035  return 7.905  ent 0.640  kl_ref 0.2058  groups w/o signal 0.00  lr 4.66e-05
+  it  138   10.84M   22.9min  score 0.884  at-fault 0.037  danger 0.010  return 7.204  ent 0.565  kl_ref 0.1901  groups w/o signal 0.00  lr 4.62e-05
+  it  139   10.91M   23.0min  score 0.938  at-fault 0.023  danger 0.021  return 7.905  ent 0.641  kl_ref 0.1796  groups w/o signal 0.00  lr 4.58e-05
+  it  140   10.99M   23.2min  score 0.897  at-fault 0.021  danger 0.018  return 7.514  ent 0.593  kl_ref 0.1926  groups w/o signal 0.00  lr 4.54e-05
+    eval  train score 0.919 at-fault 0.013 danger 0.023
+  it  141   11.07M   23.7min  score 0.890  at-fault 0.047  danger 0.004  return 7.154  ent 0.572  kl_ref 0.2267  groups w/o signal 0.00  lr 4.51e-05
+  it  142   11.14M   23.8min  score 0.922  at-fault 0.016  danger 0.035  return 7.879  ent 0.617  kl_ref 0.1894  groups w/o signal 0.00  lr 4.46e-05
+  it  143   11.22M   24.0min  score 0.904  at-fault 0.027  danger 0.027  return 7.456  ent 0.578  kl_ref 0.1888  groups w/o signal 0.00  lr 4.43e-05
+  it  144   11.29M   24.1min  score 0.949  at-fault 0.008  danger 0.020  return 8.262  ent 0.587  kl_ref 0.1976  groups w/o signal 0.00  lr 4.39e-05
+  it  145   11.37M   24.2min  score 0.910  at-fault 0.031  danger 0.020  return 7.465  ent 0.603  kl_ref 0.1921  groups w/o signal 0.00  lr 4.35e-05
+  it  146   11.43M   24.3min  score 0.961  at-fault 0.016  danger 0.008  return 8.285  ent 0.604  kl_ref 0.1924  groups w/o signal 0.00  lr 4.32e-05
+  it  147   11.51M   24.4min  score 0.930  at-fault 0.014  danger 0.012  return 7.984  ent 0.616  kl_ref 0.1997  groups w/o signal 0.00  lr 4.28e-05
+  it  148   11.58M   24.6min  score 0.922  at-fault 0.031  danger 0.012  return 7.640  ent 0.579  kl_ref 0.1712  groups w/o signal 0.00  lr 4.25e-05
+  it  149   11.66M   24.7min  score 0.946  at-fault 0.000  danger 0.023  return 8.362  ent 0.599  kl_ref 0.2459  groups w/o signal 0.00  lr 4.21e-05
+  it  150   11.74M   24.9min  score 0.937  at-fault 0.008  danger 0.006  return 8.174  ent 0.587  kl_ref 0.2118  groups w/o signal 0.00  lr 4.17e-05
+    eval  train score 0.918 at-fault 0.014 danger 0.031
+  it  151   11.82M   25.5min  score 0.903  at-fault 0.018  danger 0.023  return 7.665  ent 0.631  kl_ref 0.2002  groups w/o signal 0.00  lr 4.13e-05
+  it  152   11.89M   25.5min  score 0.941  at-fault 0.014  danger 0.025  return 8.089  ent 0.653  kl_ref 0.2210  groups w/o signal 0.00  lr 4.09e-05
+  it  153   11.97M   25.6min  score 0.942  at-fault 0.004  danger 0.004  return 8.282  ent 0.562  kl_ref 0.1817  groups w/o signal 0.00  lr 4.05e-05
+  it  154   12.05M   25.8min  score 0.946  at-fault 0.002  danger 0.008  return 8.359  ent 0.652  kl_ref 0.2854  groups w/o signal 0.00  lr 4.01e-05
+  it  155   12.13M   25.9min  score 0.918  at-fault 0.018  danger 0.006  return 7.880  ent 0.579  kl_ref 0.1955  groups w/o signal 0.00  lr 3.97e-05
+  it  156   12.20M   26.0min  score 0.896  at-fault 0.057  danger 0.014  return 7.099  ent 0.646  kl_ref 0.2313  groups w/o signal 0.00  lr 3.94e-05
+  it  157   12.27M   26.2min  score 0.926  at-fault 0.029  danger 0.016  return 7.714  ent 0.575  kl_ref 0.2279  groups w/o signal 0.00  lr 3.90e-05
+  it  158   12.36M   26.3min  score 0.887  at-fault 0.020  danger 0.020  return 7.478  ent 0.628  kl_ref 0.2273  groups w/o signal 0.00  lr 3.86e-05
+  it  159   12.43M   26.5min  score 0.932  at-fault 0.023  danger 0.006  return 7.903  ent 0.595  kl_ref 0.2264  groups w/o signal 0.00  lr 3.82e-05
+  it  160   12.50M   26.6min  score 0.949  at-fault 0.029  danger 0.004  return 8.001  ent 0.636  kl_ref 0.2149  groups w/o signal 0.00  lr 3.78e-05
+    eval  train score 0.913 at-fault 0.013 danger 0.033
+  it  161   12.58M   27.2min  score 0.931  at-fault 0.012  danger 0.021  return 7.961  ent 0.646  kl_ref 0.2073  groups w/o signal 0.00  lr 3.75e-05
+  it  162   12.66M   27.3min  score 0.931  at-fault 0.012  danger 0.027  return 7.987  ent 0.651  kl_ref 0.2782  groups w/o signal 0.00  lr 3.71e-05
+  it  163   12.74M   27.4min  score 0.918  at-fault 0.004  danger 0.025  return 8.015  ent 0.595  kl_ref 0.2130  groups w/o signal 0.00  lr 3.67e-05
+  it  164   12.82M   27.6min  score 0.943  at-fault 0.000  danger 0.010  return 8.350  ent 0.568  kl_ref 0.1958  groups w/o signal 0.00  lr 3.63e-05
+  it  165   12.90M   27.7min  score 0.939  at-fault 0.014  danger 0.006  return 8.143  ent 0.582  kl_ref 0.2339  groups w/o signal 0.00  lr 3.59e-05
+  it  166   12.98M   27.9min  score 0.936  at-fault 0.002  danger 0.006  return 8.230  ent 0.633  kl_ref 0.1808  groups w/o signal 0.00  lr 3.55e-05
+  it  167   13.06M   28.0min  score 0.947  at-fault 0.006  danger 0.008  return 8.341  ent 0.573  kl_ref 0.3242  groups w/o signal 0.00  lr 3.51e-05
+  it  168   13.12M   28.1min  score 0.950  at-fault 0.002  danger 0.014  return 8.353  ent 0.643  kl_ref 0.2714  groups w/o signal 0.00  lr 3.47e-05
+  it  169   13.20M   28.3min  score 0.923  at-fault 0.025  danger 0.014  return 7.743  ent 0.602  kl_ref 0.2223  groups w/o signal 0.00  lr 3.44e-05
+  it  170   13.27M   28.5min  score 0.932  at-fault 0.018  danger 0.021  return 7.858  ent 0.620  kl_ref 0.2212  groups w/o signal 0.00  lr 3.40e-05
+    eval  train score 0.913 at-fault 0.013 danger 0.027
+  it  171   13.36M   28.9min  score 0.926  at-fault 0.006  danger 0.010  return 8.083  ent 0.602  kl_ref 0.2113  groups w/o signal 0.00  lr 3.36e-05
+  it  172   13.44M   29.0min  score 0.915  at-fault 0.012  danger 0.016  return 7.873  ent 0.622  kl_ref 0.1868  groups w/o signal 0.00  lr 3.32e-05
+  it  173   13.51M   29.2min  score 0.927  at-fault 0.029  danger 0.016  return 7.729  ent 0.591  kl_ref 0.1658  groups w/o signal 0.00  lr 3.28e-05
+  it  174   13.59M   29.4min  score 0.927  at-fault 0.002  danger 0.025  return 8.144  ent 0.608  kl_ref 0.2187  groups w/o signal 0.00  lr 3.24e-05
+  it  175   13.67M   29.4min  score 0.951  at-fault 0.014  danger 0.012  return 8.229  ent 0.629  kl_ref 0.2355  groups w/o signal 0.00  lr 3.20e-05
+  it  176   13.74M   29.6min  score 0.944  at-fault 0.000  danger 0.004  return 8.362  ent 0.635  kl_ref 0.2363  groups w/o signal 0.00  lr 3.17e-05
+  it  177   13.81M   29.7min  score 0.936  at-fault 0.016  danger 0.012  return 8.100  ent 0.599  kl_ref 0.2047  groups w/o signal 0.00  lr 3.13e-05
+  it  178   13.89M   29.9min  score 0.963  at-fault 0.002  danger 0.010  return 8.522  ent 0.686  kl_ref 0.1946  groups w/o signal 0.00  lr 3.09e-05
+  it  179   13.97M   30.0min  score 0.924  at-fault 0.000  danger 0.008  return 8.176  ent 0.639  kl_ref 0.2497  groups w/o signal 0.00  lr 3.06e-05
+  it  180   14.04M   30.1min  score 0.944  at-fault 0.000  danger 0.016  return 8.372  ent 0.603  kl_ref 0.2745  groups w/o signal 0.00  lr 3.02e-05
+    eval  train score 0.924 at-fault 0.011 danger 0.020
+  it  181   14.12M   30.6min  score 0.915  at-fault 0.016  danger 0.025  return 7.821  ent 0.666  kl_ref 0.2798  groups w/o signal 0.00  lr 2.98e-05
+  it  182   14.20M   30.7min  score 0.853  at-fault 0.027  danger 0.049  return 6.929  ent 0.637  kl_ref 0.2660  groups w/o signal 0.00  lr 2.94e-05
+  it  183   14.27M   30.9min  score 0.947  at-fault 0.004  danger 0.023  return 8.259  ent 0.655  kl_ref 0.2406  groups w/o signal 0.00  lr 2.90e-05
+  it  184   14.36M   31.0min  score 0.923  at-fault 0.002  danger 0.033  return 8.046  ent 0.632  kl_ref 0.2261  groups w/o signal 0.00  lr 2.86e-05
+  it  185   14.44M   31.2min  score 0.919  at-fault 0.006  danger 0.018  return 7.988  ent 0.675  kl_ref 0.2674  groups w/o signal 0.00  lr 2.82e-05
+  it  186   14.51M   31.2min  score 0.948  at-fault 0.016  danger 0.018  return 8.197  ent 0.589  kl_ref 0.2427  groups w/o signal 0.00  lr 2.78e-05
+  it  187   14.58M   31.4min  score 0.921  at-fault 0.027  danger 0.029  return 7.545  ent 0.626  kl_ref 0.2604  groups w/o signal 0.00  lr 2.75e-05
+  it  188   14.66M   31.5min  score 0.968  at-fault 0.000  danger 0.004  return 8.644  ent 0.551  kl_ref 0.2287  groups w/o signal 0.00  lr 2.71e-05
+  it  189   14.74M   31.6min  score 0.922  at-fault 0.020  danger 0.018  return 7.858  ent 0.635  kl_ref 0.2191  groups w/o signal 0.00  lr 2.67e-05
+  it  190   14.81M   31.7min  score 0.916  at-fault 0.014  danger 0.039  return 7.810  ent 0.601  kl_ref 0.2245  groups w/o signal 0.00  lr 2.63e-05
+    eval  train score 0.923 at-fault 0.015 danger 0.021
+  it  191   14.89M   32.2min  score 0.942  at-fault 0.006  danger 0.002  return 8.263  ent 0.615  kl_ref 0.2251  groups w/o signal 0.00  lr 2.59e-05
+  it  192   14.97M   32.4min  score 0.917  at-fault 0.027  danger 0.008  return 7.696  ent 0.643  kl_ref 0.2319  groups w/o signal 0.00  lr 2.55e-05
+  it  193   15.04M   32.5min  score 0.942  at-fault 0.014  danger 0.012  return 8.123  ent 0.599  kl_ref 0.3300  groups w/o signal 0.00  lr 2.52e-05
+  it  194   15.11M   32.6min  score 0.949  at-fault 0.016  danger 0.002  return 8.238  ent 0.655  kl_ref 0.2717  groups w/o signal 0.00  lr 2.48e-05
+  it  195   15.18M   32.7min  score 0.929  at-fault 0.023  danger 0.012  return 7.844  ent 0.639  kl_ref 0.2593  groups w/o signal 0.00  lr 2.45e-05
+  it  196   15.26M   33.0min  score 0.919  at-fault 0.010  danger 0.014  return 7.927  ent 0.636  kl_ref 0.2632  groups w/o signal 0.00  lr 2.41e-05
+  it  197   15.33M   33.0min  score 0.912  at-fault 0.014  danger 0.006  return 7.843  ent 0.611  kl_ref 0.2209  groups w/o signal 0.00  lr 2.37e-05
+  it  198   15.40M   33.2min  score 0.945  at-fault 0.006  danger 0.010  return 8.268  ent 0.621  kl_ref 0.2958  groups w/o signal 0.00  lr 2.33e-05
+  it  199   15.48M   33.3min  score 0.958  at-fault 0.002  danger 0.002  return 8.440  ent 0.631  kl_ref 0.2540  groups w/o signal 0.00  lr 2.30e-05
+  it  200   15.56M   33.5min  score 0.934  at-fault 0.000  danger 0.006  return 8.245  ent 0.665  kl_ref 0.2591  groups w/o signal 0.00  lr 2.26e-05
+    eval  train score 0.916 at-fault 0.017 danger 0.034
+  it  201   15.63M   33.9min  score 0.928  at-fault 0.023  danger 0.012  return 7.882  ent 0.676  kl_ref 0.3183  groups w/o signal 0.00  lr 2.22e-05
+  it  202   15.71M   34.0min  score 0.932  at-fault 0.014  danger 0.020  return 8.004  ent 0.627  kl_ref 0.2050  groups w/o signal 0.00  lr 2.18e-05
+  it  203   15.79M   34.2min  score 0.919  at-fault 0.016  danger 0.021  return 7.770  ent 0.681  kl_ref 0.2144  groups w/o signal 0.00  lr 2.15e-05
+  it  204   15.88M   34.4min  score 0.915  at-fault 0.010  danger 0.010  return 7.889  ent 0.615  kl_ref 0.1864  groups w/o signal 0.00  lr 2.10e-05
+  it  205   15.95M   34.5min  score 0.935  at-fault 0.020  danger 0.016  return 7.979  ent 0.657  kl_ref 0.2246  groups w/o signal 0.00  lr 2.06e-05
+  it  206   16.03M   34.6min  score 0.950  at-fault 0.000  danger 0.006  return 8.408  ent 0.678  kl_ref 0.2144  groups w/o signal 0.00  lr 2.02e-05
+  it  207   16.11M   34.7min  score 0.952  at-fault 0.000  danger 0.012  return 8.408  ent 0.652  kl_ref 0.2433  groups w/o signal 0.00  lr 1.99e-05
+  it  208   16.18M   34.8min  score 0.941  at-fault 0.018  danger 0.021  return 7.947  ent 0.633  kl_ref 0.2481  groups w/o signal 0.00  lr 1.95e-05
+  it  209   16.25M   35.0min  score 0.919  at-fault 0.033  danger 0.031  return 7.500  ent 0.618  kl_ref 0.3448  groups w/o signal 0.00  lr 1.91e-05
+  it  210   16.34M   35.1min  score 0.913  at-fault 0.014  danger 0.008  return 7.878  ent 0.630  kl_ref 0.2285  groups w/o signal 0.00  lr 1.87e-05
+    eval  train score 0.912 at-fault 0.017 danger 0.034
+  it  211   16.41M   35.6min  score 0.937  at-fault 0.016  danger 0.021  return 7.982  ent 0.663  kl_ref 0.3187  groups w/o signal 0.00  lr 1.83e-05
+  it  212   16.48M   35.9min  score 0.941  at-fault 0.002  danger 0.020  return 8.251  ent 0.647  kl_ref 0.2791  groups w/o signal 0.00  lr 1.79e-05
+  it  213   16.56M   36.0min  score 0.945  at-fault 0.000  danger 0.008  return 8.320  ent 0.663  kl_ref 0.2935  groups w/o signal 0.00  lr 1.76e-05
+  it  214   16.64M   36.1min  score 0.921  at-fault 0.016  danger 0.018  return 7.874  ent 0.678  kl_ref 0.2898  groups w/o signal 0.00  lr 1.72e-05
+  it  215   16.70M   36.2min  score 0.951  at-fault 0.020  danger 0.004  return 8.173  ent 0.678  kl_ref 0.2611  groups w/o signal 0.00  lr 1.68e-05
+  it  216   16.78M   36.3min  score 0.877  at-fault 0.049  danger 0.014  return 6.834  ent 0.637  kl_ref 0.2961  groups w/o signal 0.00  lr 1.65e-05
+  it  217   16.86M   36.4min  score 0.908  at-fault 0.025  danger 0.027  return 7.602  ent 0.651  kl_ref 0.3194  groups w/o signal 0.00  lr 1.61e-05
+  it  218   16.93M   36.6min  score 0.933  at-fault 0.023  danger 0.014  return 7.904  ent 0.639  kl_ref 0.2734  groups w/o signal 0.00  lr 1.57e-05
+  it  219   17.01M   36.7min  score 0.939  at-fault 0.016  danger 0.018  return 8.095  ent 0.656  kl_ref 0.2647  groups w/o signal 0.00  lr 1.53e-05
+  it  220   17.09M   36.8min  score 0.951  at-fault 0.000  danger 0.014  return 8.398  ent 0.624  kl_ref 0.2237  groups w/o signal 0.00  lr 1.50e-05
+    eval  train score 0.909 at-fault 0.022 danger 0.034
+  it  221   17.15M   37.4min  score 0.930  at-fault 0.018  danger 0.002  return 7.996  ent 0.625  kl_ref 0.3737  groups w/o signal 0.00  lr 1.46e-05
+  it  222   17.23M   37.5min  score 0.940  at-fault 0.016  danger 0.020  return 8.084  ent 0.686  kl_ref 0.3516  groups w/o signal 0.00  lr 1.42e-05
+  it  223   17.30M   37.6min  score 0.945  at-fault 0.020  danger 0.004  return 8.102  ent 0.671  kl_ref 0.3364  groups w/o signal 0.00  lr 1.39e-05
+  it  224   17.38M   37.7min  score 0.927  at-fault 0.002  danger 0.016  return 8.125  ent 0.616  kl_ref 0.2634  groups w/o signal 0.00  lr 1.35e-05
+  it  225   17.45M   37.9min  score 0.942  at-fault 0.031  danger 0.010  return 7.857  ent 0.623  kl_ref 0.2199  groups w/o signal 0.00  lr 1.31e-05
+  it  226   17.53M   38.0min  score 0.954  at-fault 0.016  danger 0.014  return 8.202  ent 0.628  kl_ref 0.2543  groups w/o signal 0.00  lr 1.27e-05
+  it  227   17.61M   38.2min  score 0.934  at-fault 0.016  danger 0.018  return 7.987  ent 0.636  kl_ref 0.2715  groups w/o signal 0.00  lr 1.23e-05
+  it  228   17.68M   38.3min  score 0.915  at-fault 0.027  danger 0.010  return 7.638  ent 0.631  kl_ref 0.2746  groups w/o signal 0.00  lr 1.20e-05
+  it  229   17.76M   38.5min  score 0.909  at-fault 0.033  danger 0.043  return 7.252  ent 0.626  kl_ref 0.2736  groups w/o signal 0.00  lr 1.16e-05
+  it  230   17.84M   38.5min  score 0.947  at-fault 0.000  danger 0.008  return 8.446  ent 0.629  kl_ref 0.3202  groups w/o signal 0.00  lr 1.12e-05
+    eval  train score 0.917 at-fault 0.015 danger 0.033
+  it  231   17.91M   38.9min  score 0.947  at-fault 0.002  danger 0.021  return 8.329  ent 0.662  kl_ref 0.3157  groups w/o signal 0.00  lr 1.08e-05
+  it  232   18.00M   39.0min  score 0.941  at-fault 0.004  danger 0.006  return 8.303  ent 0.623  kl_ref 0.2854  groups w/o signal 0.00  lr 1.04e-05
+  it  233   18.08M   39.1min  score 0.909  at-fault 0.018  danger 0.031  return 7.705  ent 0.664  kl_ref 0.3396  groups w/o signal 0.00  lr 1.00e-05
+  it  234   18.15M   39.2min  score 0.915  at-fault 0.020  danger 0.018  return 7.827  ent 0.636  kl_ref 0.3425  groups w/o signal 0.00  lr 9.62e-06
+  it  235   18.23M   39.3min  score 0.924  at-fault 0.021  danger 0.029  return 7.724  ent 0.633  kl_ref 0.3509  groups w/o signal 0.00  lr 9.23e-06
+  it  236   18.31M   39.4min  score 0.926  at-fault 0.025  danger 0.006  return 7.821  ent 0.640  kl_ref 0.2742  groups w/o signal 0.00  lr 8.86e-06
+  it  237   18.39M   39.5min  score 0.918  at-fault 0.021  danger 0.023  return 7.772  ent 0.598  kl_ref 0.2781  groups w/o signal 0.00  lr 8.45e-06
+  it  238   18.46M   39.6min  score 0.944  at-fault 0.000  danger 0.004  return 8.365  ent 0.624  kl_ref 0.3041  groups w/o signal 0.00  lr 8.07e-06
+  it  239   18.54M   39.7min  score 0.943  at-fault 0.014  danger 0.008  return 8.186  ent 0.659  kl_ref 0.3366  groups w/o signal 0.00  lr 7.70e-06
+  it  240   18.62M   39.9min  score 0.915  at-fault 0.008  danger 0.016  return 7.916  ent 0.639  kl_ref 0.2553  groups w/o signal 0.00  lr 7.28e-06
+    eval  train score 0.908 at-fault 0.021 danger 0.035
+  it  241   18.70M   40.2min  score 0.944  at-fault 0.000  danger 0.012  return 8.369  ent 0.643  kl_ref 0.2655  groups w/o signal 0.00  lr 6.89e-06
+  it  242   18.77M   40.3min  score 0.950  at-fault 0.014  danger 0.016  return 8.218  ent 0.644  kl_ref 0.2974  groups w/o signal 0.00  lr 6.49e-06
+  it  243   18.84M   40.3min  score 0.933  at-fault 0.010  danger 0.008  return 8.116  ent 0.599  kl_ref 0.2440  groups w/o signal 0.00  lr 6.14e-06
+  it  244   18.92M   40.4min  score 0.888  at-fault 0.033  danger 0.035  return 7.274  ent 0.626  kl_ref 0.2988  groups w/o signal 0.00  lr 5.79e-06
+  it  245   19.00M   40.5min  score 0.938  at-fault 0.008  danger 0.027  return 8.141  ent 0.688  kl_ref 0.4237  groups w/o signal 0.00  lr 5.39e-06
+  it  246   19.07M   40.6min  score 0.945  at-fault 0.000  danger 0.031  return 8.292  ent 0.615  kl_ref 0.2877  groups w/o signal 0.00  lr 5.02e-06
+  it  247   19.14M   40.7min  score 0.950  at-fault 0.016  danger 0.010  return 8.220  ent 0.659  kl_ref 0.3723  groups w/o signal 0.00  lr 4.67e-06
+  it  248   19.21M   40.8min  score 0.922  at-fault 0.004  danger 0.035  return 8.006  ent 0.666  kl_ref 0.3154  groups w/o signal 0.00  lr 4.31e-06
+  it  249   19.29M   40.9min  score 0.945  at-fault 0.000  danger 0.025  return 8.328  ent 0.664  kl_ref 0.3000  groups w/o signal 0.00  lr 3.93e-06
+  it  250   19.37M   41.0min  score 0.887  at-fault 0.027  danger 0.035  return 7.339  ent 0.565  kl_ref 0.2921  groups w/o signal 0.00  lr 3.56e-06
+    eval  train score 0.917 at-fault 0.015 danger 0.035
+  it  251   19.45M   41.6min  score 0.912  at-fault 0.014  danger 0.008  return 7.893  ent 0.598  kl_ref 0.2555  groups w/o signal 0.00  lr 3.15e-06
+  it  252   19.53M   41.7min  score 0.922  at-fault 0.016  danger 0.006  return 7.933  ent 0.561  kl_ref 0.2816  groups w/o signal 0.00  lr 2.73e-06
+  it  253   19.61M   41.8min  score 0.923  at-fault 0.004  danger 0.047  return 7.985  ent 0.668  kl_ref 0.4028  groups w/o signal 0.00  lr 2.34e-06
+  it  254   19.69M   41.9min  score 0.941  at-fault 0.008  danger 0.016  return 8.208  ent 0.658  kl_ref 0.3138  groups w/o signal 0.00  lr 1.94e-06
+  it  255   19.76M   42.0min  score 0.915  at-fault 0.043  danger 0.012  return 7.473  ent 0.670  kl_ref 0.2505  groups w/o signal 0.00  lr 1.57e-06
+  it  256   19.84M   42.1min  score 0.952  at-fault 0.016  danger 0.010  return 8.217  ent 0.681  kl_ref 0.2612  groups w/o signal 0.00  lr 1.18e-06
+  it  257   19.92M   42.3min  score 0.930  at-fault 0.004  danger 0.018  return 8.147  ent 0.635  kl_ref 0.2906  groups w/o signal 0.00  lr 8.19e-07
+  it  258   20.00M   42.4min  score 0.915  at-fault 0.016  danger 0.010  return 7.843  ent 0.639  kl_ref 0.2959  groups w/o signal 0.00  lr 4.17e-07
+  it  259   20.08M   42.5min  score 0.924  at-fault 0.016  danger 0.018  return 7.906  ent 0.618  kl_ref 0.3034  groups w/o signal 0.00  lr 1.85e-08
+저장: runs/grpo_bc_dagger.pt
