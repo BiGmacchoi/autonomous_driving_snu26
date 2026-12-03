@@ -1173,7 +1173,7 @@
                 <button class="sim-btn" id="sc-reset">↺</button>
               </div>
             </div>
-            <div class="sim-stage" id="stage-sc" style="height: 365px;">
+            <div class="sim-stage" id="stage-sc" style="height: 398px;">
               <div class="play-overlay" id="sc-overlay" title="재생">
                 <div class="play-pill"><svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></div>
               </div>
@@ -1184,14 +1184,6 @@
                 <span id="hud-sc-v">18.0m/s</span>
               </div>
               <div class="sim-hud-badge" id="hud-sc-tag">READY · 00153</div>
-            </div>
-            <div class="sim-legend">
-              <span><i class="leg-dot" style="background:#1e3a5f; border:1px solid #c8a45c;"></i>자차</span>
-              <span><i class="leg-dot" style="background:#7b8fa6;"></i>일반</span>
-              <span><i class="leg-dot" style="background:#2e7d32;"></i>양보</span>
-              <span><i class="leg-dot" style="background:#c53030;"></i>경쟁/사고</span>
-              <span><i class="leg-dot" style="background:#0f766e;"></i>이탈</span>
-              <span><i class="leg-dot" style="background:#d97706;"></i>12m 트럭</span>
             </div>
           </div>
 
@@ -2480,7 +2472,7 @@ else:
       };
       playBtn.onclick = togglePlay;
       overlay.onclick = togglePlay;
-      document.getElementById('sc-reset').onclick = () => { t = 0; setPlaying(false); step(0); };
+      document.getElementById('sc-reset').onclick = () => { t = 0; setPlaying(true); step(0); };
 
       buildScenario('free');
       scDemo = {
@@ -2637,7 +2629,7 @@ else:
       };
       playBtn.onclick = togglePlay;
       overlay.onclick = togglePlay;
-      document.getElementById('sh-reset').onclick = () => { t = 0; setPlaying(false); step(0); };
+      document.getElementById('sh-reset').onclick = () => { t = 0; setPlaying(true); step(0); };
 
       loadPreset('accident');
       shieldDemo = {
@@ -2780,7 +2772,7 @@ else:
       };
       playBtn.onclick = togglePlay;
       overlay.onclick = togglePlay;
-      document.getElementById('cmp-replay').onclick = () => { t = 0; setPlaying(false); step(0); };
+      document.getElementById('cmp-replay').onclick = () => { t = 0; setPlaying(true); step(0); };
 
       setupCase('accident');
       compareDemo = {
