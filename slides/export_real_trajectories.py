@@ -198,14 +198,16 @@ def main():
     ctrl_fn = RULES[CONTROL_GROUP]
     ours_fn = shielded_policy(model, cfg_m)
 
-    # Export 6 flagship real Gate test scenarios (all 5 situations A-E, plus both Jam collision & Jam missed!)
+    # Export flagship real Gate test scenarios: 6 improved (A-E) + 2 regressed (for unified 3D failure review)
     targets = [
-        ("free",     "gostop3_s15500512_00153", True),
-        ("jam_col",  "gostop3_s15500512_01026", True),
-        ("jam",      "gostop3_s15500512_00890", False),
-        ("accident", "gostop3_s15500512_00846", True),
-        ("cctv",     "gostop3_s15500512_00470", True),
-        ("platoon",  "gostop3_s15500512_01590", True),
+        ("free",       "gostop3_s15500512_00153", True),
+        ("jam_col",    "gostop3_s15500512_01026", True),
+        ("jam",        "gostop3_s15500512_00890", False),
+        ("accident",   "gostop3_s15500512_00846", True),
+        ("cctv",       "gostop3_s15500512_00470", True),
+        ("platoon",    "gostop3_s15500512_01590", True),
+        ("reg_col",    "gostop3_s15500512_01394", False),
+        ("reg_missed", "gostop3_s15500512_00197", False),
     ]
 
     export = {"dt": cfg.dt, "lane_w": cfg.road.lane_w, "scenarios": {}}
