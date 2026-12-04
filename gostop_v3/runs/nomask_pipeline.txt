@@ -1,0 +1,833 @@
+[      0s] args {'data': 'data/expert_train_seed42_best3.npz', 'out': 'runs/bc_dagger_nomask', 'n_val': 30, 'hidden': 256, 'layers': 2, 'lr': 0.001, 'batch': 4096, 'max_epochs': 300, 'eval_every': 2, 'patience': 6, 'min_delta': 0.0001, 'rounds': 3, 'gap': 0.005, 'every': 20, 'seg': 20, 'n_random': 64, 'cem_rounds': 2, 'cem_new': 48, 'cem_elite': 8, 'chunk': 30000, 'rng': 0, 'torch_seed': 0, 'no_mask': True}
+[      0s] scenarios: train 1350, val 150; expert val score 0.9934, expert train score 0.9916
+[      0s] round 0: 181576 rows (2700 lane-change labels)
+[      5s] r0 epoch   2  loss 0.9671  acc 0.5781  acc(lane change) 0.000  val success 0/150  val score 0.2936  *
+[     10s] r0 epoch   4  loss 0.8834  acc 0.6296  acc(lane change) 0.000  val success 0/150  val score 0.2984  *
+[     14s] r0 epoch   6  loss 0.7984  acc 0.6717  acc(lane change) 0.024  val success 0/150  val score 0.2952
+[     19s] r0 epoch   8  loss 0.7450  acc 0.6925  acc(lane change) 0.061  val success 0/150  val score 0.2936
+[     23s] r0 epoch  10  loss 0.7082  acc 0.7059  acc(lane change) 0.075  val success 0/150  val score 0.2936
+[     27s] r0 epoch  12  loss 0.6803  acc 0.7165  acc(lane change) 0.103  val success 3/150  val score 0.3043  *
+[     32s] r0 epoch  14  loss 0.6572  acc 0.7264  acc(lane change) 0.124  val success 4/150  val score 0.3117  *
+[     36s] r0 epoch  16  loss 0.6397  acc 0.7345  acc(lane change) 0.156  val success 7/150  val score 0.3162  *
+[     40s] r0 epoch  18  loss 0.6231  acc 0.7378  acc(lane change) 0.165  val success 12/150  val score 0.3356  *
+[     44s] r0 epoch  20  loss 0.6102  acc 0.7446  acc(lane change) 0.210  val success 17/150  val score 0.3526  *
+[     47s] r0 epoch  22  loss 0.5987  acc 0.7516  acc(lane change) 0.273  val success 26/150  val score 0.3823  *
+[     51s] r0 epoch  24  loss 0.5886  acc 0.7563  acc(lane change) 0.294  val success 31/150  val score 0.3965  *
+[     55s] r0 epoch  26  loss 0.5785  acc 0.7606  acc(lane change) 0.261  val success 27/150  val score 0.3889
+[     58s] r0 epoch  28  loss 0.5698  acc 0.7655  acc(lane change) 0.283  val success 35/150  val score 0.4112  *
+[     61s] r0 epoch  30  loss 0.5616  acc 0.7651  acc(lane change) 0.297  val success 39/150  val score 0.4314  *
+[     65s] r0 epoch  32  loss 0.5521  acc 0.7725  acc(lane change) 0.314  val success 41/150  val score 0.4321  *
+[     68s] r0 epoch  34  loss 0.5450  acc 0.7760  acc(lane change) 0.323  val success 44/150  val score 0.4443  *
+[     71s] r0 epoch  36  loss 0.5376  acc 0.7800  acc(lane change) 0.352  val success 48/150  val score 0.4560  *
+[     74s] r0 epoch  38  loss 0.5312  acc 0.7827  acc(lane change) 0.347  val success 46/150  val score 0.4535
+[     77s] r0 epoch  40  loss 0.5248  acc 0.7855  acc(lane change) 0.341  val success 49/150  val score 0.4613  *
+[     80s] r0 epoch  42  loss 0.5186  acc 0.7896  acc(lane change) 0.338  val success 46/150  val score 0.4393
+[     83s] r0 epoch  44  loss 0.5124  acc 0.7897  acc(lane change) 0.334  val success 47/150  val score 0.4478
+[     86s] r0 epoch  46  loss 0.5067  acc 0.7940  acc(lane change) 0.351  val success 54/150  val score 0.4773  *
+[     89s] r0 epoch  48  loss 0.5029  acc 0.7949  acc(lane change) 0.385  val success 56/150  val score 0.4813  *
+[     92s] r0 epoch  50  loss 0.4956  acc 0.8009  acc(lane change) 0.374  val success 55/150  val score 0.4700
+[     95s] r0 epoch  52  loss 0.4910  acc 0.8015  acc(lane change) 0.363  val success 59/150  val score 0.4993  *
+[     98s] r0 epoch  54  loss 0.4857  acc 0.8033  acc(lane change) 0.397  val success 65/150  val score 0.5314  *
+[    102s] r0 epoch  56  loss 0.4811  acc 0.8055  acc(lane change) 0.393  val success 70/150  val score 0.5655  *
+[    105s] r0 epoch  58  loss 0.4779  acc 0.8091  acc(lane change) 0.395  val success 64/150  val score 0.5330
+[    108s] r0 epoch  60  loss 0.4728  acc 0.8093  acc(lane change) 0.389  val success 63/150  val score 0.5185
+[    111s] r0 epoch  62  loss 0.4674  acc 0.8127  acc(lane change) 0.395  val success 71/150  val score 0.5548
+[    114s] r0 epoch  64  loss 0.4648  acc 0.8141  acc(lane change) 0.380  val success 59/150  val score 0.5032
+[    118s] r0 epoch  66  loss 0.4589  acc 0.8160  acc(lane change) 0.385  val success 66/150  val score 0.5499
+[    121s] r0 epoch  68  loss 0.4549  acc 0.8173  acc(lane change) 0.372  val success 63/150  val score 0.5374
+[    121s] r0 saturated: best val score 0.5655 at epoch 56
+[    130s] round 0 val (policy + rule): seed 42 success 70/150 score 0.5655 by situation {'free': 0.953, 'jam': 0.373, 'accident': 0.484, 'cctv': 0.573, 'platoon': 0.444}; reference seeds 1/2 score 0.5886/0.5530; (rule off) rule interventions per episode 0.00
+[    134s] DAgger: student on 1350 training scenarios: success 653, mean score 0.5763 (expert 0.9916); relabel 825 scenarios
+[    134s] DAgger: 7323 take-over points
+[    779s] DAgger: random done, safe success at 5129/7323 points, mean best score 0.6420
+[   1119s] DAgger: CEM 1: mean best score 0.6481
+[   1459s] DAgger: CEM 2: mean best score 0.6509
+[   1471s] DAgger: 5195/7323 take-over points with a safe success; planner beats the student there by +0.4529 on average; 103157 new rows; labels blocked by the rule 0
+[   1471s] round 1: 284733 rows (4885 lane-change labels)
+[   1475s] r1 epoch   2  loss 0.9636  acc 0.5892  acc(lane change) 0.000  val success 0/150  val score 0.3000  *
+[   1477s] r1 epoch   4  loss 0.8754  acc 0.6325  acc(lane change) 0.001  val success 0/150  val score 0.3000
+[   1480s] r1 epoch   6  loss 0.8094  acc 0.6556  acc(lane change) 0.032  val success 0/150  val score 0.3000
+[   1484s] r1 epoch   8  loss 0.7676  acc 0.6704  acc(lane change) 0.061  val success 3/150  val score 0.2996
+[   1488s] r1 epoch  10  loss 0.7346  acc 0.6896  acc(lane change) 0.085  val success 19/150  val score 0.3445  *
+[   1490s] r1 epoch  12  loss 0.7090  acc 0.7000  acc(lane change) 0.149  val success 38/150  val score 0.4134  *
+[   1495s] r1 epoch  14  loss 0.6879  acc 0.7098  acc(lane change) 0.164  val success 41/150  val score 0.4250  *
+[   1498s] r1 epoch  16  loss 0.6694  acc 0.7224  acc(lane change) 0.193  val success 52/150  val score 0.4644  *
+[   1502s] r1 epoch  18  loss 0.6535  acc 0.7281  acc(lane change) 0.220  val success 61/150  val score 0.5043  *
+[   1505s] r1 epoch  20  loss 0.6402  acc 0.7331  acc(lane change) 0.238  val success 63/150  val score 0.4986
+[   1508s] r1 epoch  22  loss 0.6265  acc 0.7399  acc(lane change) 0.262  val success 62/150  val score 0.4999
+[   1511s] r1 epoch  24  loss 0.6155  acc 0.7444  acc(lane change) 0.276  val success 74/150  val score 0.5423  *
+[   1514s] r1 epoch  26  loss 0.6068  acc 0.7512  acc(lane change) 0.288  val success 69/150  val score 0.5266
+[   1517s] r1 epoch  28  loss 0.5955  acc 0.7562  acc(lane change) 0.277  val success 67/150  val score 0.5142
+[   1520s] r1 epoch  30  loss 0.5859  acc 0.7589  acc(lane change) 0.318  val success 88/150  val score 0.6084  *
+[   1523s] r1 epoch  32  loss 0.5780  acc 0.7643  acc(lane change) 0.322  val success 82/150  val score 0.5915
+[   1526s] r1 epoch  34  loss 0.5697  acc 0.7683  acc(lane change) 0.320  val success 83/150  val score 0.5923
+[   1528s] r1 epoch  36  loss 0.5620  acc 0.7672  acc(lane change) 0.307  val success 82/150  val score 0.5853
+[   1531s] r1 epoch  38  loss 0.5554  acc 0.7743  acc(lane change) 0.308  val success 76/150  val score 0.5628
+[   1533s] r1 epoch  40  loss 0.5476  acc 0.7778  acc(lane change) 0.341  val success 81/150  val score 0.5876
+[   1535s] r1 epoch  42  loss 0.5413  acc 0.7797  acc(lane change) 0.314  val success 82/150  val score 0.5891
+[   1535s] r1 saturated: best val score 0.6084 at epoch 30
+[   1543s] round 1 val (policy + rule): seed 42 success 88/150 score 0.6084 by situation {'free': 0.891, 'jam': 0.57, 'accident': 0.503, 'cctv': 0.502, 'platoon': 0.577}; reference seeds 1/2 score 0.6068/0.5955; (rule off) rule interventions per episode 0.00
+[   1547s] DAgger: student on 1350 training scenarios: success 784, mean score 0.6154 (expert 0.9916); relabel 985 scenarios
+[   1547s] DAgger: 9548 take-over points
+[   2382s] DAgger: random done, safe success at 7786/9548 points, mean best score 0.7296
+[   2821s] DAgger: CEM 1: mean best score 0.7379
+[   3268s] DAgger: CEM 2: mean best score 0.7403
+[   3282s] DAgger: 7883/9548 take-over points with a safe success; planner beats the student there by +0.2970 on average; 155425 new rows; labels blocked by the rule 0
+[   3282s] round 2: 440158 rows (8040 lane-change labels)
+[   3285s] r2 epoch   2  loss 0.9567  acc 0.5882  acc(lane change) 0.000  val success 0/150  val score 0.3000  *
+[   3289s] r2 epoch   4  loss 0.8578  acc 0.6280  acc(lane change) 0.024  val success 0/150  val score 0.2920
+[   3291s] r2 epoch   6  loss 0.8055  acc 0.6530  acc(lane change) 0.077  val success 7/150  val score 0.3020  *
+[   3293s] r2 epoch   8  loss 0.7681  acc 0.6677  acc(lane change) 0.114  val success 12/150  val score 0.3165  *
+[   3295s] r2 epoch  10  loss 0.7381  acc 0.6829  acc(lane change) 0.104  val success 21/150  val score 0.3566  *
+[   3297s] r2 epoch  12  loss 0.7139  acc 0.6962  acc(lane change) 0.115  val success 27/150  val score 0.3759  *
+[   3302s] r2 epoch  14  loss 0.6927  acc 0.7055  acc(lane change) 0.176  val success 62/150  val score 0.5151  *
+[   3305s] r2 epoch  16  loss 0.6764  acc 0.7125  acc(lane change) 0.168  val success 51/150  val score 0.4786
+[   3308s] r2 epoch  18  loss 0.6605  acc 0.7236  acc(lane change) 0.187  val success 67/150  val score 0.5315  *
+[   3310s] r2 epoch  20  loss 0.6482  acc 0.7292  acc(lane change) 0.224  val success 80/150  val score 0.5804  *
+[   3313s] r2 epoch  22  loss 0.6357  acc 0.7328  acc(lane change) 0.225  val success 76/150  val score 0.5701
+[   3316s] r2 epoch  24  loss 0.6239  acc 0.7396  acc(lane change) 0.231  val success 87/150  val score 0.6048  *
+[   3320s] r2 epoch  26  loss 0.6137  acc 0.7449  acc(lane change) 0.241  val success 102/150  val score 0.6553  *
+[   3324s] r2 epoch  28  loss 0.6038  acc 0.7516  acc(lane change) 0.229  val success 93/150  val score 0.6260
+[   3326s] r2 epoch  30  loss 0.5958  acc 0.7551  acc(lane change) 0.254  val success 99/150  val score 0.6563  *
+[   3329s] r2 epoch  32  loss 0.5865  acc 0.7581  acc(lane change) 0.241  val success 98/150  val score 0.6471
+[   3331s] r2 epoch  34  loss 0.5780  acc 0.7631  acc(lane change) 0.250  val success 94/150  val score 0.6380
+[   3333s] r2 epoch  36  loss 0.5712  acc 0.7677  acc(lane change) 0.269  val success 107/150  val score 0.6916  *
+[   3334s] r2 epoch  38  loss 0.5644  acc 0.7708  acc(lane change) 0.255  val success 98/150  val score 0.6623
+[   3336s] r2 epoch  40  loss 0.5581  acc 0.7741  acc(lane change) 0.262  val success 101/150  val score 0.6718
+[   3338s] r2 epoch  42  loss 0.5511  acc 0.7774  acc(lane change) 0.265  val success 100/150  val score 0.6669
+[   3340s] r2 epoch  44  loss 0.5447  acc 0.7786  acc(lane change) 0.267  val success 104/150  val score 0.6893
+[   3342s] r2 epoch  46  loss 0.5383  acc 0.7834  acc(lane change) 0.299  val success 111/150  val score 0.7255  *
+[   3344s] r2 epoch  48  loss 0.5334  acc 0.7830  acc(lane change) 0.256  val success 102/150  val score 0.6869
+[   3345s] r2 epoch  50  loss 0.5283  acc 0.7870  acc(lane change) 0.285  val success 107/150  val score 0.7100
+[   3347s] r2 epoch  52  loss 0.5219  acc 0.7889  acc(lane change) 0.266  val success 106/150  val score 0.6960
+[   3349s] r2 epoch  54  loss 0.5173  acc 0.7936  acc(lane change) 0.269  val success 105/150  val score 0.6870
+[   3351s] r2 epoch  56  loss 0.5123  acc 0.7938  acc(lane change) 0.276  val success 98/150  val score 0.6714
+[   3353s] r2 epoch  58  loss 0.5087  acc 0.7962  acc(lane change) 0.296  val success 108/150  val score 0.7111
+[   3353s] r2 saturated: best val score 0.7255 at epoch 46
+[   3358s] round 2 val (policy + rule): seed 42 success 111/150 score 0.7255 by situation {'free': 0.963, 'jam': 0.7, 'accident': 0.638, 'cctv': 0.679, 'platoon': 0.647}; reference seeds 1/2 score 0.7224/0.7315; (rule off) rule interventions per episode 0.00
+[   3362s] DAgger: student on 1350 training scenarios: success 949, mean score 0.6999 (expert 0.9916); relabel 893 scenarios
+[   3362s] DAgger: 8656 take-over points
+[   4147s] DAgger: random done, safe success at 6936/8656 points, mean best score 0.7280
+[   4560s] DAgger: CEM 1: mean best score 0.7378
+[   4959s] DAgger: CEM 2: mean best score 0.7407
+[   4971s] DAgger: 7052/8656 take-over points with a safe success; planner beats the student there by +0.2328 on average; 138452 new rows; labels blocked by the rule 0
+[   4971s] round 3: 578610 rows (10685 lane-change labels)
+[   4974s] r3 epoch   2  loss 0.9409  acc 0.5947  acc(lane change) 0.000  val success 0/150  val score 0.3000  *
+[   4976s] r3 epoch   4  loss 0.8515  acc 0.6321  acc(lane change) 0.040  val success 5/150  val score 0.2978
+[   4978s] r3 epoch   6  loss 0.8016  acc 0.6554  acc(lane change) 0.087  val success 11/150  val score 0.3116  *
+[   4981s] r3 epoch   8  loss 0.7641  acc 0.6711  acc(lane change) 0.107  val success 34/150  val score 0.3900  *
+[   4983s] r3 epoch  10  loss 0.7359  acc 0.6860  acc(lane change) 0.106  val success 29/150  val score 0.3812
+[   4988s] r3 epoch  12  loss 0.7150  acc 0.6985  acc(lane change) 0.148  val success 74/150  val score 0.5474  *
+[   4990s] r3 epoch  14  loss 0.6968  acc 0.7071  acc(lane change) 0.147  val success 52/150  val score 0.4790
+[   4992s] r3 epoch  16  loss 0.6820  acc 0.7050  acc(lane change) 0.170  val success 92/150  val score 0.6377  *
+[   4994s] r3 epoch  18  loss 0.6689  acc 0.7195  acc(lane change) 0.177  val success 83/150  val score 0.5969
+[   4996s] r3 epoch  20  loss 0.6571  acc 0.7265  acc(lane change) 0.189  val success 84/150  val score 0.5950
+[   4998s] r3 epoch  22  loss 0.6462  acc 0.7294  acc(lane change) 0.181  val success 77/150  val score 0.5729
+[   5000s] r3 epoch  24  loss 0.6359  acc 0.7253  acc(lane change) 0.190  val success 65/150  val score 0.5307
+[   5003s] r3 epoch  26  loss 0.6270  acc 0.7383  acc(lane change) 0.197  val success 96/150  val score 0.6484  *
+[   5005s] r3 epoch  28  loss 0.6173  acc 0.7433  acc(lane change) 0.240  val success 107/150  val score 0.6982  *
+[   5007s] r3 epoch  30  loss 0.6094  acc 0.7469  acc(lane change) 0.202  val success 106/150  val score 0.6782
+[   5008s] r3 epoch  32  loss 0.6019  acc 0.7532  acc(lane change) 0.202  val success 102/150  val score 0.6650
+[   5010s] r3 epoch  34  loss 0.5945  acc 0.7545  acc(lane change) 0.227  val success 115/150  val score 0.7340  *
+[   5012s] r3 epoch  36  loss 0.5875  acc 0.7609  acc(lane change) 0.220  val success 107/150  val score 0.6946
+[   5014s] r3 epoch  38  loss 0.5830  acc 0.7638  acc(lane change) 0.219  val success 102/150  val score 0.6695
+[   5016s] r3 epoch  40  loss 0.5749  acc 0.7661  acc(lane change) 0.214  val success 106/150  val score 0.6855
+[   5018s] r3 epoch  42  loss 0.5694  acc 0.7701  acc(lane change) 0.237  val success 115/150  val score 0.7316
+[   5020s] r3 epoch  44  loss 0.5633  acc 0.7729  acc(lane change) 0.225  val success 107/150  val score 0.6933
+[   5022s] r3 epoch  46  loss 0.5578  acc 0.7736  acc(lane change) 0.245  val success 104/150  val score 0.6973
+[   5022s] r3 saturated: best val score 0.7340 at epoch 34
+[   5027s] round 3 val (policy + rule): seed 42 success 115/150 score 0.7340 by situation {'free': 0.981, 'jam': 0.649, 'accident': 0.722, 'cctv': 0.586, 'platoon': 0.731}; reference seeds 1/2 score 0.7207/0.7591; (rule off) rule interventions per episode 0.00
+[   5027s] best: runs/bc_dagger_nomask/round3.pt (val score 0.7340) -> runs/bc_dagger_nomask/best.pt
+PPO: 학습 1500개 (평가 세트는 gate 전에는 쓰지 않음), 장치 cuda, 예산 20.0M 스텝, 안전 규칙 평가만
+  it    1    0.03M    0.0min  score 0.000  at-fault 1.000  danger 1.000  return -24.759  ent 0.745  lr 1.00e-04
+  it    2    0.07M    0.0min  score 0.757  at-fault 0.062  danger 0.272  return 4.671  ent 0.612  lr 9.98e-05
+  it    3    0.10M    0.0min  score 0.724  at-fault 0.052  danger 0.284  return 4.443  ent 0.665  lr 9.97e-05
+  it    4    0.13M    0.0min  score 0.635  at-fault 0.072  danger 0.380  return 2.843  ent 0.612  lr 9.95e-05
+  it    5    0.16M    0.0min  score 0.735  at-fault 0.054  danger 0.278  return 4.517  ent 0.646  lr 9.93e-05
+  it    6    0.20M    0.0min  score 0.682  at-fault 0.055  danger 0.274  return 4.129  ent 0.634  lr 9.92e-05
+  it    7    0.23M    0.1min  score 0.677  at-fault 0.028  danger 0.364  return 4.284  ent 0.636  lr 9.90e-05
+  it    8    0.26M    0.1min  score 0.660  at-fault 0.056  danger 0.349  return 3.528  ent 0.641  lr 9.89e-05
+  it    9    0.29M    0.1min  score 0.666  at-fault 0.088  danger 0.329  return 3.113  ent 0.656  lr 9.87e-05
+  it   10    0.33M    0.1min  score 0.676  at-fault 0.045  danger 0.336  return 3.929  ent 0.646  lr 9.85e-05
+    eval  train score 0.708 at-fault 0.009 danger 0.013
+  it   11    0.36M    0.3min  score 0.705  at-fault 0.059  danger 0.299  return 4.145  ent 0.644  lr 9.84e-05
+  it   12    0.39M    0.3min  score 0.679  at-fault 0.073  danger 0.311  return 3.659  ent 0.635  lr 9.82e-05
+  it   13    0.43M    0.3min  score 0.694  at-fault 0.047  danger 0.300  return 4.195  ent 0.630  lr 9.80e-05
+  it   14    0.46M    0.3min  score 0.650  at-fault 0.076  danger 0.366  return 3.017  ent 0.628  lr 9.79e-05
+  it   15    0.49M    0.3min  score 0.689  at-fault 0.053  danger 0.298  return 4.072  ent 0.641  lr 9.77e-05
+  it   16    0.52M    0.4min  score 0.750  at-fault 0.035  danger 0.249  return 5.213  ent 0.630  lr 9.75e-05
+  it   17    0.56M    0.4min  score 0.680  at-fault 0.063  danger 0.326  return 3.644  ent 0.622  lr 9.74e-05
+  it   18    0.59M    0.4min  score 0.672  at-fault 0.075  danger 0.322  return 3.478  ent 0.634  lr 9.72e-05
+  it   19    0.62M    0.4min  score 0.673  at-fault 0.101  danger 0.308  return 2.929  ent 0.632  lr 9.71e-05
+  it   20    0.66M    0.4min  score 0.690  at-fault 0.083  danger 0.311  return 3.569  ent 0.651  lr 9.69e-05
+    eval  train score 0.708 at-fault 0.009 danger 0.013
+  it   21    0.69M    0.6min  score 0.721  at-fault 0.027  danger 0.279  return 4.962  ent 0.629  lr 9.67e-05
+  it   22    0.72M    0.6min  score 0.689  at-fault 0.041  danger 0.309  return 4.338  ent 0.618  lr 9.66e-05
+  it   23    0.75M    0.6min  score 0.663  at-fault 0.069  danger 0.344  return 3.302  ent 0.632  lr 9.64e-05
+  it   24    0.79M    0.7min  score 0.692  at-fault 0.043  danger 0.301  return 4.303  ent 0.641  lr 9.62e-05
+  it   25    0.82M    0.7min  score 0.719  at-fault 0.072  danger 0.236  return 4.192  ent 0.630  lr 9.61e-05
+  it   26    0.85M    0.7min  score 0.695  at-fault 0.083  danger 0.250  return 3.711  ent 0.658  lr 9.59e-05
+  it   27    0.88M    0.7min  score 0.742  at-fault 0.045  danger 0.214  return 4.867  ent 0.639  lr 9.57e-05
+  it   28    0.92M    0.7min  score 0.721  at-fault 0.048  danger 0.212  return 4.602  ent 0.655  lr 9.56e-05
+  it   29    0.95M    0.7min  score 0.788  at-fault 0.049  danger 0.139  return 5.504  ent 0.648  lr 9.54e-05
+  it   30    0.98M    0.7min  score 0.748  at-fault 0.034  danger 0.185  return 5.292  ent 0.634  lr 9.52e-05
+    eval  train score 0.571 at-fault 0.009 danger 0.001
+  it   31    1.02M    0.9min  score 0.778  at-fault 0.025  danger 0.140  return 5.894  ent 0.653  lr 9.51e-05
+  it   32    1.05M    0.9min  score 0.713  at-fault 0.058  danger 0.168  return 4.530  ent 0.651  lr 9.49e-05
+  it   33    1.08M    1.0min  score 0.741  at-fault 0.048  danger 0.143  return 4.989  ent 0.646  lr 9.48e-05
+  it   34    1.11M    1.0min  score 0.789  at-fault 0.026  danger 0.124  return 5.985  ent 0.656  lr 9.46e-05
+  it   35    1.15M    1.0min  score 0.747  at-fault 0.034  danger 0.172  return 5.206  ent 0.659  lr 9.44e-05
+  it   36    1.18M    1.0min  score 0.746  at-fault 0.016  danger 0.138  return 5.599  ent 0.661  lr 9.43e-05
+  it   37    1.21M    1.0min  score 0.765  at-fault 0.020  danger 0.097  return 5.817  ent 0.659  lr 9.41e-05
+  it   38    1.25M    1.0min  score 0.765  at-fault 0.025  danger 0.116  return 5.623  ent 0.675  lr 9.39e-05
+  it   39    1.28M    1.0min  score 0.740  at-fault 0.031  danger 0.107  return 5.269  ent 0.671  lr 9.38e-05
+  it   40    1.31M    1.0min  score 0.745  at-fault 0.020  danger 0.150  return 5.648  ent 0.661  lr 9.36e-05
+    eval  train score 0.444 at-fault 0.007 danger 0.000
+  it   41    1.34M    1.3min  score 0.747  at-fault 0.024  danger 0.133  return 5.418  ent 0.690  lr 9.34e-05
+  it   42    1.38M    1.3min  score 0.716  at-fault 0.025  danger 0.123  return 4.985  ent 0.665  lr 9.33e-05
+  it   43    1.41M    1.3min  score 0.681  at-fault 0.037  danger 0.093  return 4.471  ent 0.658  lr 9.31e-05
+  it   44    1.44M    1.3min  score 0.659  at-fault 0.019  danger 0.096  return 4.409  ent 0.665  lr 9.30e-05
+  it   45    1.47M    1.3min  score 0.664  at-fault 0.023  danger 0.124  return 4.406  ent 0.661  lr 9.28e-05
+  it   46    1.51M    1.3min  score 0.675  at-fault 0.030  danger 0.081  return 4.430  ent 0.676  lr 9.26e-05
+  it   47    1.54M    1.3min  score 0.642  at-fault 0.018  danger 0.099  return 4.038  ent 0.671  lr 9.25e-05
+  it   48    1.57M    1.3min  score 0.654  at-fault 0.022  danger 0.152  return 3.918  ent 0.668  lr 9.23e-05
+  it   49    1.61M    1.3min  score 0.709  at-fault 0.019  danger 0.084  return 5.014  ent 0.671  lr 9.21e-05
+  it   50    1.64M    1.3min  score 0.649  at-fault 0.035  danger 0.140  return 3.595  ent 0.675  lr 9.20e-05
+    eval  train score 0.455 at-fault 0.009 danger 0.001
+  it   51    1.67M    1.6min  score 0.642  at-fault 0.029  danger 0.132  return 3.761  ent 0.663  lr 9.18e-05
+  it   52    1.70M    1.6min  score 0.690  at-fault 0.031  danger 0.075  return 4.640  ent 0.655  lr 9.16e-05
+  it   53    1.74M    1.6min  score 0.648  at-fault 0.028  danger 0.111  return 4.004  ent 0.658  lr 9.15e-05
+  it   54    1.77M    1.6min  score 0.660  at-fault 0.024  danger 0.098  return 4.270  ent 0.668  lr 9.13e-05
+  it   55    1.80M    1.6min  score 0.657  at-fault 0.023  danger 0.072  return 4.282  ent 0.655  lr 9.12e-05
+  it   56    1.84M    1.6min  score 0.639  at-fault 0.023  danger 0.112  return 3.969  ent 0.657  lr 9.10e-05
+  it   57    1.87M    1.6min  score 0.631  at-fault 0.025  danger 0.083  return 3.930  ent 0.658  lr 9.08e-05
+  it   58    1.90M    1.6min  score 0.667  at-fault 0.019  danger 0.083  return 4.264  ent 0.659  lr 9.07e-05
+  it   59    1.93M    1.6min  score 0.650  at-fault 0.014  danger 0.118  return 4.091  ent 0.662  lr 9.05e-05
+  it   60    1.97M    1.6min  score 0.659  at-fault 0.005  danger 0.071  return 4.670  ent 0.690  lr 9.03e-05
+    eval  train score 0.468 at-fault 0.009 danger 0.001
+  it   61    2.00M    1.9min  score 0.644  at-fault 0.010  danger 0.086  return 4.341  ent 0.684  lr 9.02e-05
+  it   62    2.03M    1.9min  score 0.587  at-fault 0.022  danger 0.088  return 3.262  ent 0.660  lr 9.00e-05
+  it   63    2.06M    1.9min  score 0.687  at-fault 0.025  danger 0.105  return 4.450  ent 0.663  lr 8.98e-05
+  it   64    2.10M    1.9min  score 0.585  at-fault 0.023  danger 0.082  return 3.352  ent 0.666  lr 8.97e-05
+  it   65    2.13M    1.9min  score 0.696  at-fault 0.028  danger 0.073  return 4.618  ent 0.676  lr 8.95e-05
+  it   66    2.16M    1.9min  score 0.647  at-fault 0.014  danger 0.072  return 4.224  ent 0.672  lr 8.94e-05
+  it   67    2.20M    1.9min  score 0.644  at-fault 0.014  danger 0.095  return 4.265  ent 0.686  lr 8.92e-05
+  it   68    2.23M    1.9min  score 0.662  at-fault 0.000  danger 0.044  return 4.949  ent 0.669  lr 8.90e-05
+  it   69    2.26M    1.9min  score 0.638  at-fault 0.015  danger 0.064  return 4.279  ent 0.668  lr 8.89e-05
+  it   70    2.29M    1.9min  score 0.662  at-fault 0.030  danger 0.091  return 4.240  ent 0.680  lr 8.87e-05
+    eval  train score 0.543 at-fault 0.011 danger 0.002
+  it   71    2.33M    2.2min  score 0.647  at-fault 0.026  danger 0.078  return 4.199  ent 0.693  lr 8.85e-05
+  it   72    2.36M    2.2min  score 0.685  at-fault 0.020  danger 0.059  return 4.895  ent 0.679  lr 8.84e-05
+  it   73    2.39M    2.2min  score 0.647  at-fault 0.022  danger 0.062  return 4.255  ent 0.676  lr 8.82e-05
+  it   74    2.42M    2.2min  score 0.664  at-fault 0.010  danger 0.070  return 4.396  ent 0.682  lr 8.80e-05
+  it   75    2.46M    2.2min  score 0.699  at-fault 0.017  danger 0.068  return 5.011  ent 0.673  lr 8.79e-05
+  it   76    2.49M    2.2min  score 0.736  at-fault 0.026  danger 0.063  return 5.287  ent 0.676  lr 8.77e-05
+  it   77    2.52M    2.2min  score 0.704  at-fault 0.018  danger 0.055  return 5.162  ent 0.697  lr 8.75e-05
+  it   78    2.56M    2.2min  score 0.698  at-fault 0.000  danger 0.044  return 5.362  ent 0.681  lr 8.74e-05
+  it   79    2.59M    2.3min  score 0.723  at-fault 0.004  danger 0.044  return 5.388  ent 0.678  lr 8.72e-05
+  it   80    2.62M    2.3min  score 0.760  at-fault 0.028  danger 0.060  return 5.670  ent 0.670  lr 8.71e-05
+    eval  train score 0.638 at-fault 0.011 danger 0.003
+  it   81    2.65M    2.5min  score 0.738  at-fault 0.020  danger 0.078  return 5.387  ent 0.658  lr 8.69e-05
+  it   82    2.69M    2.5min  score 0.714  at-fault 0.020  danger 0.085  return 5.273  ent 0.642  lr 8.67e-05
+  it   83    2.72M    2.5min  score 0.712  at-fault 0.025  danger 0.076  return 5.103  ent 0.632  lr 8.66e-05
+  it   84    2.75M    2.5min  score 0.725  at-fault 0.010  danger 0.067  return 5.328  ent 0.655  lr 8.64e-05
+  it   85    2.79M    2.5min  score 0.701  at-fault 0.010  danger 0.060  return 5.253  ent 0.648  lr 8.62e-05
+  it   86    2.82M    2.5min  score 0.754  at-fault 0.000  danger 0.041  return 6.049  ent 0.643  lr 8.61e-05
+  it   87    2.85M    2.5min  score 0.736  at-fault 0.024  danger 0.068  return 5.285  ent 0.631  lr 8.59e-05
+  it   88    2.88M    2.6min  score 0.780  at-fault 0.005  danger 0.038  return 6.320  ent 0.633  lr 8.57e-05
+  it   89    2.92M    2.6min  score 0.725  at-fault 0.015  danger 0.072  return 5.473  ent 0.638  lr 8.56e-05
+  it   90    2.95M    2.6min  score 0.714  at-fault 0.017  danger 0.085  return 5.243  ent 0.632  lr 8.54e-05
+    eval  train score 0.660 at-fault 0.009 danger 0.002
+  it   91    2.98M    2.8min  score 0.745  at-fault 0.006  danger 0.086  return 5.725  ent 0.630  lr 8.53e-05
+  it   92    3.01M    2.8min  score 0.737  at-fault 0.010  danger 0.064  return 5.529  ent 0.598  lr 8.51e-05
+  it   93    3.05M    2.8min  score 0.757  at-fault 0.000  danger 0.051  return 6.033  ent 0.606  lr 8.49e-05
+  it   94    3.08M    2.8min  score 0.757  at-fault 0.021  danger 0.073  return 5.749  ent 0.613  lr 8.48e-05
+  it   95    3.11M    2.8min  score 0.735  at-fault 0.005  danger 0.069  return 5.546  ent 0.599  lr 8.46e-05
+  it   96    3.15M    2.8min  score 0.784  at-fault 0.016  danger 0.066  return 6.199  ent 0.597  lr 8.44e-05
+  it   97    3.18M    2.8min  score 0.737  at-fault 0.014  danger 0.077  return 5.557  ent 0.612  lr 8.43e-05
+  it   98    3.21M    2.8min  score 0.763  at-fault 0.016  danger 0.055  return 5.793  ent 0.608  lr 8.41e-05
+  it   99    3.24M    2.8min  score 0.805  at-fault 0.005  danger 0.061  return 6.580  ent 0.584  lr 8.39e-05
+  it  100    3.28M    2.8min  score 0.808  at-fault 0.010  danger 0.045  return 6.593  ent 0.597  lr 8.38e-05
+    eval  train score 0.719 at-fault 0.013 danger 0.001
+  it  101    3.31M    3.1min  score 0.781  at-fault 0.030  danger 0.060  return 5.914  ent 0.604  lr 8.36e-05
+  it  102    3.34M    3.1min  score 0.800  at-fault 0.020  danger 0.054  return 6.329  ent 0.592  lr 8.35e-05
+  it  103    3.38M    3.1min  score 0.805  at-fault 0.000  danger 0.052  return 6.706  ent 0.622  lr 8.33e-05
+  it  104    3.41M    3.1min  score 0.762  at-fault 0.005  danger 0.071  return 6.032  ent 0.598  lr 8.31e-05
+  it  105    3.44M    3.1min  score 0.787  at-fault 0.031  danger 0.057  return 6.062  ent 0.603  lr 8.30e-05
+  it  106    3.47M    3.1min  score 0.777  at-fault 0.035  danger 0.040  return 5.903  ent 0.596  lr 8.28e-05
+  it  107    3.51M    3.1min  score 0.789  at-fault 0.021  danger 0.047  return 6.187  ent 0.618  lr 8.26e-05
+  it  108    3.54M    3.1min  score 0.804  at-fault 0.010  danger 0.024  return 6.579  ent 0.642  lr 8.25e-05
+  it  109    3.57M    3.1min  score 0.798  at-fault 0.026  danger 0.048  return 6.351  ent 0.630  lr 8.23e-05
+  it  110    3.60M    3.2min  score 0.789  at-fault 0.015  danger 0.045  return 6.348  ent 0.610  lr 8.21e-05
+    eval  train score 0.755 at-fault 0.011 danger 0.002
+  it  111    3.64M    3.4min  score 0.786  at-fault 0.005  danger 0.047  return 6.309  ent 0.615  lr 8.20e-05
+  it  112    3.67M    3.4min  score 0.814  at-fault 0.011  danger 0.037  return 6.704  ent 0.609  lr 8.18e-05
+  it  113    3.70M    3.4min  score 0.828  at-fault 0.019  danger 0.068  return 6.616  ent 0.587  lr 8.16e-05
+  it  114    3.74M    3.4min  score 0.833  at-fault 0.020  danger 0.046  return 6.892  ent 0.609  lr 8.15e-05
+  it  115    3.77M    3.4min  score 0.827  at-fault 0.005  danger 0.051  return 6.860  ent 0.618  lr 8.13e-05
+  it  116    3.80M    3.4min  score 0.800  at-fault 0.016  danger 0.031  return 6.542  ent 0.618  lr 8.12e-05
+  it  117    3.83M    3.4min  score 0.814  at-fault 0.011  danger 0.053  return 6.683  ent 0.607  lr 8.10e-05
+  it  118    3.87M    3.5min  score 0.805  at-fault 0.016  danger 0.078  return 6.409  ent 0.625  lr 8.08e-05
+  it  119    3.90M    3.5min  score 0.816  at-fault 0.015  danger 0.046  return 6.547  ent 0.612  lr 8.07e-05
+  it  120    3.93M    3.5min  score 0.831  at-fault 0.010  danger 0.059  return 6.959  ent 0.605  lr 8.05e-05
+    eval  train score 0.768 at-fault 0.011 danger 0.003
+  it  121    3.96M    3.7min  score 0.843  at-fault 0.011  danger 0.056  return 6.999  ent 0.607  lr 8.03e-05
+  it  122    4.00M    3.7min  score 0.843  at-fault 0.005  danger 0.047  return 7.152  ent 0.588  lr 8.02e-05
+  it  123    4.03M    3.7min  score 0.805  at-fault 0.000  danger 0.046  return 6.795  ent 0.613  lr 8.00e-05
+  it  124    4.06M    3.7min  score 0.852  at-fault 0.000  danger 0.040  return 7.313  ent 0.608  lr 7.98e-05
+  it  125    4.10M    3.7min  score 0.810  at-fault 0.011  danger 0.070  return 6.727  ent 0.615  lr 7.97e-05
+  it  126    4.13M    3.8min  score 0.818  at-fault 0.009  danger 0.064  return 6.742  ent 0.607  lr 7.95e-05
+  it  127    4.16M    3.8min  score 0.796  at-fault 0.005  danger 0.068  return 6.598  ent 0.617  lr 7.94e-05
+  it  128    4.19M    3.8min  score 0.829  at-fault 0.005  danger 0.065  return 6.858  ent 0.609  lr 7.92e-05
+  it  129    4.23M    3.8min  score 0.794  at-fault 0.010  danger 0.082  return 6.266  ent 0.602  lr 7.90e-05
+  it  130    4.26M    3.8min  score 0.820  at-fault 0.015  danger 0.064  return 6.752  ent 0.606  lr 7.89e-05
+    eval  train score 0.761 at-fault 0.013 danger 0.003
+  it  131    4.29M    4.0min  score 0.822  at-fault 0.012  danger 0.062  return 6.653  ent 0.615  lr 7.87e-05
+  it  132    4.33M    4.0min  score 0.784  at-fault 0.019  danger 0.079  return 6.143  ent 0.592  lr 7.85e-05
+  it  133    4.36M    4.0min  score 0.811  at-fault 0.011  danger 0.034  return 6.790  ent 0.593  lr 7.84e-05
+  it  134    4.39M    4.0min  score 0.820  at-fault 0.014  danger 0.048  return 6.716  ent 0.621  lr 7.82e-05
+  it  135    4.42M    4.1min  score 0.829  at-fault 0.016  danger 0.038  return 6.864  ent 0.614  lr 7.80e-05
+  it  136    4.46M    4.1min  score 0.811  at-fault 0.020  danger 0.030  return 6.581  ent 0.622  lr 7.79e-05
+  it  137    4.49M    4.1min  score 0.781  at-fault 0.015  danger 0.093  return 6.218  ent 0.603  lr 7.77e-05
+  it  138    4.52M    4.1min  score 0.858  at-fault 0.000  danger 0.021  return 7.512  ent 0.616  lr 7.76e-05
+  it  139    4.55M    4.1min  score 0.821  at-fault 0.017  danger 0.062  return 6.711  ent 0.603  lr 7.74e-05
+  it  140    4.59M    4.1min  score 0.834  at-fault 0.005  danger 0.030  return 7.053  ent 0.611  lr 7.72e-05
+    eval  train score 0.762 at-fault 0.011 danger 0.004
+  it  141    4.62M    4.3min  score 0.846  at-fault 0.015  danger 0.049  return 7.047  ent 0.630  lr 7.71e-05
+  it  142    4.65M    4.3min  score 0.802  at-fault 0.018  danger 0.071  return 6.444  ent 0.619  lr 7.69e-05
+  it  143    4.69M    4.4min  score 0.809  at-fault 0.015  danger 0.055  return 6.504  ent 0.641  lr 7.67e-05
+  it  144    4.72M    4.4min  score 0.805  at-fault 0.014  danger 0.056  return 6.506  ent 0.657  lr 7.66e-05
+  it  145    4.75M    4.4min  score 0.809  at-fault 0.030  danger 0.071  return 6.356  ent 0.660  lr 7.64e-05
+  it  146    4.78M    4.4min  score 0.800  at-fault 0.021  danger 0.057  return 6.260  ent 0.659  lr 7.62e-05
+  it  147    4.82M    4.4min  score 0.798  at-fault 0.021  danger 0.062  return 6.210  ent 0.624  lr 7.61e-05
+  it  148    4.85M    4.4min  score 0.827  at-fault 0.015  danger 0.045  return 6.884  ent 0.652  lr 7.59e-05
+  it  149    4.88M    4.4min  score 0.787  at-fault 0.016  danger 0.049  return 6.197  ent 0.642  lr 7.58e-05
+  it  150    4.92M    4.4min  score 0.812  at-fault 0.005  danger 0.081  return 6.631  ent 0.618  lr 7.56e-05
+    eval  train score 0.778 at-fault 0.007 danger 0.002
+  it  151    4.95M    4.7min  score 0.821  at-fault 0.015  danger 0.039  return 6.774  ent 0.623  lr 7.54e-05
+  it  152    4.98M    4.7min  score 0.792  at-fault 0.025  danger 0.086  return 5.953  ent 0.610  lr 7.53e-05
+  it  153    5.01M    4.7min  score 0.833  at-fault 0.015  danger 0.055  return 6.907  ent 0.603  lr 7.51e-05
+  it  154    5.05M    4.7min  score 0.845  at-fault 0.012  danger 0.054  return 7.091  ent 0.602  lr 7.49e-05
+  it  155    5.08M    4.7min  score 0.860  at-fault 0.005  danger 0.034  return 7.449  ent 0.608  lr 7.48e-05
+  it  156    5.11M    4.7min  score 0.864  at-fault 0.005  danger 0.034  return 7.414  ent 0.637  lr 7.46e-05
+  it  157    5.14M    4.7min  score 0.854  at-fault 0.006  danger 0.022  return 7.399  ent 0.616  lr 7.44e-05
+  it  158    5.18M    4.7min  score 0.837  at-fault 0.011  danger 0.056  return 6.915  ent 0.595  lr 7.43e-05
+  it  159    5.21M    4.7min  score 0.842  at-fault 0.005  danger 0.030  return 7.168  ent 0.593  lr 7.41e-05
+  it  160    5.24M    4.7min  score 0.849  at-fault 0.011  danger 0.033  return 7.209  ent 0.597  lr 7.39e-05
+    eval  train score 0.783 at-fault 0.009 danger 0.003
+  it  161    5.28M    5.0min  score 0.812  at-fault 0.016  danger 0.060  return 6.555  ent 0.597  lr 7.38e-05
+  it  162    5.31M    5.0min  score 0.820  at-fault 0.005  danger 0.051  return 6.906  ent 0.609  lr 7.36e-05
+  it  163    5.34M    5.0min  score 0.853  at-fault 0.000  danger 0.036  return 7.364  ent 0.632  lr 7.35e-05
+  it  164    5.37M    5.0min  score 0.849  at-fault 0.005  danger 0.031  return 7.218  ent 0.602  lr 7.33e-05
+  it  165    5.41M    5.0min  score 0.837  at-fault 0.006  danger 0.047  return 7.204  ent 0.597  lr 7.31e-05
+  it  166    5.44M    5.0min  score 0.846  at-fault 0.000  danger 0.058  return 7.206  ent 0.622  lr 7.30e-05
+  it  167    5.47M    5.0min  score 0.859  at-fault 0.011  danger 0.045  return 7.229  ent 0.624  lr 7.28e-05
+  it  168    5.51M    5.0min  score 0.888  at-fault 0.011  danger 0.011  return 7.663  ent 0.636  lr 7.26e-05
+  it  169    5.54M    5.0min  score 0.833  at-fault 0.015  danger 0.056  return 6.880  ent 0.615  lr 7.25e-05
+  it  170    5.57M    5.0min  score 0.811  at-fault 0.015  danger 0.078  return 6.641  ent 0.634  lr 7.23e-05
+    eval  train score 0.747 at-fault 0.007 danger 0.002
+  it  171    5.60M    5.3min  score 0.848  at-fault 0.006  danger 0.056  return 7.139  ent 0.650  lr 7.21e-05
+  it  172    5.64M    5.3min  score 0.857  at-fault 0.005  danger 0.047  return 7.259  ent 0.633  lr 7.20e-05
+  it  173    5.67M    5.3min  score 0.824  at-fault 0.010  danger 0.076  return 6.823  ent 0.638  lr 7.18e-05
+  it  174    5.70M    5.3min  score 0.822  at-fault 0.005  danger 0.038  return 7.039  ent 0.642  lr 7.17e-05
+  it  175    5.73M    5.3min  score 0.826  at-fault 0.015  danger 0.055  return 6.793  ent 0.627  lr 7.15e-05
+  it  176    5.77M    5.3min  score 0.825  at-fault 0.010  danger 0.036  return 6.879  ent 0.634  lr 7.13e-05
+  it  177    5.80M    5.3min  score 0.836  at-fault 0.016  danger 0.038  return 6.962  ent 0.625  lr 7.12e-05
+  it  178    5.83M    5.3min  score 0.854  at-fault 0.010  danger 0.046  return 7.256  ent 0.639  lr 7.10e-05
+  it  179    5.87M    5.3min  score 0.848  at-fault 0.000  danger 0.041  return 7.344  ent 0.648  lr 7.08e-05
+  it  180    5.90M    5.3min  score 0.834  at-fault 0.000  danger 0.037  return 7.133  ent 0.673  lr 7.07e-05
+    eval  train score 0.784 at-fault 0.007 danger 0.003
+  it  181    5.93M    5.6min  score 0.837  at-fault 0.009  danger 0.046  return 7.010  ent 0.660  lr 7.05e-05
+  it  182    5.96M    5.6min  score 0.840  at-fault 0.026  danger 0.068  return 6.674  ent 0.678  lr 7.03e-05
+  it  183    6.00M    5.6min  score 0.875  at-fault 0.005  danger 0.045  return 7.486  ent 0.647  lr 7.02e-05
+  it  184    6.03M    5.6min  score 0.856  at-fault 0.000  danger 0.035  return 7.425  ent 0.669  lr 7.00e-05
+  it  185    6.06M    5.6min  score 0.863  at-fault 0.010  danger 0.041  return 7.241  ent 0.680  lr 6.99e-05
+  it  186    6.09M    5.6min  score 0.856  at-fault 0.000  danger 0.040  return 7.382  ent 0.675  lr 6.97e-05
+  it  187    6.13M    5.6min  score 0.859  at-fault 0.010  danger 0.045  return 7.250  ent 0.642  lr 6.95e-05
+  it  188    6.16M    5.6min  score 0.846  at-fault 0.005  danger 0.038  return 7.235  ent 0.663  lr 6.94e-05
+  it  189    6.19M    5.7min  score 0.852  at-fault 0.005  danger 0.067  return 7.185  ent 0.644  lr 6.92e-05
+  it  190    6.23M    5.7min  score 0.848  at-fault 0.010  danger 0.039  return 7.235  ent 0.661  lr 6.90e-05
+    eval  train score 0.798 at-fault 0.011 danger 0.001
+  it  191    6.26M    5.9min  score 0.788  at-fault 0.027  danger 0.088  return 6.166  ent 0.654  lr 6.89e-05
+  it  192    6.29M    5.9min  score 0.851  at-fault 0.010  danger 0.044  return 7.162  ent 0.647  lr 6.87e-05
+  it  193    6.32M    5.9min  score 0.870  at-fault 0.021  danger 0.026  return 7.332  ent 0.660  lr 6.85e-05
+  it  194    6.36M    6.0min  score 0.826  at-fault 0.005  danger 0.083  return 6.896  ent 0.665  lr 6.84e-05
+  it  195    6.39M    6.0min  score 0.846  at-fault 0.019  danger 0.079  return 6.785  ent 0.655  lr 6.82e-05
+  it  196    6.42M    6.0min  score 0.818  at-fault 0.019  danger 0.082  return 6.473  ent 0.669  lr 6.81e-05
+  it  197    6.46M    6.0min  score 0.858  at-fault 0.010  danger 0.073  return 7.105  ent 0.669  lr 6.79e-05
+  it  198    6.49M    6.0min  score 0.846  at-fault 0.015  danger 0.065  return 6.957  ent 0.678  lr 6.77e-05
+  it  199    6.52M    6.0min  score 0.853  at-fault 0.000  danger 0.055  return 7.351  ent 0.655  lr 6.76e-05
+  it  200    6.55M    6.0min  score 0.823  at-fault 0.021  danger 0.067  return 6.525  ent 0.661  lr 6.74e-05
+    eval  train score 0.804 at-fault 0.012 danger 0.001
+  it  201    6.59M    6.3min  score 0.822  at-fault 0.005  danger 0.070  return 6.830  ent 0.642  lr 6.72e-05
+  it  202    6.62M    6.3min  score 0.872  at-fault 0.005  danger 0.038  return 7.451  ent 0.650  lr 6.71e-05
+  it  203    6.65M    6.3min  score 0.872  at-fault 0.005  danger 0.037  return 7.489  ent 0.657  lr 6.69e-05
+  it  204    6.68M    6.3min  score 0.858  at-fault 0.010  danger 0.050  return 7.251  ent 0.669  lr 6.67e-05
+  it  205    6.72M    6.3min  score 0.856  at-fault 0.005  danger 0.066  return 7.228  ent 0.659  lr 6.66e-05
+  it  206    6.75M    6.3min  score 0.867  at-fault 0.005  danger 0.042  return 7.389  ent 0.645  lr 6.64e-05
+  it  207    6.78M    6.3min  score 0.827  at-fault 0.026  danger 0.082  return 6.477  ent 0.665  lr 6.62e-05
+  it  208    6.82M    6.3min  score 0.852  at-fault 0.019  danger 0.068  return 6.987  ent 0.657  lr 6.61e-05
+  it  209    6.85M    6.4min  score 0.836  at-fault 0.005  danger 0.065  return 6.970  ent 0.674  lr 6.59e-05
+  it  210    6.88M    6.4min  score 0.860  at-fault 0.010  danger 0.029  return 7.319  ent 0.685  lr 6.58e-05
+    eval  train score 0.819 at-fault 0.013 danger 0.002
+  it  211    6.91M    6.6min  score 0.866  at-fault 0.000  danger 0.046  return 7.530  ent 0.665  lr 6.56e-05
+  it  212    6.95M    6.6min  score 0.851  at-fault 0.000  danger 0.073  return 7.215  ent 0.654  lr 6.54e-05
+  it  213    6.98M    6.6min  score 0.822  at-fault 0.035  danger 0.085  return 6.291  ent 0.646  lr 6.53e-05
+  it  214    7.01M    6.7min  score 0.851  at-fault 0.010  danger 0.056  return 7.164  ent 0.651  lr 6.51e-05
+  it  215    7.05M    6.7min  score 0.856  at-fault 0.015  danger 0.054  return 7.183  ent 0.654  lr 6.49e-05
+  it  216    7.08M    6.7min  score 0.853  at-fault 0.005  danger 0.053  return 7.240  ent 0.665  lr 6.48e-05
+  it  217    7.11M    6.7min  score 0.889  at-fault 0.000  danger 0.044  return 7.786  ent 0.650  lr 6.46e-05
+  it  218    7.14M    6.7min  score 0.849  at-fault 0.005  danger 0.061  return 7.217  ent 0.644  lr 6.44e-05
+  it  219    7.18M    6.7min  score 0.876  at-fault 0.015  danger 0.025  return 7.423  ent 0.670  lr 6.43e-05
+  it  220    7.21M    6.7min  score 0.890  at-fault 0.005  danger 0.039  return 7.719  ent 0.665  lr 6.41e-05
+    eval  train score 0.847 at-fault 0.011 danger 0.001
+  it  221    7.24M    7.0min  score 0.852  at-fault 0.005  danger 0.065  return 7.190  ent 0.676  lr 6.40e-05
+  it  222    7.27M    7.0min  score 0.881  at-fault 0.010  danger 0.042  return 7.553  ent 0.643  lr 6.38e-05
+  it  223    7.31M    7.0min  score 0.843  at-fault 0.010  danger 0.082  return 6.841  ent 0.639  lr 6.36e-05
+  it  224    7.34M    7.0min  score 0.879  at-fault 0.015  danger 0.049  return 7.407  ent 0.630  lr 6.35e-05
+  it  225    7.37M    7.0min  score 0.832  at-fault 0.010  danger 0.062  return 6.884  ent 0.639  lr 6.33e-05
+  it  226    7.41M    7.0min  score 0.872  at-fault 0.015  danger 0.054  return 7.283  ent 0.637  lr 6.31e-05
+  it  227    7.44M    7.0min  score 0.829  at-fault 0.019  danger 0.081  return 6.568  ent 0.651  lr 6.30e-05
+  it  228    7.47M    7.0min  score 0.867  at-fault 0.000  danger 0.042  return 7.553  ent 0.652  lr 6.28e-05
+  it  229    7.50M    7.0min  score 0.878  at-fault 0.010  danger 0.052  return 7.402  ent 0.661  lr 6.26e-05
+  it  230    7.54M    7.0min  score 0.863  at-fault 0.000  danger 0.050  return 7.406  ent 0.675  lr 6.25e-05
+    eval  train score 0.836 at-fault 0.013 danger 0.003
+  it  231    7.57M    7.3min  score 0.889  at-fault 0.010  danger 0.041  return 7.537  ent 0.668  lr 6.23e-05
+  it  232    7.60M    7.3min  score 0.853  at-fault 0.010  danger 0.051  return 7.124  ent 0.668  lr 6.22e-05
+  it  233    7.63M    7.3min  score 0.867  at-fault 0.014  danger 0.063  return 7.142  ent 0.680  lr 6.20e-05
+  it  234    7.67M    7.3min  score 0.847  at-fault 0.005  danger 0.064  return 7.198  ent 0.665  lr 6.18e-05
+  it  235    7.70M    7.3min  score 0.860  at-fault 0.010  danger 0.077  return 7.164  ent 0.682  lr 6.17e-05
+  it  236    7.73M    7.3min  score 0.869  at-fault 0.013  danger 0.044  return 7.253  ent 0.668  lr 6.15e-05
+  it  237    7.77M    7.4min  score 0.845  at-fault 0.005  danger 0.059  return 7.109  ent 0.683  lr 6.13e-05
+  it  238    7.80M    7.4min  score 0.852  at-fault 0.005  danger 0.053  return 7.117  ent 0.669  lr 6.12e-05
+  it  239    7.83M    7.4min  score 0.857  at-fault 0.022  danger 0.040  return 7.001  ent 0.686  lr 6.10e-05
+  it  240    7.86M    7.4min  score 0.817  at-fault 0.023  danger 0.074  return 6.546  ent 0.681  lr 6.08e-05
+    eval  train score 0.806 at-fault 0.013 danger 0.003
+  it  241    7.90M    7.6min  score 0.867  at-fault 0.024  danger 0.063  return 6.838  ent 0.683  lr 6.07e-05
+  it  242    7.93M    7.6min  score 0.844  at-fault 0.005  danger 0.063  return 7.032  ent 0.675  lr 6.05e-05
+  it  243    7.96M    7.6min  score 0.813  at-fault 0.015  danger 0.088  return 6.397  ent 0.654  lr 6.04e-05
+  it  244    8.00M    7.6min  score 0.836  at-fault 0.005  danger 0.044  return 6.919  ent 0.670  lr 6.02e-05
+  it  245    8.03M    7.7min  score 0.826  at-fault 0.009  danger 0.051  return 6.702  ent 0.655  lr 6.00e-05
+  it  246    8.06M    7.7min  score 0.818  at-fault 0.015  danger 0.074  return 6.488  ent 0.676  lr 5.99e-05
+  it  247    8.09M    7.7min  score 0.846  at-fault 0.027  danger 0.031  return 6.756  ent 0.665  lr 5.97e-05
+  it  248    8.13M    7.7min  score 0.800  at-fault 0.010  danger 0.078  return 6.426  ent 0.676  lr 5.95e-05
+  it  249    8.16M    7.7min  score 0.848  at-fault 0.005  danger 0.044  return 7.146  ent 0.667  lr 5.94e-05
+  it  250    8.19M    7.7min  score 0.845  at-fault 0.000  danger 0.050  return 7.106  ent 0.635  lr 5.92e-05
+    eval  train score 0.822 at-fault 0.014 danger 0.002
+  it  251    8.22M    7.9min  score 0.839  at-fault 0.011  danger 0.053  return 6.993  ent 0.667  lr 5.90e-05
+  it  252    8.26M    7.9min  score 0.832  at-fault 0.005  danger 0.071  return 6.847  ent 0.656  lr 5.89e-05
+  it  253    8.29M    8.0min  score 0.863  at-fault 0.010  danger 0.040  return 7.338  ent 0.642  lr 5.87e-05
+  it  254    8.32M    8.0min  score 0.876  at-fault 0.010  danger 0.044  return 7.352  ent 0.635  lr 5.85e-05
+  it  255    8.36M    8.0min  score 0.848  at-fault 0.005  danger 0.062  return 7.179  ent 0.651  lr 5.84e-05
+  it  256    8.39M    8.0min  score 0.873  at-fault 0.005  danger 0.030  return 7.524  ent 0.638  lr 5.82e-05
+  it  257    8.42M    8.0min  score 0.902  at-fault 0.000  danger 0.034  return 7.941  ent 0.643  lr 5.81e-05
+  it  258    8.45M    8.0min  score 0.882  at-fault 0.015  danger 0.049  return 7.459  ent 0.673  lr 5.79e-05
+  it  259    8.49M    8.0min  score 0.894  at-fault 0.010  danger 0.058  return 7.557  ent 0.659  lr 5.77e-05
+  it  260    8.52M    8.0min  score 0.864  at-fault 0.005  danger 0.061  return 7.342  ent 0.651  lr 5.76e-05
+    eval  train score 0.837 at-fault 0.013 danger 0.003
+  it  261    8.55M    8.3min  score 0.862  at-fault 0.028  danger 0.042  return 6.895  ent 0.654  lr 5.74e-05
+  it  262    8.59M    8.3min  score 0.887  at-fault 0.014  danger 0.048  return 7.455  ent 0.660  lr 5.72e-05
+  it  263    8.62M    8.3min  score 0.857  at-fault 0.028  danger 0.083  return 6.860  ent 0.683  lr 5.71e-05
+  it  264    8.65M    8.3min  score 0.875  at-fault 0.015  danger 0.060  return 7.268  ent 0.689  lr 5.69e-05
+  it  265    8.68M    8.3min  score 0.860  at-fault 0.014  danger 0.060  return 7.101  ent 0.675  lr 5.67e-05
+  it  266    8.72M    8.3min  score 0.852  at-fault 0.020  danger 0.077  return 6.852  ent 0.693  lr 5.66e-05
+  it  267    8.75M    8.3min  score 0.860  at-fault 0.014  danger 0.066  return 7.117  ent 0.686  lr 5.64e-05
+  it  268    8.78M    8.3min  score 0.868  at-fault 0.013  danger 0.049  return 7.194  ent 0.699  lr 5.63e-05
+  it  269    8.81M    8.3min  score 0.878  at-fault 0.010  danger 0.045  return 7.396  ent 0.678  lr 5.61e-05
+  it  270    8.85M    8.3min  score 0.887  at-fault 0.005  danger 0.048  return 7.553  ent 0.681  lr 5.59e-05
+    eval  train score 0.841 at-fault 0.013 danger 0.003
+  it  271    8.88M    8.6min  score 0.847  at-fault 0.015  danger 0.069  return 6.913  ent 0.693  lr 5.58e-05
+  it  272    8.91M    8.6min  score 0.890  at-fault 0.009  danger 0.023  return 7.635  ent 0.688  lr 5.56e-05
+  it  273    8.95M    8.6min  score 0.906  at-fault 0.005  danger 0.034  return 7.849  ent 0.692  lr 5.54e-05
+  it  274    8.98M    8.6min  score 0.886  at-fault 0.010  danger 0.040  return 7.568  ent 0.682  lr 5.53e-05
+  it  275    9.01M    8.6min  score 0.913  at-fault 0.010  danger 0.019  return 7.942  ent 0.680  lr 5.51e-05
+  it  276    9.04M    8.6min  score 0.865  at-fault 0.010  danger 0.049  return 7.231  ent 0.681  lr 5.49e-05
+  it  277    9.08M    8.6min  score 0.899  at-fault 0.009  danger 0.027  return 7.761  ent 0.692  lr 5.48e-05
+  it  278    9.11M    8.6min  score 0.881  at-fault 0.011  danger 0.059  return 7.451  ent 0.692  lr 5.46e-05
+  it  279    9.14M    8.6min  score 0.865  at-fault 0.009  danger 0.056  return 7.275  ent 0.682  lr 5.45e-05
+  it  280    9.18M    8.6min  score 0.877  at-fault 0.014  danger 0.036  return 7.375  ent 0.685  lr 5.43e-05
+    eval  train score 0.856 at-fault 0.014 danger 0.001
+  it  281    9.21M    8.9min  score 0.877  at-fault 0.005  danger 0.043  return 7.485  ent 0.705  lr 5.41e-05
+  it  282    9.24M    8.9min  score 0.872  at-fault 0.018  danger 0.049  return 7.185  ent 0.709  lr 5.40e-05
+  it  283    9.27M    8.9min  score 0.890  at-fault 0.009  danger 0.042  return 7.587  ent 0.711  lr 5.38e-05
+  it  284    9.31M    8.9min  score 0.907  at-fault 0.004  danger 0.045  return 7.780  ent 0.722  lr 5.36e-05
+  it  285    9.34M    8.9min  score 0.885  at-fault 0.000  danger 0.055  return 7.615  ent 0.690  lr 5.35e-05
+  it  286    9.37M    8.9min  score 0.898  at-fault 0.004  danger 0.027  return 7.676  ent 0.685  lr 5.33e-05
+  it  287    9.40M    8.9min  score 0.853  at-fault 0.010  danger 0.060  return 7.080  ent 0.689  lr 5.31e-05
+  it  288    9.44M    8.9min  score 0.876  at-fault 0.000  danger 0.035  return 7.573  ent 0.692  lr 5.30e-05
+  it  289    9.47M    8.9min  score 0.863  at-fault 0.000  danger 0.045  return 7.402  ent 0.717  lr 5.28e-05
+  it  290    9.50M    8.9min  score 0.859  at-fault 0.004  danger 0.066  return 7.142  ent 0.696  lr 5.27e-05
+    eval  train score 0.834 at-fault 0.011 danger 0.003
+  it  291    9.54M    9.2min  score 0.883  at-fault 0.019  danger 0.056  return 7.289  ent 0.693  lr 5.25e-05
+  it  292    9.57M    9.2min  score 0.886  at-fault 0.009  danger 0.038  return 7.459  ent 0.697  lr 5.23e-05
+  it  293    9.60M    9.2min  score 0.844  at-fault 0.004  danger 0.062  return 7.019  ent 0.703  lr 5.22e-05
+  it  294    9.63M    9.2min  score 0.857  at-fault 0.000  danger 0.037  return 7.230  ent 0.688  lr 5.20e-05
+  it  295    9.67M    9.2min  score 0.872  at-fault 0.005  danger 0.041  return 7.490  ent 0.709  lr 5.18e-05
+  it  296    9.70M    9.2min  score 0.905  at-fault 0.010  danger 0.050  return 7.644  ent 0.706  lr 5.17e-05
+  it  297    9.73M    9.2min  score 0.872  at-fault 0.021  danger 0.054  return 7.180  ent 0.704  lr 5.15e-05
+  it  298    9.76M    9.2min  score 0.916  at-fault 0.010  danger 0.025  return 7.887  ent 0.710  lr 5.13e-05
+  it  299    9.80M    9.2min  score 0.893  at-fault 0.005  danger 0.064  return 7.585  ent 0.691  lr 5.12e-05
+  it  300    9.83M    9.3min  score 0.894  at-fault 0.010  danger 0.052  return 7.470  ent 0.705  lr 5.10e-05
+    eval  train score 0.846 at-fault 0.011 danger 0.001
+  it  301    9.86M    9.5min  score 0.894  at-fault 0.005  danger 0.032  return 7.684  ent 0.680  lr 5.08e-05
+  it  302    9.90M    9.5min  score 0.886  at-fault 0.010  danger 0.035  return 7.611  ent 0.666  lr 5.07e-05
+  it  303    9.93M    9.5min  score 0.895  at-fault 0.005  danger 0.041  return 7.717  ent 0.684  lr 5.05e-05
+  it  304    9.96M    9.5min  score 0.897  at-fault 0.010  danger 0.053  return 7.625  ent 0.680  lr 5.04e-05
+  it  305    9.99M    9.5min  score 0.901  at-fault 0.009  danger 0.035  return 7.714  ent 0.703  lr 5.02e-05
+  it  306   10.03M    9.5min  score 0.891  at-fault 0.009  danger 0.032  return 7.632  ent 0.673  lr 5.00e-05
+  it  307   10.06M    9.5min  score 0.881  at-fault 0.010  danger 0.043  return 7.391  ent 0.687  lr 4.99e-05
+  it  308   10.09M    9.6min  score 0.887  at-fault 0.005  danger 0.052  return 7.549  ent 0.697  lr 4.97e-05
+  it  309   10.13M    9.6min  score 0.883  at-fault 0.022  danger 0.035  return 7.370  ent 0.685  lr 4.95e-05
+  it  310   10.16M    9.6min  score 0.903  at-fault 0.005  danger 0.020  return 7.783  ent 0.691  lr 4.94e-05
+    eval  train score 0.869 at-fault 0.011 danger 0.001
+  it  311   10.19M    9.8min  score 0.895  at-fault 0.009  danger 0.056  return 7.616  ent 0.700  lr 4.92e-05
+  it  312   10.22M    9.8min  score 0.919  at-fault 0.005  danger 0.024  return 8.049  ent 0.691  lr 4.90e-05
+  it  313   10.26M    9.8min  score 0.871  at-fault 0.004  danger 0.072  return 7.333  ent 0.680  lr 4.89e-05
+  it  314   10.29M    9.8min  score 0.887  at-fault 0.004  danger 0.058  return 7.627  ent 0.684  lr 4.87e-05
+  it  315   10.32M    9.8min  score 0.900  at-fault 0.024  danger 0.044  return 7.447  ent 0.692  lr 4.86e-05
+  it  316   10.35M    9.9min  score 0.900  at-fault 0.009  danger 0.039  return 7.696  ent 0.692  lr 4.84e-05
+  it  317   10.39M    9.9min  score 0.876  at-fault 0.005  danger 0.050  return 7.405  ent 0.714  lr 4.82e-05
+  it  318   10.42M    9.9min  score 0.905  at-fault 0.022  danger 0.022  return 7.587  ent 0.700  lr 4.81e-05
+  it  319   10.45M    9.9min  score 0.887  at-fault 0.005  danger 0.030  return 7.578  ent 0.704  lr 4.79e-05
+  it  320   10.49M    9.9min  score 0.907  at-fault 0.004  danger 0.051  return 7.853  ent 0.694  lr 4.77e-05
+    eval  train score 0.860 at-fault 0.012 danger 0.003
+  it  321   10.52M   10.1min  score 0.901  at-fault 0.019  danger 0.042  return 7.574  ent 0.705  lr 4.76e-05
+  it  322   10.55M   10.1min  score 0.887  at-fault 0.008  danger 0.046  return 7.452  ent 0.697  lr 4.74e-05
+  it  323   10.58M   10.1min  score 0.883  at-fault 0.000  danger 0.063  return 7.611  ent 0.694  lr 4.72e-05
+  it  324   10.62M   10.1min  score 0.883  at-fault 0.012  danger 0.032  return 7.485  ent 0.705  lr 4.71e-05
+  it  325   10.65M   10.2min  score 0.888  at-fault 0.015  danger 0.049  return 7.332  ent 0.708  lr 4.69e-05
+  it  326   10.68M   10.2min  score 0.892  at-fault 0.005  danger 0.037  return 7.685  ent 0.714  lr 4.68e-05
+  it  327   10.72M   10.2min  score 0.901  at-fault 0.005  danger 0.043  return 7.727  ent 0.714  lr 4.66e-05
+  it  328   10.75M   10.2min  score 0.881  at-fault 0.009  danger 0.047  return 7.501  ent 0.699  lr 4.64e-05
+  it  329   10.78M   10.2min  score 0.879  at-fault 0.009  danger 0.042  return 7.431  ent 0.704  lr 4.63e-05
+  it  330   10.81M   10.2min  score 0.871  at-fault 0.000  danger 0.048  return 7.390  ent 0.697  lr 4.61e-05
+    eval  train score 0.846 at-fault 0.014 danger 0.003
+  it  331   10.85M   10.4min  score 0.885  at-fault 0.005  danger 0.047  return 7.540  ent 0.698  lr 4.59e-05
+  it  332   10.88M   10.4min  score 0.852  at-fault 0.022  danger 0.052  return 6.839  ent 0.694  lr 4.58e-05
+  it  333   10.91M   10.5min  score 0.891  at-fault 0.005  danger 0.042  return 7.573  ent 0.691  lr 4.56e-05
+  it  334   10.94M   10.5min  score 0.867  at-fault 0.014  danger 0.061  return 7.235  ent 0.687  lr 4.54e-05
+  it  335   10.98M   10.5min  score 0.866  at-fault 0.005  danger 0.049  return 7.285  ent 0.687  lr 4.53e-05
+  it  336   11.01M   10.5min  score 0.872  at-fault 0.000  danger 0.049  return 7.472  ent 0.692  lr 4.51e-05
+  it  337   11.04M   10.5min  score 0.911  at-fault 0.005  danger 0.025  return 7.930  ent 0.692  lr 4.49e-05
+  it  338   11.08M   10.5min  score 0.906  at-fault 0.005  danger 0.029  return 7.770  ent 0.696  lr 4.48e-05
+  it  339   11.11M   10.5min  score 0.886  at-fault 0.000  danger 0.064  return 7.607  ent 0.706  lr 4.46e-05
+  it  340   11.14M   10.5min  score 0.907  at-fault 0.004  danger 0.021  return 7.880  ent 0.716  lr 4.45e-05
+    eval  train score 0.874 at-fault 0.012 danger 0.003
+  it  341   11.17M   10.8min  score 0.900  at-fault 0.000  danger 0.041  return 7.867  ent 0.699  lr 4.43e-05
+  it  342   11.21M   10.8min  score 0.902  at-fault 0.005  danger 0.023  return 7.860  ent 0.713  lr 4.41e-05
+  it  343   11.24M   10.8min  score 0.912  at-fault 0.004  danger 0.031  return 7.918  ent 0.718  lr 4.40e-05
+  it  344   11.27M   10.8min  score 0.895  at-fault 0.009  danger 0.040  return 7.557  ent 0.695  lr 4.38e-05
+  it  345   11.30M   10.8min  score 0.896  at-fault 0.009  danger 0.040  return 7.640  ent 0.713  lr 4.36e-05
+  it  346   11.34M   10.8min  score 0.902  at-fault 0.014  danger 0.029  return 7.633  ent 0.713  lr 4.35e-05
+  it  347   11.37M   10.8min  score 0.880  at-fault 0.013  danger 0.043  return 7.413  ent 0.698  lr 4.33e-05
+  it  348   11.40M   10.8min  score 0.865  at-fault 0.011  danger 0.060  return 7.118  ent 0.715  lr 4.31e-05
+  it  349   11.44M   10.8min  score 0.890  at-fault 0.008  danger 0.035  return 7.508  ent 0.714  lr 4.30e-05
+  it  350   11.47M   10.8min  score 0.849  at-fault 0.000  danger 0.080  return 7.081  ent 0.721  lr 4.28e-05
+    eval  train score 0.860 at-fault 0.012 danger 0.003
+  it  351   11.50M   11.1min  score 0.885  at-fault 0.005  danger 0.042  return 7.550  ent 0.718  lr 4.27e-05
+  it  352   11.53M   11.1min  score 0.888  at-fault 0.009  danger 0.032  return 7.480  ent 0.701  lr 4.25e-05
+  it  353   11.57M   11.1min  score 0.883  at-fault 0.010  danger 0.059  return 7.389  ent 0.706  lr 4.23e-05
+  it  354   11.60M   11.1min  score 0.882  at-fault 0.004  danger 0.046  return 7.473  ent 0.713  lr 4.22e-05
+  it  355   11.63M   11.1min  score 0.898  at-fault 0.005  danger 0.040  return 7.728  ent 0.703  lr 4.20e-05
+  it  356   11.67M   11.1min  score 0.873  at-fault 0.009  danger 0.060  return 7.312  ent 0.722  lr 4.18e-05
+  it  357   11.70M   11.1min  score 0.883  at-fault 0.019  danger 0.043  return 7.269  ent 0.716  lr 4.17e-05
+  it  358   11.73M   11.1min  score 0.897  at-fault 0.009  danger 0.028  return 7.728  ent 0.716  lr 4.15e-05
+  it  359   11.76M   11.1min  score 0.901  at-fault 0.005  danger 0.037  return 7.779  ent 0.729  lr 4.13e-05
+  it  360   11.80M   11.1min  score 0.926  at-fault 0.000  danger 0.014  return 8.109  ent 0.736  lr 4.12e-05
+    eval  train score 0.879 at-fault 0.013 danger 0.003
+  it  361   11.83M   11.4min  score 0.897  at-fault 0.005  danger 0.047  return 7.701  ent 0.733  lr 4.10e-05
+  it  362   11.86M   11.4min  score 0.906  at-fault 0.013  danger 0.039  return 7.658  ent 0.723  lr 4.09e-05
+  it  363   11.89M   11.4min  score 0.910  at-fault 0.014  danger 0.041  return 7.647  ent 0.713  lr 4.07e-05
+  it  364   11.93M   11.4min  score 0.889  at-fault 0.013  danger 0.053  return 7.496  ent 0.718  lr 4.05e-05
+  it  365   11.96M   11.4min  score 0.905  at-fault 0.000  danger 0.037  return 7.862  ent 0.714  lr 4.04e-05
+  it  366   11.99M   11.4min  score 0.887  at-fault 0.005  danger 0.024  return 7.615  ent 0.722  lr 4.02e-05
+  it  367   12.03M   11.4min  score 0.905  at-fault 0.008  danger 0.033  return 7.762  ent 0.721  lr 4.00e-05
+  it  368   12.06M   11.4min  score 0.897  at-fault 0.023  danger 0.041  return 7.383  ent 0.715  lr 3.99e-05
+  it  369   12.09M   11.4min  score 0.882  at-fault 0.018  danger 0.046  return 7.289  ent 0.712  lr 3.97e-05
+  it  370   12.12M   11.4min  score 0.909  at-fault 0.000  danger 0.041  return 7.949  ent 0.709  lr 3.95e-05
+    eval  train score 0.865 at-fault 0.015 danger 0.003
+  it  371   12.16M   11.7min  score 0.896  at-fault 0.026  danger 0.048  return 7.241  ent 0.718  lr 3.94e-05
+  it  372   12.19M   11.7min  score 0.888  at-fault 0.005  danger 0.052  return 7.507  ent 0.722  lr 3.92e-05
+  it  373   12.22M   11.7min  score 0.882  at-fault 0.009  danger 0.037  return 7.482  ent 0.713  lr 3.91e-05
+  it  374   12.26M   11.7min  score 0.891  at-fault 0.009  danger 0.054  return 7.509  ent 0.710  lr 3.89e-05
+  it  375   12.29M   11.7min  score 0.911  at-fault 0.004  danger 0.036  return 7.898  ent 0.705  lr 3.87e-05
+  it  376   12.32M   11.7min  score 0.915  at-fault 0.010  danger 0.039  return 7.869  ent 0.718  lr 3.86e-05
+  it  377   12.35M   11.7min  score 0.903  at-fault 0.008  danger 0.045  return 7.730  ent 0.709  lr 3.84e-05
+  it  378   12.39M   11.7min  score 0.883  at-fault 0.005  danger 0.049  return 7.472  ent 0.720  lr 3.82e-05
+  it  379   12.42M   11.7min  score 0.899  at-fault 0.014  danger 0.033  return 7.577  ent 0.734  lr 3.81e-05
+  it  380   12.45M   11.8min  score 0.906  at-fault 0.009  danger 0.028  return 7.660  ent 0.712  lr 3.79e-05
+    eval  train score 0.878 at-fault 0.014 danger 0.004
+  it  381   12.48M   12.0min  score 0.896  at-fault 0.009  danger 0.041  return 7.602  ent 0.701  lr 3.77e-05
+  it  382   12.52M   12.0min  score 0.902  at-fault 0.005  danger 0.042  return 7.717  ent 0.701  lr 3.76e-05
+  it  383   12.55M   12.0min  score 0.916  at-fault 0.000  danger 0.040  return 8.018  ent 0.686  lr 3.74e-05
+  it  384   12.58M   12.0min  score 0.893  at-fault 0.009  danger 0.040  return 7.619  ent 0.703  lr 3.72e-05
+  it  385   12.62M   12.0min  score 0.903  at-fault 0.000  danger 0.033  return 7.916  ent 0.710  lr 3.71e-05
+  it  386   12.65M   12.0min  score 0.929  at-fault 0.000  danger 0.035  return 8.126  ent 0.702  lr 3.69e-05
+  it  387   12.68M   12.0min  score 0.913  at-fault 0.009  danger 0.033  return 7.771  ent 0.704  lr 3.68e-05
+  it  388   12.71M   12.0min  score 0.895  at-fault 0.009  danger 0.066  return 7.617  ent 0.711  lr 3.66e-05
+  it  389   12.75M   12.1min  score 0.893  at-fault 0.021  danger 0.043  return 7.460  ent 0.700  lr 3.64e-05
+  it  390   12.78M   12.1min  score 0.919  at-fault 0.005  danger 0.033  return 7.870  ent 0.714  lr 3.63e-05
+    eval  train score 0.889 at-fault 0.012 danger 0.003
+  it  391   12.81M   12.3min  score 0.928  at-fault 0.010  danger 0.029  return 8.042  ent 0.729  lr 3.61e-05
+  it  392   12.85M   12.3min  score 0.908  at-fault 0.005  danger 0.032  return 7.834  ent 0.711  lr 3.59e-05
+  it  393   12.88M   12.3min  score 0.904  at-fault 0.000  danger 0.018  return 7.944  ent 0.707  lr 3.58e-05
+  it  394   12.91M   12.3min  score 0.903  at-fault 0.009  danger 0.037  return 7.709  ent 0.710  lr 3.56e-05
+  it  395   12.94M   12.3min  score 0.920  at-fault 0.000  danger 0.037  return 8.044  ent 0.699  lr 3.54e-05
+  it  396   12.98M   12.3min  score 0.916  at-fault 0.004  danger 0.030  return 7.961  ent 0.668  lr 3.53e-05
+  it  397   13.01M   12.4min  score 0.931  at-fault 0.000  danger 0.038  return 8.184  ent 0.692  lr 3.51e-05
+  it  398   13.04M   12.4min  score 0.917  at-fault 0.005  danger 0.037  return 7.909  ent 0.687  lr 3.50e-05
+  it  399   13.07M   12.4min  score 0.899  at-fault 0.027  danger 0.045  return 7.383  ent 0.673  lr 3.48e-05
+  it  400   13.11M   12.4min  score 0.915  at-fault 0.005  danger 0.050  return 7.920  ent 0.683  lr 3.46e-05
+    eval  train score 0.891 at-fault 0.013 danger 0.002
+  it  401   13.14M   12.6min  score 0.895  at-fault 0.014  danger 0.037  return 7.567  ent 0.693  lr 3.45e-05
+  it  402   13.17M   12.6min  score 0.922  at-fault 0.004  danger 0.026  return 8.024  ent 0.709  lr 3.43e-05
+  it  403   13.21M   12.6min  score 0.920  at-fault 0.004  danger 0.027  return 7.940  ent 0.716  lr 3.41e-05
+  it  404   13.24M   12.6min  score 0.917  at-fault 0.009  danger 0.036  return 7.836  ent 0.701  lr 3.40e-05
+  it  405   13.27M   12.7min  score 0.921  at-fault 0.000  danger 0.044  return 8.048  ent 0.711  lr 3.38e-05
+  it  406   13.30M   12.7min  score 0.916  at-fault 0.009  danger 0.031  return 7.858  ent 0.706  lr 3.36e-05
+  it  407   13.34M   12.7min  score 0.924  at-fault 0.014  danger 0.014  return 7.914  ent 0.718  lr 3.35e-05
+  it  408   13.37M   12.7min  score 0.903  at-fault 0.015  danger 0.024  return 7.692  ent 0.703  lr 3.33e-05
+  it  409   13.40M   12.7min  score 0.905  at-fault 0.013  danger 0.046  return 7.658  ent 0.719  lr 3.32e-05
+  it  410   13.43M   12.7min  score 0.916  at-fault 0.005  danger 0.045  return 7.914  ent 0.722  lr 3.30e-05
+    eval  train score 0.893 at-fault 0.012 danger 0.003
+  it  411   13.47M   12.9min  score 0.934  at-fault 0.000  danger 0.028  return 8.252  ent 0.750  lr 3.28e-05
+  it  412   13.50M   12.9min  score 0.940  at-fault 0.004  danger 0.017  return 8.246  ent 0.732  lr 3.27e-05
+  it  413   13.53M   13.0min  score 0.915  at-fault 0.005  danger 0.036  return 7.937  ent 0.730  lr 3.25e-05
+  it  414   13.57M   13.0min  score 0.918  at-fault 0.000  danger 0.037  return 8.052  ent 0.717  lr 3.23e-05
+  it  415   13.60M   13.0min  score 0.923  at-fault 0.009  danger 0.032  return 7.977  ent 0.717  lr 3.22e-05
+  it  416   13.63M   13.0min  score 0.904  at-fault 0.024  danger 0.043  return 7.452  ent 0.704  lr 3.20e-05
+  it  417   13.66M   13.0min  score 0.935  at-fault 0.000  danger 0.013  return 8.283  ent 0.711  lr 3.18e-05
+  it  418   13.70M   13.0min  score 0.913  at-fault 0.005  danger 0.028  return 7.922  ent 0.693  lr 3.17e-05
+  it  419   13.73M   13.0min  score 0.951  at-fault 0.000  danger 0.009  return 8.450  ent 0.717  lr 3.15e-05
+  it  420   13.76M   13.0min  score 0.923  at-fault 0.005  danger 0.028  return 7.991  ent 0.700  lr 3.14e-05
+    eval  train score 0.897 at-fault 0.014 danger 0.002
+  it  421   13.80M   13.2min  score 0.914  at-fault 0.000  danger 0.053  return 7.989  ent 0.698  lr 3.12e-05
+  it  422   13.83M   13.3min  score 0.893  at-fault 0.014  danger 0.041  return 7.511  ent 0.701  lr 3.10e-05
+  it  423   13.86M   13.3min  score 0.904  at-fault 0.009  danger 0.040  return 7.751  ent 0.721  lr 3.09e-05
+  it  424   13.89M   13.3min  score 0.918  at-fault 0.005  danger 0.028  return 7.971  ent 0.688  lr 3.07e-05
+  it  425   13.93M   13.3min  score 0.915  at-fault 0.000  danger 0.053  return 7.992  ent 0.699  lr 3.05e-05
+  it  426   13.96M   13.3min  score 0.897  at-fault 0.005  danger 0.037  return 7.732  ent 0.671  lr 3.04e-05
+  it  427   13.99M   13.3min  score 0.932  at-fault 0.005  danger 0.024  return 8.104  ent 0.694  lr 3.02e-05
+  it  428   14.02M   13.3min  score 0.924  at-fault 0.000  danger 0.027  return 8.120  ent 0.695  lr 3.00e-05
+  it  429   14.06M   13.3min  score 0.927  at-fault 0.000  danger 0.028  return 8.173  ent 0.696  lr 2.99e-05
+  it  430   14.09M   13.3min  score 0.911  at-fault 0.013  danger 0.030  return 7.716  ent 0.716  lr 2.97e-05
+    eval  train score 0.897 at-fault 0.011 danger 0.002
+  it  431   14.12M   13.6min  score 0.928  at-fault 0.009  danger 0.039  return 8.009  ent 0.713  lr 2.95e-05
+  it  432   14.16M   13.6min  score 0.925  at-fault 0.013  danger 0.027  return 7.896  ent 0.709  lr 2.94e-05
+  it  433   14.19M   13.6min  score 0.917  at-fault 0.000  danger 0.019  return 8.067  ent 0.718  lr 2.92e-05
+  it  434   14.22M   13.6min  score 0.918  at-fault 0.004  danger 0.036  return 8.008  ent 0.716  lr 2.91e-05
+  it  435   14.25M   13.6min  score 0.948  at-fault 0.000  danger 0.018  return 8.345  ent 0.716  lr 2.89e-05
+  it  436   14.29M   13.6min  score 0.921  at-fault 0.009  danger 0.032  return 7.919  ent 0.710  lr 2.87e-05
+  it  437   14.32M   13.6min  score 0.916  at-fault 0.004  danger 0.034  return 7.881  ent 0.706  lr 2.86e-05
+  it  438   14.35M   13.6min  score 0.924  at-fault 0.014  danger 0.023  return 7.894  ent 0.712  lr 2.84e-05
+  it  439   14.39M   13.6min  score 0.907  at-fault 0.004  danger 0.026  return 7.814  ent 0.725  lr 2.82e-05
+  it  440   14.42M   13.6min  score 0.909  at-fault 0.015  danger 0.034  return 7.739  ent 0.716  lr 2.81e-05
+    eval  train score 0.890 at-fault 0.012 danger 0.002
+  it  441   14.45M   13.9min  score 0.882  at-fault 0.000  danger 0.046  return 7.577  ent 0.724  lr 2.79e-05
+  it  442   14.48M   13.9min  score 0.911  at-fault 0.014  danger 0.037  return 7.769  ent 0.716  lr 2.77e-05
+  it  443   14.52M   13.9min  score 0.915  at-fault 0.009  danger 0.018  return 7.956  ent 0.712  lr 2.76e-05
+  it  444   14.55M   13.9min  score 0.915  at-fault 0.000  danger 0.031  return 8.018  ent 0.707  lr 2.74e-05
+  it  445   14.58M   13.9min  score 0.916  at-fault 0.010  danger 0.034  return 7.892  ent 0.737  lr 2.73e-05
+  it  446   14.61M   13.9min  score 0.917  at-fault 0.000  danger 0.031  return 8.036  ent 0.716  lr 2.71e-05
+  it  447   14.65M   13.9min  score 0.936  at-fault 0.009  danger 0.014  return 8.095  ent 0.718  lr 2.69e-05
+  it  448   14.68M   13.9min  score 0.894  at-fault 0.004  danger 0.047  return 7.685  ent 0.702  lr 2.68e-05
+  it  449   14.71M   13.9min  score 0.916  at-fault 0.000  danger 0.033  return 7.990  ent 0.702  lr 2.66e-05
+  it  450   14.75M   13.9min  score 0.923  at-fault 0.004  danger 0.018  return 8.048  ent 0.702  lr 2.64e-05
+    eval  train score 0.899 at-fault 0.010 danger 0.002
+  it  451   14.78M   14.2min  score 0.884  at-fault 0.009  danger 0.052  return 7.550  ent 0.701  lr 2.63e-05
+  it  452   14.81M   14.2min  score 0.911  at-fault 0.000  danger 0.044  return 7.951  ent 0.698  lr 2.61e-05
+  it  453   14.84M   14.2min  score 0.886  at-fault 0.005  danger 0.053  return 7.529  ent 0.710  lr 2.59e-05
+  it  454   14.88M   14.2min  score 0.907  at-fault 0.009  danger 0.035  return 7.848  ent 0.692  lr 2.58e-05
+  it  455   14.91M   14.2min  score 0.917  at-fault 0.005  danger 0.019  return 7.950  ent 0.703  lr 2.56e-05
+  it  456   14.94M   14.2min  score 0.930  at-fault 0.000  danger 0.017  return 8.201  ent 0.683  lr 2.55e-05
+  it  457   14.97M   14.2min  score 0.912  at-fault 0.000  danger 0.044  return 7.967  ent 0.686  lr 2.53e-05
+  it  458   15.01M   14.2min  score 0.944  at-fault 0.000  danger 0.027  return 8.273  ent 0.692  lr 2.51e-05
+  it  459   15.04M   14.2min  score 0.895  at-fault 0.013  danger 0.047  return 7.531  ent 0.698  lr 2.50e-05
+  it  460   15.07M   14.2min  score 0.906  at-fault 0.010  danger 0.029  return 7.669  ent 0.684  lr 2.48e-05
+    eval  train score 0.904 at-fault 0.010 danger 0.002
+  it  461   15.11M   14.5min  score 0.923  at-fault 0.009  danger 0.031  return 7.938  ent 0.674  lr 2.46e-05
+  it  462   15.14M   14.5min  score 0.902  at-fault 0.005  danger 0.041  return 7.823  ent 0.684  lr 2.45e-05
+  it  463   15.17M   14.5min  score 0.938  at-fault 0.004  danger 0.004  return 8.275  ent 0.683  lr 2.43e-05
+  it  464   15.20M   14.5min  score 0.929  at-fault 0.000  danger 0.024  return 8.097  ent 0.677  lr 2.41e-05
+  it  465   15.24M   14.5min  score 0.890  at-fault 0.004  danger 0.044  return 7.685  ent 0.679  lr 2.40e-05
+  it  466   15.27M   14.5min  score 0.944  at-fault 0.000  danger 0.014  return 8.383  ent 0.681  lr 2.38e-05
+  it  467   15.30M   14.5min  score 0.911  at-fault 0.004  danger 0.026  return 7.854  ent 0.700  lr 2.37e-05
+  it  468   15.34M   14.5min  score 0.923  at-fault 0.000  danger 0.033  return 8.105  ent 0.696  lr 2.35e-05
+  it  469   15.37M   14.6min  score 0.933  at-fault 0.004  danger 0.025  return 8.140  ent 0.697  lr 2.33e-05
+  it  470   15.40M   14.6min  score 0.923  at-fault 0.005  danger 0.026  return 8.069  ent 0.696  lr 2.32e-05
+    eval  train score 0.906 at-fault 0.009 danger 0.007
+  it  471   15.43M   14.8min  score 0.907  at-fault 0.000  danger 0.051  return 7.907  ent 0.688  lr 2.30e-05
+  it  472   15.47M   14.8min  score 0.919  at-fault 0.005  danger 0.024  return 8.033  ent 0.680  lr 2.28e-05
+  it  473   15.50M   14.8min  score 0.924  at-fault 0.000  danger 0.037  return 8.127  ent 0.699  lr 2.27e-05
+  it  474   15.53M   14.8min  score 0.920  at-fault 0.004  danger 0.036  return 8.025  ent 0.712  lr 2.25e-05
+  it  475   15.56M   14.8min  score 0.902  at-fault 0.005  danger 0.037  return 7.747  ent 0.693  lr 2.23e-05
+  it  476   15.60M   14.8min  score 0.915  at-fault 0.005  danger 0.019  return 7.980  ent 0.682  lr 2.22e-05
+  it  477   15.63M   14.9min  score 0.903  at-fault 0.009  danger 0.035  return 7.756  ent 0.677  lr 2.20e-05
+  it  478   15.66M   14.9min  score 0.904  at-fault 0.009  danger 0.047  return 7.701  ent 0.670  lr 2.18e-05
+  it  479   15.70M   14.9min  score 0.881  at-fault 0.013  danger 0.039  return 7.363  ent 0.701  lr 2.17e-05
+  it  480   15.73M   14.9min  score 0.921  at-fault 0.010  danger 0.024  return 7.915  ent 0.712  lr 2.15e-05
+    eval  train score 0.910 at-fault 0.011 danger 0.003
+  it  481   15.76M   15.1min  score 0.939  at-fault 0.000  danger 0.022  return 8.208  ent 0.706  lr 2.14e-05
+  it  482   15.79M   15.1min  score 0.899  at-fault 0.015  danger 0.060  return 7.532  ent 0.701  lr 2.12e-05
+  it  483   15.83M   15.1min  score 0.911  at-fault 0.010  danger 0.029  return 7.803  ent 0.699  lr 2.10e-05
+  it  484   15.86M   15.1min  score 0.909  at-fault 0.000  danger 0.046  return 7.940  ent 0.697  lr 2.09e-05
+  it  485   15.89M   15.1min  score 0.897  at-fault 0.010  danger 0.035  return 7.680  ent 0.710  lr 2.07e-05
+  it  486   15.93M   15.2min  score 0.916  at-fault 0.004  danger 0.035  return 7.947  ent 0.711  lr 2.05e-05
+  it  487   15.96M   15.2min  score 0.906  at-fault 0.005  danger 0.041  return 7.801  ent 0.717  lr 2.04e-05
+  it  488   15.99M   15.2min  score 0.913  at-fault 0.005  danger 0.023  return 7.955  ent 0.719  lr 2.02e-05
+  it  489   16.02M   15.2min  score 0.922  at-fault 0.009  danger 0.037  return 7.974  ent 0.734  lr 2.00e-05
+  it  490   16.06M   15.2min  score 0.915  at-fault 0.009  danger 0.028  return 7.747  ent 0.719  lr 1.99e-05
+    eval  train score 0.902 at-fault 0.011 danger 0.003
+  it  491   16.09M   15.4min  score 0.880  at-fault 0.009  danger 0.060  return 7.488  ent 0.726  lr 1.97e-05
+  it  492   16.12M   15.4min  score 0.909  at-fault 0.013  danger 0.021  return 7.817  ent 0.720  lr 1.96e-05
+  it  493   16.15M   15.4min  score 0.922  at-fault 0.004  danger 0.027  return 8.064  ent 0.709  lr 1.94e-05
+  it  494   16.19M   15.5min  score 0.904  at-fault 0.005  danger 0.051  return 7.813  ent 0.722  lr 1.92e-05
+  it  495   16.22M   15.5min  score 0.944  at-fault 0.000  danger 0.026  return 8.349  ent 0.729  lr 1.91e-05
+  it  496   16.25M   15.5min  score 0.925  at-fault 0.005  danger 0.038  return 8.059  ent 0.720  lr 1.89e-05
+  it  497   16.29M   15.5min  score 0.918  at-fault 0.009  danger 0.049  return 7.847  ent 0.717  lr 1.87e-05
+  it  498   16.32M   15.5min  score 0.913  at-fault 0.005  danger 0.024  return 7.940  ent 0.704  lr 1.86e-05
+  it  499   16.35M   15.5min  score 0.905  at-fault 0.017  danger 0.047  return 7.603  ent 0.704  lr 1.84e-05
+  it  500   16.38M   15.5min  score 0.907  at-fault 0.010  danger 0.038  return 7.846  ent 0.725  lr 1.82e-05
+    eval  train score 0.904 at-fault 0.011 danger 0.001
+  it  501   16.42M   15.7min  score 0.889  at-fault 0.013  danger 0.044  return 7.472  ent 0.712  lr 1.81e-05
+  it  502   16.45M   15.8min  score 0.890  at-fault 0.005  danger 0.036  return 7.599  ent 0.732  lr 1.79e-05
+  it  503   16.48M   15.8min  score 0.897  at-fault 0.009  danger 0.051  return 7.641  ent 0.720  lr 1.78e-05
+  it  504   16.52M   15.8min  score 0.894  at-fault 0.004  danger 0.049  return 7.651  ent 0.700  lr 1.76e-05
+  it  505   16.55M   15.8min  score 0.920  at-fault 0.000  danger 0.025  return 8.091  ent 0.719  lr 1.74e-05
+  it  506   16.58M   15.8min  score 0.916  at-fault 0.005  danger 0.036  return 7.904  ent 0.703  lr 1.73e-05
+  it  507   16.61M   15.8min  score 0.938  at-fault 0.000  danger 0.013  return 8.339  ent 0.713  lr 1.71e-05
+  it  508   16.65M   15.8min  score 0.927  at-fault 0.000  danger 0.024  return 8.168  ent 0.719  lr 1.69e-05
+  it  509   16.68M   15.8min  score 0.935  at-fault 0.000  danger 0.035  return 8.212  ent 0.741  lr 1.68e-05
+  it  510   16.71M   15.8min  score 0.914  at-fault 0.010  danger 0.034  return 7.790  ent 0.734  lr 1.66e-05
+    eval  train score 0.910 at-fault 0.009 danger 0.003
+  it  511   16.74M   16.1min  score 0.934  at-fault 0.009  danger 0.039  return 8.015  ent 0.724  lr 1.64e-05
+  it  512   16.78M   16.1min  score 0.902  at-fault 0.005  danger 0.047  return 7.794  ent 0.713  lr 1.63e-05
+  it  513   16.81M   16.1min  score 0.905  at-fault 0.005  danger 0.048  return 7.783  ent 0.728  lr 1.61e-05
+  it  514   16.84M   16.1min  score 0.905  at-fault 0.004  danger 0.033  return 7.811  ent 0.718  lr 1.60e-05
+  it  515   16.88M   16.1min  score 0.912  at-fault 0.009  danger 0.023  return 7.893  ent 0.718  lr 1.58e-05
+  it  516   16.91M   16.1min  score 0.884  at-fault 0.000  danger 0.053  return 7.574  ent 0.720  lr 1.56e-05
+  it  517   16.94M   16.1min  score 0.901  at-fault 0.014  danger 0.023  return 7.670  ent 0.725  lr 1.55e-05
+  it  518   16.97M   16.1min  score 0.905  at-fault 0.004  danger 0.035  return 7.758  ent 0.726  lr 1.53e-05
+  it  519   17.01M   16.1min  score 0.899  at-fault 0.000  danger 0.022  return 7.845  ent 0.719  lr 1.51e-05
+  it  520   17.04M   16.1min  score 0.903  at-fault 0.009  danger 0.038  return 7.704  ent 0.716  lr 1.50e-05
+    eval  train score 0.897 at-fault 0.013 danger 0.002
+  it  521   17.07M   16.4min  score 0.879  at-fault 0.019  danger 0.038  return 7.297  ent 0.730  lr 1.48e-05
+  it  522   17.10M   16.4min  score 0.917  at-fault 0.009  danger 0.026  return 7.938  ent 0.718  lr 1.46e-05
+  it  523   17.14M   16.4min  score 0.915  at-fault 0.017  danger 0.030  return 7.639  ent 0.713  lr 1.45e-05
+  it  524   17.17M   16.4min  score 0.915  at-fault 0.005  danger 0.032  return 7.935  ent 0.707  lr 1.43e-05
+  it  525   17.20M   16.4min  score 0.928  at-fault 0.005  danger 0.028  return 8.034  ent 0.724  lr 1.41e-05
+  it  526   17.24M   16.4min  score 0.917  at-fault 0.000  danger 0.022  return 7.985  ent 0.700  lr 1.40e-05
+  it  527   17.27M   16.4min  score 0.924  at-fault 0.004  danger 0.038  return 8.015  ent 0.709  lr 1.38e-05
+  it  528   17.30M   16.4min  score 0.924  at-fault 0.000  danger 0.027  return 8.111  ent 0.705  lr 1.37e-05
+  it  529   17.33M   16.4min  score 0.949  at-fault 0.000  danger 0.019  return 8.400  ent 0.707  lr 1.35e-05
+  it  530   17.37M   16.4min  score 0.923  at-fault 0.004  danger 0.027  return 8.075  ent 0.705  lr 1.33e-05
+    eval  train score 0.913 at-fault 0.011 danger 0.004
+  it  531   17.40M   16.7min  score 0.901  at-fault 0.009  danger 0.037  return 7.676  ent 0.688  lr 1.32e-05
+  it  532   17.43M   16.7min  score 0.913  at-fault 0.017  danger 0.043  return 7.581  ent 0.724  lr 1.30e-05
+  it  533   17.47M   16.7min  score 0.903  at-fault 0.000  danger 0.042  return 7.788  ent 0.705  lr 1.28e-05
+  it  534   17.50M   16.7min  score 0.903  at-fault 0.014  danger 0.042  return 7.630  ent 0.705  lr 1.27e-05
+  it  535   17.53M   16.7min  score 0.939  at-fault 0.004  danger 0.013  return 8.236  ent 0.698  lr 1.25e-05
+  it  536   17.56M   16.7min  score 0.923  at-fault 0.000  danger 0.014  return 8.127  ent 0.691  lr 1.23e-05
+  it  537   17.60M   16.7min  score 0.937  at-fault 0.004  danger 0.026  return 8.128  ent 0.691  lr 1.22e-05
+  it  538   17.63M   16.7min  score 0.896  at-fault 0.009  danger 0.056  return 7.635  ent 0.691  lr 1.20e-05
+  it  539   17.66M   16.7min  score 0.929  at-fault 0.004  danger 0.013  return 8.129  ent 0.676  lr 1.19e-05
+  it  540   17.69M   16.8min  score 0.915  at-fault 0.004  danger 0.031  return 7.961  ent 0.689  lr 1.17e-05
+    eval  train score 0.912 at-fault 0.012 danger 0.004
+  it  541   17.73M   17.0min  score 0.915  at-fault 0.005  danger 0.028  return 7.919  ent 0.691  lr 1.15e-05
+  it  542   17.76M   17.0min  score 0.909  at-fault 0.005  danger 0.036  return 7.904  ent 0.679  lr 1.14e-05
+  it  543   17.79M   17.0min  score 0.918  at-fault 0.009  danger 0.041  return 7.901  ent 0.690  lr 1.12e-05
+  it  544   17.83M   17.0min  score 0.904  at-fault 0.014  danger 0.028  return 7.668  ent 0.688  lr 1.10e-05
+  it  545   17.86M   17.0min  score 0.925  at-fault 0.009  danger 0.030  return 7.998  ent 0.688  lr 1.09e-05
+  it  546   17.89M   17.0min  score 0.933  at-fault 0.000  danger 0.014  return 8.247  ent 0.695  lr 1.07e-05
+  it  547   17.92M   17.0min  score 0.902  at-fault 0.023  danger 0.036  return 7.513  ent 0.700  lr 1.05e-05
+  it  548   17.96M   17.0min  score 0.914  at-fault 0.014  danger 0.041  return 7.770  ent 0.713  lr 1.04e-05
+  it  549   17.99M   17.1min  score 0.930  at-fault 0.000  danger 0.022  return 8.188  ent 0.705  lr 1.02e-05
+  it  550   18.02M   17.1min  score 0.908  at-fault 0.004  danger 0.040  return 7.853  ent 0.703  lr 1.01e-05
+    eval  train score 0.892 at-fault 0.014 danger 0.003
+  it  551   18.06M   17.3min  score 0.917  at-fault 0.000  danger 0.028  return 7.998  ent 0.695  lr 9.89e-06
+  it  552   18.09M   17.3min  score 0.908  at-fault 0.004  danger 0.031  return 7.843  ent 0.684  lr 9.72e-06
+  it  553   18.12M   17.3min  score 0.903  at-fault 0.005  danger 0.019  return 7.864  ent 0.689  lr 9.56e-06
+  it  554   18.15M   17.3min  score 0.901  at-fault 0.005  danger 0.038  return 7.774  ent 0.678  lr 9.40e-06
+  it  555   18.19M   17.3min  score 0.914  at-fault 0.000  danger 0.031  return 8.008  ent 0.690  lr 9.23e-06
+  it  556   18.22M   17.3min  score 0.897  at-fault 0.000  danger 0.039  return 7.757  ent 0.703  lr 9.07e-06
+  it  557   18.25M   17.4min  score 0.887  at-fault 0.017  danger 0.029  return 7.442  ent 0.695  lr 8.90e-06
+  it  558   18.28M   17.4min  score 0.888  at-fault 0.019  danger 0.042  return 7.333  ent 0.672  lr 8.74e-06
+  it  559   18.32M   17.4min  score 0.901  at-fault 0.009  danger 0.031  return 7.721  ent 0.690  lr 8.58e-06
+  it  560   18.35M   17.4min  score 0.880  at-fault 0.005  danger 0.046  return 7.498  ent 0.693  lr 8.41e-06
+    eval  train score 0.885 at-fault 0.014 danger 0.003
+  it  561   18.38M   17.6min  score 0.933  at-fault 0.005  danger 0.005  return 8.187  ent 0.692  lr 8.25e-06
+  it  562   18.42M   17.6min  score 0.901  at-fault 0.004  danger 0.033  return 7.799  ent 0.686  lr 8.09e-06
+  it  563   18.45M   17.6min  score 0.920  at-fault 0.004  danger 0.022  return 8.017  ent 0.686  lr 7.92e-06
+  it  564   18.48M   17.6min  score 0.913  at-fault 0.010  danger 0.030  return 7.780  ent 0.682  lr 7.76e-06
+  it  565   18.51M   17.7min  score 0.929  at-fault 0.000  danger 0.008  return 8.243  ent 0.672  lr 7.59e-06
+  it  566   18.55M   17.7min  score 0.897  at-fault 0.019  danger 0.009  return 7.599  ent 0.678  lr 7.43e-06
+  it  567   18.58M   17.7min  score 0.920  at-fault 0.005  danger 0.034  return 7.968  ent 0.690  lr 7.27e-06
+  it  568   18.61M   17.7min  score 0.912  at-fault 0.005  danger 0.023  return 7.882  ent 0.676  lr 7.10e-06
+  it  569   18.64M   17.7min  score 0.918  at-fault 0.005  danger 0.035  return 7.979  ent 0.694  lr 6.94e-06
+  it  570   18.68M   17.7min  score 0.938  at-fault 0.004  danger 0.018  return 8.273  ent 0.670  lr 6.78e-06
+    eval  train score 0.904 at-fault 0.010 danger 0.004
+  it  571   18.71M   17.9min  score 0.936  at-fault 0.000  danger 0.017  return 8.230  ent 0.697  lr 6.61e-06
+  it  572   18.74M   17.9min  score 0.901  at-fault 0.010  danger 0.053  return 7.635  ent 0.708  lr 6.45e-06
+  it  573   18.78M   18.0min  score 0.912  at-fault 0.000  danger 0.030  return 7.934  ent 0.697  lr 6.28e-06
+  it  574   18.81M   18.0min  score 0.906  at-fault 0.012  danger 0.033  return 7.685  ent 0.683  lr 6.12e-06
+  it  575   18.84M   18.0min  score 0.932  at-fault 0.000  danger 0.010  return 8.265  ent 0.707  lr 5.96e-06
+  it  576   18.87M   18.0min  score 0.929  at-fault 0.009  danger 0.026  return 8.010  ent 0.712  lr 5.79e-06
+  it  577   18.91M   18.0min  score 0.936  at-fault 0.005  danger 0.014  return 8.243  ent 0.715  lr 5.63e-06
+  it  578   18.94M   18.0min  score 0.932  at-fault 0.008  danger 0.017  return 8.111  ent 0.678  lr 5.46e-06
+  it  579   18.97M   18.0min  score 0.940  at-fault 0.000  danger 0.013  return 8.345  ent 0.689  lr 5.30e-06
+  it  580   19.01M   18.0min  score 0.935  at-fault 0.015  danger 0.029  return 7.980  ent 0.686  lr 5.14e-06
+    eval  train score 0.906 at-fault 0.011 danger 0.004
+  it  581   19.04M   18.2min  score 0.935  at-fault 0.000  danger 0.018  return 8.280  ent 0.682  lr 4.97e-06
+  it  582   19.07M   18.3min  score 0.945  at-fault 0.005  danger 0.019  return 8.271  ent 0.689  lr 4.81e-06
+  it  583   19.10M   18.3min  score 0.942  at-fault 0.000  danger 0.014  return 8.331  ent 0.681  lr 4.65e-06
+  it  584   19.14M   18.3min  score 0.909  at-fault 0.012  danger 0.020  return 7.811  ent 0.680  lr 4.48e-06
+  it  585   19.17M   18.3min  score 0.902  at-fault 0.014  danger 0.039  return 7.616  ent 0.692  lr 4.32e-06
+  it  586   19.20M   18.3min  score 0.905  at-fault 0.013  danger 0.067  return 7.607  ent 0.693  lr 4.15e-06
+  it  587   19.23M   18.3min  score 0.936  at-fault 0.000  danger 0.020  return 8.251  ent 0.691  lr 3.99e-06
+  it  588   19.27M   18.3min  score 0.941  at-fault 0.000  danger 0.020  return 8.282  ent 0.687  lr 3.83e-06
+  it  589   19.30M   18.3min  score 0.920  at-fault 0.000  danger 0.025  return 8.036  ent 0.701  lr 3.66e-06
+  it  590   19.33M   18.3min  score 0.939  at-fault 0.000  danger 0.018  return 8.290  ent 0.706  lr 3.50e-06
+    eval  train score 0.904 at-fault 0.013 danger 0.003
+  it  591   19.37M   18.6min  score 0.927  at-fault 0.009  danger 0.028  return 7.986  ent 0.703  lr 3.33e-06
+  it  592   19.40M   18.6min  score 0.908  at-fault 0.009  danger 0.022  return 7.691  ent 0.702  lr 3.17e-06
+  it  593   19.43M   18.6min  score 0.921  at-fault 0.004  danger 0.039  return 7.964  ent 0.702  lr 3.01e-06
+  it  594   19.46M   18.6min  score 0.891  at-fault 0.005  danger 0.040  return 7.743  ent 0.689  lr 2.84e-06
+  it  595   19.50M   18.6min  score 0.921  at-fault 0.008  danger 0.021  return 7.904  ent 0.697  lr 2.68e-06
+  it  596   19.53M   18.6min  score 0.926  at-fault 0.005  danger 0.024  return 8.033  ent 0.676  lr 2.52e-06
+  it  597   19.56M   18.6min  score 0.939  at-fault 0.000  danger 0.023  return 8.327  ent 0.690  lr 2.35e-06
+  it  598   19.60M   18.6min  score 0.934  at-fault 0.005  danger 0.019  return 8.134  ent 0.699  lr 2.19e-06
+  it  599   19.63M   18.6min  score 0.894  at-fault 0.005  danger 0.037  return 7.669  ent 0.674  lr 2.02e-06
+  it  600   19.66M   18.6min  score 0.895  at-fault 0.000  danger 0.045  return 7.765  ent 0.708  lr 1.86e-06
+    eval  train score 0.903 at-fault 0.013 danger 0.003
+  it  601   19.69M   18.9min  score 0.924  at-fault 0.000  danger 0.037  return 7.980  ent 0.701  lr 1.70e-06
+  it  602   19.73M   18.9min  score 0.934  at-fault 0.010  danger 0.029  return 8.075  ent 0.722  lr 1.53e-06
+  it  603   19.76M   18.9min  score 0.919  at-fault 0.009  danger 0.031  return 7.885  ent 0.703  lr 1.37e-06
+  it  604   19.79M   18.9min  score 0.901  at-fault 0.004  danger 0.022  return 7.848  ent 0.696  lr 1.20e-06
+  it  605   19.82M   18.9min  score 0.924  at-fault 0.000  danger 0.033  return 8.091  ent 0.698  lr 1.04e-06
+  it  606   19.86M   18.9min  score 0.914  at-fault 0.009  danger 0.023  return 7.824  ent 0.689  lr 8.77e-07
+  it  607   19.89M   18.9min  score 0.917  at-fault 0.000  danger 0.024  return 8.013  ent 0.681  lr 7.13e-07
+  it  608   19.92M   18.9min  score 0.918  at-fault 0.000  danger 0.029  return 8.003  ent 0.684  lr 5.49e-07
+  it  609   19.96M   18.9min  score 0.928  at-fault 0.005  danger 0.020  return 8.112  ent 0.701  lr 3.85e-07
+  it  610   19.99M   18.9min  score 0.932  at-fault 0.004  danger 0.024  return 8.138  ent 0.695  lr 2.21e-07
+    eval  train score 0.903 at-fault 0.013 danger 0.003
+  it  611   20.02M   19.2min  score 0.922  at-fault 0.005  danger 0.034  return 8.037  ent 0.704  lr 5.76e-08
+저장: runs/ppo_bc_dagger_nomask.pt
+runs/ppo_bc_dagger_nomask.pt on test (500), seed 0, rule off: success 479, score 0.9188, failures 21
+    8  출구 놓침 / 차선은 도착, 정착 전 통과
+    6  단속 위반
+    2  시간 초과 / 변경 요청 안 함
+    2  출구 놓침 / 요청이 늦거나 대부분 막힘
+    1  충돌 / 차로 변경 중
+    1  충돌 / 차로 유지 중
+    1  시간 초과 / 차선은 도착, 정착 전 통과
+saved runs/failures_ppo_bc_dagger_nomask_norule.csv / .md
+runs/ppo_bc_dagger_nomask.pt on test (500), seed 0, rule on: success 471, score 0.9045, failures 29
+   11  출구 놓침 / 차선은 도착, 정착 전 통과
+    9  시간 초과 / 요청이 늦거나 대부분 막힘
+    2  충돌 / 차로 변경 중
+    2  시간 초과 / 변경 요청 안 함
+    2  충돌 / 차로 유지 중
+    2  출구 놓침 / 요청이 늦거나 대부분 막힘
+    1  시간 초과 / 차선은 도착, 정착 전 통과
+saved runs/failures_ppo_bc_dagger_nomask.csv / .md
+ALL_DONE

@@ -1,0 +1,140 @@
+[      0s] args {'data': 'data/expert_train_seed42_best3.npz', 'out': 'runs/bc_dagger_nomask', 'n_val': 30, 'hidden': 256, 'layers': 2, 'lr': 0.001, 'batch': 4096, 'max_epochs': 300, 'eval_every': 2, 'patience': 6, 'min_delta': 0.0001, 'rounds': 3, 'gap': 0.005, 'every': 20, 'seg': 20, 'n_random': 64, 'cem_rounds': 2, 'cem_new': 48, 'cem_elite': 8, 'chunk': 30000, 'rng': 0, 'torch_seed': 0, 'no_mask': True}
+[      0s] scenarios: train 1350, val 150; expert val score 0.9934, expert train score 0.9916
+[      0s] round 0: 181576 rows (2700 lane-change labels)
+[      5s] r0 epoch   2  loss 0.9671  acc 0.5781  acc(lane change) 0.000  val success 0/150  val score 0.2936  *
+[     10s] r0 epoch   4  loss 0.8834  acc 0.6296  acc(lane change) 0.000  val success 0/150  val score 0.2984  *
+[     14s] r0 epoch   6  loss 0.7984  acc 0.6717  acc(lane change) 0.024  val success 0/150  val score 0.2952
+[     19s] r0 epoch   8  loss 0.7450  acc 0.6925  acc(lane change) 0.061  val success 0/150  val score 0.2936
+[     23s] r0 epoch  10  loss 0.7082  acc 0.7059  acc(lane change) 0.075  val success 0/150  val score 0.2936
+[     27s] r0 epoch  12  loss 0.6803  acc 0.7165  acc(lane change) 0.103  val success 3/150  val score 0.3043  *
+[     32s] r0 epoch  14  loss 0.6572  acc 0.7264  acc(lane change) 0.124  val success 4/150  val score 0.3117  *
+[     36s] r0 epoch  16  loss 0.6397  acc 0.7345  acc(lane change) 0.156  val success 7/150  val score 0.3162  *
+[     40s] r0 epoch  18  loss 0.6231  acc 0.7378  acc(lane change) 0.165  val success 12/150  val score 0.3356  *
+[     44s] r0 epoch  20  loss 0.6102  acc 0.7446  acc(lane change) 0.210  val success 17/150  val score 0.3526  *
+[     47s] r0 epoch  22  loss 0.5987  acc 0.7516  acc(lane change) 0.273  val success 26/150  val score 0.3823  *
+[     51s] r0 epoch  24  loss 0.5886  acc 0.7563  acc(lane change) 0.294  val success 31/150  val score 0.3965  *
+[     55s] r0 epoch  26  loss 0.5785  acc 0.7606  acc(lane change) 0.261  val success 27/150  val score 0.3889
+[     58s] r0 epoch  28  loss 0.5698  acc 0.7655  acc(lane change) 0.283  val success 35/150  val score 0.4112  *
+[     61s] r0 epoch  30  loss 0.5616  acc 0.7651  acc(lane change) 0.297  val success 39/150  val score 0.4314  *
+[     65s] r0 epoch  32  loss 0.5521  acc 0.7725  acc(lane change) 0.314  val success 41/150  val score 0.4321  *
+[     68s] r0 epoch  34  loss 0.5450  acc 0.7760  acc(lane change) 0.323  val success 44/150  val score 0.4443  *
+[     71s] r0 epoch  36  loss 0.5376  acc 0.7800  acc(lane change) 0.352  val success 48/150  val score 0.4560  *
+[     74s] r0 epoch  38  loss 0.5312  acc 0.7827  acc(lane change) 0.347  val success 46/150  val score 0.4535
+[     77s] r0 epoch  40  loss 0.5248  acc 0.7855  acc(lane change) 0.341  val success 49/150  val score 0.4613  *
+[     80s] r0 epoch  42  loss 0.5186  acc 0.7896  acc(lane change) 0.338  val success 46/150  val score 0.4393
+[     83s] r0 epoch  44  loss 0.5124  acc 0.7897  acc(lane change) 0.334  val success 47/150  val score 0.4478
+[     86s] r0 epoch  46  loss 0.5067  acc 0.7940  acc(lane change) 0.351  val success 54/150  val score 0.4773  *
+[     89s] r0 epoch  48  loss 0.5029  acc 0.7949  acc(lane change) 0.385  val success 56/150  val score 0.4813  *
+[     92s] r0 epoch  50  loss 0.4956  acc 0.8009  acc(lane change) 0.374  val success 55/150  val score 0.4700
+[     95s] r0 epoch  52  loss 0.4910  acc 0.8015  acc(lane change) 0.363  val success 59/150  val score 0.4993  *
+[     98s] r0 epoch  54  loss 0.4857  acc 0.8033  acc(lane change) 0.397  val success 65/150  val score 0.5314  *
+[    102s] r0 epoch  56  loss 0.4811  acc 0.8055  acc(lane change) 0.393  val success 70/150  val score 0.5655  *
+[    105s] r0 epoch  58  loss 0.4779  acc 0.8091  acc(lane change) 0.395  val success 64/150  val score 0.5330
+[    108s] r0 epoch  60  loss 0.4728  acc 0.8093  acc(lane change) 0.389  val success 63/150  val score 0.5185
+[    111s] r0 epoch  62  loss 0.4674  acc 0.8127  acc(lane change) 0.395  val success 71/150  val score 0.5548
+[    114s] r0 epoch  64  loss 0.4648  acc 0.8141  acc(lane change) 0.380  val success 59/150  val score 0.5032
+[    118s] r0 epoch  66  loss 0.4589  acc 0.8160  acc(lane change) 0.385  val success 66/150  val score 0.5499
+[    121s] r0 epoch  68  loss 0.4549  acc 0.8173  acc(lane change) 0.372  val success 63/150  val score 0.5374
+[    121s] r0 saturated: best val score 0.5655 at epoch 56
+[    130s] round 0 val (policy + rule): seed 42 success 70/150 score 0.5655 by situation {'free': 0.953, 'jam': 0.373, 'accident': 0.484, 'cctv': 0.573, 'platoon': 0.444}; reference seeds 1/2 score 0.5886/0.5530; (rule off) rule interventions per episode 0.00
+[    134s] DAgger: student on 1350 training scenarios: success 653, mean score 0.5763 (expert 0.9916); relabel 825 scenarios
+[    134s] DAgger: 7323 take-over points
+[    779s] DAgger: random done, safe success at 5129/7323 points, mean best score 0.6420
+[   1119s] DAgger: CEM 1: mean best score 0.6481
+[   1459s] DAgger: CEM 2: mean best score 0.6509
+[   1471s] DAgger: 5195/7323 take-over points with a safe success; planner beats the student there by +0.4529 on average; 103157 new rows; labels blocked by the rule 0
+[   1471s] round 1: 284733 rows (4885 lane-change labels)
+[   1475s] r1 epoch   2  loss 0.9636  acc 0.5892  acc(lane change) 0.000  val success 0/150  val score 0.3000  *
+[   1477s] r1 epoch   4  loss 0.8754  acc 0.6325  acc(lane change) 0.001  val success 0/150  val score 0.3000
+[   1480s] r1 epoch   6  loss 0.8094  acc 0.6556  acc(lane change) 0.032  val success 0/150  val score 0.3000
+[   1484s] r1 epoch   8  loss 0.7676  acc 0.6704  acc(lane change) 0.061  val success 3/150  val score 0.2996
+[   1488s] r1 epoch  10  loss 0.7346  acc 0.6896  acc(lane change) 0.085  val success 19/150  val score 0.3445  *
+[   1490s] r1 epoch  12  loss 0.7090  acc 0.7000  acc(lane change) 0.149  val success 38/150  val score 0.4134  *
+[   1495s] r1 epoch  14  loss 0.6879  acc 0.7098  acc(lane change) 0.164  val success 41/150  val score 0.4250  *
+[   1498s] r1 epoch  16  loss 0.6694  acc 0.7224  acc(lane change) 0.193  val success 52/150  val score 0.4644  *
+[   1502s] r1 epoch  18  loss 0.6535  acc 0.7281  acc(lane change) 0.220  val success 61/150  val score 0.5043  *
+[   1505s] r1 epoch  20  loss 0.6402  acc 0.7331  acc(lane change) 0.238  val success 63/150  val score 0.4986
+[   1508s] r1 epoch  22  loss 0.6265  acc 0.7399  acc(lane change) 0.262  val success 62/150  val score 0.4999
+[   1511s] r1 epoch  24  loss 0.6155  acc 0.7444  acc(lane change) 0.276  val success 74/150  val score 0.5423  *
+[   1514s] r1 epoch  26  loss 0.6068  acc 0.7512  acc(lane change) 0.288  val success 69/150  val score 0.5266
+[   1517s] r1 epoch  28  loss 0.5955  acc 0.7562  acc(lane change) 0.277  val success 67/150  val score 0.5142
+[   1520s] r1 epoch  30  loss 0.5859  acc 0.7589  acc(lane change) 0.318  val success 88/150  val score 0.6084  *
+[   1523s] r1 epoch  32  loss 0.5780  acc 0.7643  acc(lane change) 0.322  val success 82/150  val score 0.5915
+[   1526s] r1 epoch  34  loss 0.5697  acc 0.7683  acc(lane change) 0.320  val success 83/150  val score 0.5923
+[   1528s] r1 epoch  36  loss 0.5620  acc 0.7672  acc(lane change) 0.307  val success 82/150  val score 0.5853
+[   1531s] r1 epoch  38  loss 0.5554  acc 0.7743  acc(lane change) 0.308  val success 76/150  val score 0.5628
+[   1533s] r1 epoch  40  loss 0.5476  acc 0.7778  acc(lane change) 0.341  val success 81/150  val score 0.5876
+[   1535s] r1 epoch  42  loss 0.5413  acc 0.7797  acc(lane change) 0.314  val success 82/150  val score 0.5891
+[   1535s] r1 saturated: best val score 0.6084 at epoch 30
+[   1543s] round 1 val (policy + rule): seed 42 success 88/150 score 0.6084 by situation {'free': 0.891, 'jam': 0.57, 'accident': 0.503, 'cctv': 0.502, 'platoon': 0.577}; reference seeds 1/2 score 0.6068/0.5955; (rule off) rule interventions per episode 0.00
+[   1547s] DAgger: student on 1350 training scenarios: success 784, mean score 0.6154 (expert 0.9916); relabel 985 scenarios
+[   1547s] DAgger: 9548 take-over points
+[   2382s] DAgger: random done, safe success at 7786/9548 points, mean best score 0.7296
+[   2821s] DAgger: CEM 1: mean best score 0.7379
+[   3268s] DAgger: CEM 2: mean best score 0.7403
+[   3282s] DAgger: 7883/9548 take-over points with a safe success; planner beats the student there by +0.2970 on average; 155425 new rows; labels blocked by the rule 0
+[   3282s] round 2: 440158 rows (8040 lane-change labels)
+[   3285s] r2 epoch   2  loss 0.9567  acc 0.5882  acc(lane change) 0.000  val success 0/150  val score 0.3000  *
+[   3289s] r2 epoch   4  loss 0.8578  acc 0.6280  acc(lane change) 0.024  val success 0/150  val score 0.2920
+[   3291s] r2 epoch   6  loss 0.8055  acc 0.6530  acc(lane change) 0.077  val success 7/150  val score 0.3020  *
+[   3293s] r2 epoch   8  loss 0.7681  acc 0.6677  acc(lane change) 0.114  val success 12/150  val score 0.3165  *
+[   3295s] r2 epoch  10  loss 0.7381  acc 0.6829  acc(lane change) 0.104  val success 21/150  val score 0.3566  *
+[   3297s] r2 epoch  12  loss 0.7139  acc 0.6962  acc(lane change) 0.115  val success 27/150  val score 0.3759  *
+[   3302s] r2 epoch  14  loss 0.6927  acc 0.7055  acc(lane change) 0.176  val success 62/150  val score 0.5151  *
+[   3305s] r2 epoch  16  loss 0.6764  acc 0.7125  acc(lane change) 0.168  val success 51/150  val score 0.4786
+[   3308s] r2 epoch  18  loss 0.6605  acc 0.7236  acc(lane change) 0.187  val success 67/150  val score 0.5315  *
+[   3310s] r2 epoch  20  loss 0.6482  acc 0.7292  acc(lane change) 0.224  val success 80/150  val score 0.5804  *
+[   3313s] r2 epoch  22  loss 0.6357  acc 0.7328  acc(lane change) 0.225  val success 76/150  val score 0.5701
+[   3316s] r2 epoch  24  loss 0.6239  acc 0.7396  acc(lane change) 0.231  val success 87/150  val score 0.6048  *
+[   3320s] r2 epoch  26  loss 0.6137  acc 0.7449  acc(lane change) 0.241  val success 102/150  val score 0.6553  *
+[   3324s] r2 epoch  28  loss 0.6038  acc 0.7516  acc(lane change) 0.229  val success 93/150  val score 0.6260
+[   3326s] r2 epoch  30  loss 0.5958  acc 0.7551  acc(lane change) 0.254  val success 99/150  val score 0.6563  *
+[   3329s] r2 epoch  32  loss 0.5865  acc 0.7581  acc(lane change) 0.241  val success 98/150  val score 0.6471
+[   3331s] r2 epoch  34  loss 0.5780  acc 0.7631  acc(lane change) 0.250  val success 94/150  val score 0.6380
+[   3333s] r2 epoch  36  loss 0.5712  acc 0.7677  acc(lane change) 0.269  val success 107/150  val score 0.6916  *
+[   3334s] r2 epoch  38  loss 0.5644  acc 0.7708  acc(lane change) 0.255  val success 98/150  val score 0.6623
+[   3336s] r2 epoch  40  loss 0.5581  acc 0.7741  acc(lane change) 0.262  val success 101/150  val score 0.6718
+[   3338s] r2 epoch  42  loss 0.5511  acc 0.7774  acc(lane change) 0.265  val success 100/150  val score 0.6669
+[   3340s] r2 epoch  44  loss 0.5447  acc 0.7786  acc(lane change) 0.267  val success 104/150  val score 0.6893
+[   3342s] r2 epoch  46  loss 0.5383  acc 0.7834  acc(lane change) 0.299  val success 111/150  val score 0.7255  *
+[   3344s] r2 epoch  48  loss 0.5334  acc 0.7830  acc(lane change) 0.256  val success 102/150  val score 0.6869
+[   3345s] r2 epoch  50  loss 0.5283  acc 0.7870  acc(lane change) 0.285  val success 107/150  val score 0.7100
+[   3347s] r2 epoch  52  loss 0.5219  acc 0.7889  acc(lane change) 0.266  val success 106/150  val score 0.6960
+[   3349s] r2 epoch  54  loss 0.5173  acc 0.7936  acc(lane change) 0.269  val success 105/150  val score 0.6870
+[   3351s] r2 epoch  56  loss 0.5123  acc 0.7938  acc(lane change) 0.276  val success 98/150  val score 0.6714
+[   3353s] r2 epoch  58  loss 0.5087  acc 0.7962  acc(lane change) 0.296  val success 108/150  val score 0.7111
+[   3353s] r2 saturated: best val score 0.7255 at epoch 46
+[   3358s] round 2 val (policy + rule): seed 42 success 111/150 score 0.7255 by situation {'free': 0.963, 'jam': 0.7, 'accident': 0.638, 'cctv': 0.679, 'platoon': 0.647}; reference seeds 1/2 score 0.7224/0.7315; (rule off) rule interventions per episode 0.00
+[   3362s] DAgger: student on 1350 training scenarios: success 949, mean score 0.6999 (expert 0.9916); relabel 893 scenarios
+[   3362s] DAgger: 8656 take-over points
+[   4147s] DAgger: random done, safe success at 6936/8656 points, mean best score 0.7280
+[   4560s] DAgger: CEM 1: mean best score 0.7378
+[   4959s] DAgger: CEM 2: mean best score 0.7407
+[   4971s] DAgger: 7052/8656 take-over points with a safe success; planner beats the student there by +0.2328 on average; 138452 new rows; labels blocked by the rule 0
+[   4971s] round 3: 578610 rows (10685 lane-change labels)
+[   4974s] r3 epoch   2  loss 0.9409  acc 0.5947  acc(lane change) 0.000  val success 0/150  val score 0.3000  *
+[   4976s] r3 epoch   4  loss 0.8515  acc 0.6321  acc(lane change) 0.040  val success 5/150  val score 0.2978
+[   4978s] r3 epoch   6  loss 0.8016  acc 0.6554  acc(lane change) 0.087  val success 11/150  val score 0.3116  *
+[   4981s] r3 epoch   8  loss 0.7641  acc 0.6711  acc(lane change) 0.107  val success 34/150  val score 0.3900  *
+[   4983s] r3 epoch  10  loss 0.7359  acc 0.6860  acc(lane change) 0.106  val success 29/150  val score 0.3812
+[   4988s] r3 epoch  12  loss 0.7150  acc 0.6985  acc(lane change) 0.148  val success 74/150  val score 0.5474  *
+[   4990s] r3 epoch  14  loss 0.6968  acc 0.7071  acc(lane change) 0.147  val success 52/150  val score 0.4790
+[   4992s] r3 epoch  16  loss 0.6820  acc 0.7050  acc(lane change) 0.170  val success 92/150  val score 0.6377  *
+[   4994s] r3 epoch  18  loss 0.6689  acc 0.7195  acc(lane change) 0.177  val success 83/150  val score 0.5969
+[   4996s] r3 epoch  20  loss 0.6571  acc 0.7265  acc(lane change) 0.189  val success 84/150  val score 0.5950
+[   4998s] r3 epoch  22  loss 0.6462  acc 0.7294  acc(lane change) 0.181  val success 77/150  val score 0.5729
+[   5000s] r3 epoch  24  loss 0.6359  acc 0.7253  acc(lane change) 0.190  val success 65/150  val score 0.5307
+[   5003s] r3 epoch  26  loss 0.6270  acc 0.7383  acc(lane change) 0.197  val success 96/150  val score 0.6484  *
+[   5005s] r3 epoch  28  loss 0.6173  acc 0.7433  acc(lane change) 0.240  val success 107/150  val score 0.6982  *
+[   5007s] r3 epoch  30  loss 0.6094  acc 0.7469  acc(lane change) 0.202  val success 106/150  val score 0.6782
+[   5008s] r3 epoch  32  loss 0.6019  acc 0.7532  acc(lane change) 0.202  val success 102/150  val score 0.6650
+[   5010s] r3 epoch  34  loss 0.5945  acc 0.7545  acc(lane change) 0.227  val success 115/150  val score 0.7340  *
+[   5012s] r3 epoch  36  loss 0.5875  acc 0.7609  acc(lane change) 0.220  val success 107/150  val score 0.6946
+[   5014s] r3 epoch  38  loss 0.5830  acc 0.7638  acc(lane change) 0.219  val success 102/150  val score 0.6695
+[   5016s] r3 epoch  40  loss 0.5749  acc 0.7661  acc(lane change) 0.214  val success 106/150  val score 0.6855
+[   5018s] r3 epoch  42  loss 0.5694  acc 0.7701  acc(lane change) 0.237  val success 115/150  val score 0.7316
+[   5020s] r3 epoch  44  loss 0.5633  acc 0.7729  acc(lane change) 0.225  val success 107/150  val score 0.6933
+[   5022s] r3 epoch  46  loss 0.5578  acc 0.7736  acc(lane change) 0.245  val success 104/150  val score 0.6973
+[   5022s] r3 saturated: best val score 0.7340 at epoch 34
+[   5027s] round 3 val (policy + rule): seed 42 success 115/150 score 0.7340 by situation {'free': 0.981, 'jam': 0.649, 'accident': 0.722, 'cctv': 0.586, 'platoon': 0.731}; reference seeds 1/2 score 0.7207/0.7591; (rule off) rule interventions per episode 0.00
+[   5027s] best: runs/bc_dagger_nomask/round3.pt (val score 0.7340) -> runs/bc_dagger_nomask/best.pt

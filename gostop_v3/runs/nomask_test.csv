@@ -1,0 +1,5 @@
+﻿policy,subset,n,success_n,at_fault_n,collision_n,danger_n,violation_n,reached_n,missed_n,timeout_n,score,time_eff,t_exit,progress,hard_brake,n_lc,car_lc,score_ci
+ppo_bc_dagger_nomask,test,500,471,4,4,0,0,471,13,12,0.9045,0.837,15.57,0.9896,4.66,1.97,2.0,"[0.888, 0.920]"
+ppo_bc_dagger_nomask_norule,test,500,479,2,2,0,6,485,10,3,0.9188,0.8678,15.35,0.9965,4.49,1.99,1.9,"[0.904, 0.933]"
+last,test,500,362,5,5,6,1,365,121,9,0.7171,0.5606,17.94,0.991,4.66,1.83,2.1,"[0.692, 0.742]"
+last_norule,test,500,362,4,4,10,41,409,87,0,0.7088,0.6202,18.07,0.9942,4.55,1.93,2.1,"[0.682, 0.735]"
