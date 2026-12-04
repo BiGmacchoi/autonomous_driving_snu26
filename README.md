@@ -101,7 +101,7 @@ python lab.py compare --model runs/ppo_bc_dagger.pt
 |---|---|---|
 | ours: BC+DAgger → PPO | (완료) `runs/ppo_bc_dagger_r2.pt`, 초기값 `runs/bc_dagger/round2.pt` | – |
 | BC+DAgger만 (RL 없음) | `python analyze_failures.py --model runs/bc_dagger/round2.pt` | 0.4 GB / 1분 |
-| PPO만 (BC 없음) | `python lab.py ppo --mask-train --lr 3e-4 --steps 20e6 --out runs/ppo_scratch.pt` | 0.6 GB / 약 30분 |
+| PPO만 (BC 없음) | `python lab.py ppo --mask-train --hidden 256 --layers 2 --lr 3e-4 --steps 20e6 --out runs/ppo_scratch_h256.pt` | 0.6 GB / 약 30분 |
 | GRPO (BC+DAgger에서 시작) | `python lab.py grpo --init runs/bc_dagger/round2.pt --mask-train --steps 20e6 --out runs/grpo_bc_dagger.pt` | 0.6 GB / 약 30분 |
 | ours, 마스크 없이 학습 | 아래 두 줄 | 수 GB / 1~2시간 |
 
