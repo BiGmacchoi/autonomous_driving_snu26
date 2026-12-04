@@ -1,5 +1,7 @@
 # GoStop V3: 정답 궤적 → BC + DAgger → PPO
 
+**결과 요약: [RESULTS.md](RESULTS.md)**
+
 3차로 도로의 1차로에서 출발해 200 m 전에 출구 차로(3차로)로 옮겨 가는 정책을 학습합니다. 시뮬레이터와 시나리오 설명은
 `gostop_v3/README.md`와 `gostop_v3/docs/`에 있습니다. 모든 명령은 `gostop_v3/` 안에서 실행합니다.
 
