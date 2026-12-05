@@ -75,10 +75,11 @@ tr:nth-child(even) td { background: #f7f7f7; }
 .result-page table { margin: 1.2mm 0 1.5mm; }
 .result-page th, .result-page td, .result-page .tight th, .result-page .tight td { padding-top: .65mm; padding-bottom: .65mm; }
 .result-page .caption { margin-top: .7mm; margin-bottom: 1.1mm; }
-.closing-page { padding-top: 8.5mm; }
-.closing-page h3 { margin-top: 2.2mm; }
+.closing-page { padding-top: 8mm; }
+.closing-page h2 { margin-top: 3.2mm; margin-bottom: 1.8mm; }
+.closing-page h3 { margin-top: 2mm; }
 .closing-page .case-grid { margin-top: 1mm; }
-.closing-page .case-grid img { max-width: 73mm; margin: 0 auto; }
+.closing-page .case-grid img { max-width: 68mm; margin: 0 auto; }
 .closing-page .refs li { font-size: 7.25pt; line-height: 1.13; margin-bottom: .5mm; }
 .paired-examples { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin: 1mm 0; }
 .paired-examples .paired-visual { max-width: 84mm; margin: 0 auto; }
@@ -140,7 +141,7 @@ tr:nth-child(even) td { background: #f7f7f7; }
     <tr><td>Time efficiency, shared successes</td><td>Recompute on shared</td><td>≥ shared baseline − 0.05</td></tr>
   </table>
   <h3>1.8 Verification and decision rule</h3>
-  <p class="small">The design review reports 22 simulator tests as passed and specifies rule checks for an always-available braking action, execution only of allowed actions, and access only to the 32 observed values. It leaves three training-set decisions open: mask use during learning, whether to tighten the follower threshold, and budget/initialization. The current-gap baseline must reproduce its frozen results; then every test episode counts, and every baseline success lost by the candidate receives a video review. All nine gate measures must pass to adopt the candidate as the simulation baseline; otherwise the current-gap baseline is retained and the design revised [D1].</p>
+  <p class="small">The design review reports 22 simulator tests as passed and specifies rule checks for an always-available braking action, execution only of allowed actions, and access only to the 32 observed values. It leaves three training-set decisions open: mask use during learning, whether to tighten the follower threshold, and budget/initialization. The current-gap baseline must reproduce its frozen results; then every test episode counts, and every baseline success lost by the candidate receives a video review. All nine gate measures (Table in §1.7; at-fault and total contacts are counted separately) must pass to adopt the candidate as the simulation baseline; otherwise the current-gap baseline is retained and the design revised [D1].</p>
   <div class="footer"><span>GoStop V3 · Final report</span><span>2 / 6</span></div>
 </section>
 
@@ -170,7 +171,7 @@ tr:nth-child(even) td { background: #f7f7f7; }
     <tr><td>Success by A/B/C/D/E</td><td class="num">79/37/19/42/40</td><td class="num">97/93/91/96/95</td><td><span class="badge">Pass · all five</span></td></tr>
     <tr><td>Time efficiency, shared 212 successes</td><td class="num">0.9643</td><td class="num">0.9740</td><td><span class="badge">Pass · +0.0098</span></td></tr>
   </table>
-  <p class="caption">Table 2. Scenario counts may overlap across failure types. Time efficiency is computed only on the 212 cases where both policies succeed. Source: [R1], with paired-case calculation from its per-scenario records.</p>
+  <p class="caption">Table 2. All nine gate measures pass (at-fault and total contacts are two separate measures on one row; failure counts may overlap). Time efficiency is computed on the 212 shared successes [R1].</p>
   <h3>2.3 Success by situation</h3>
   <img class="figure-img" src="assets/success_by_situation.png" alt="Bar chart of current-gap baseline and final-policy successes in each of five situations">
   <p class="caption">Figure 3. Clean successes per 100 test scenarios in each situation; black is final PPO, light gray is the current-gap baseline [R3].</p>
@@ -275,7 +276,22 @@ tr:nth-child(even) td { background: #f7f7f7; }
   </table>
   <h3>5.1 Limitations and conclusion</h3>
   <p>Both train and test scenarios come from one synthetic generator; test scenarios are held out but not a separate traffic distribution. Evaluation fixes surrounding-vehicle randomness at seed 0, and each learned method has only one training seed. Policy variants differ in learning rate, critic warm-up, and, for the no-rule run, DAgger round count; several were trained on different machines. The score interval quantifies sampling uncertainty over the fixed scenario pool, not uncertainty from repeated training or real roads. Human intent, perception errors, and unfamiliar road geometry remain untested [D1, D2, R2].</p>
-  <p><b>Conclusion.</b> The final BC + DAgger → PPO policy with observation-based action filtering raises clean exit success from 43.4% to 94.4% and mean score from 0.5447 to 0.9240. It cuts contacts to 3/500 and CCTV violations to zero while passing every design gate. The 28 failures suggest three next steps: learn early slowing for blocked changes, forecast ego speed through a change, and check both occupied lanes until it settles. Test these under more training seeds and traffic generators. <span class="small">Sources: [D1–D2] design/README; [R1–R8] <code>RESULTS.md</code>, run files, and code; [R9] <code>report/regression_replay_notes.md</code>.</span></p>
+  <p><b>Conclusion.</b> The final BC + DAgger → PPO policy with observation-based action filtering raises clean exit success from 43.4% to 94.4% and mean score from 0.5447 to 0.9240. It cuts contacts to 3/500 and CCTV violations to zero while passing every design gate. The 28 failures suggest three next steps: learn early slowing for blocked changes, forecast ego speed through a change, and check both occupied lanes until it settles. Test these under more training seeds and traffic generators.</p>
+  <div class="callout" style="margin:1.5mm 0 0; padding:1.4mm 2.4mm;">
+    <p style="margin:0; font-size:6.8pt; line-height:1.22; color:#333;"><b>Sources.</b>
+      <b>[D1]</b> <code>GoStop_V3_Design_Doc_2p_r2.pdf</code> (11 Nov 2026);
+      <b>[D2]</b> <code>README.md</code>;
+      <b>[R1]</b> <code>runs/comparison_baselines.json</code>;
+      <b>[R2]</b> <code>RESULTS.md</code> (paired bootstrap);
+      <b>[R3]</b> <code>runs/comparison_baselines_by_type.csv</code>;
+      <b>[R4]</b> <code>runs/*.log.json</code>, <code>bc_dagger/summary.json</code>;
+      <b>[R5]</b> <code>runs/nomask_test.json</code>;
+      <b>[R6]</b> <code>runs/gate_gifs/index.md</code>;
+      <b>[R7]</b> <code>runs/failures_*.md</code>, <code>causes_ppo_bc_dagger_r2.json</code>;
+      <b>[R8]</b> <code>gostop3/grpo.py</code>;
+      <b>[R9]</b> <code>report/regression_replay_notes.md</code> (all <code>runs/</code> and <code>gostop3/</code> paths under <code>gostop_v3/</code>).
+    </p>
+  </div>
   <div class="footer"><span>GoStop V3 · Final report</span><span>6 / 6</span></div>
 </section>
 
