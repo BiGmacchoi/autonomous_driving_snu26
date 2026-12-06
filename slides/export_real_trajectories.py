@@ -206,8 +206,10 @@ def main():
         ("accident",   "gostop3_s15500512_00846", True),
         ("cctv",       "gostop3_s15500512_00470", True),
         ("platoon",    "gostop3_s15500512_01590", True),
-        ("reg_col",    "gostop3_s15500512_01394", False),
-        ("reg_missed", "gostop3_s15500512_00197", False),
+        ("reg_col",       "gostop3_s15500512_01394", False),
+        ("reg_missed",    "gostop3_s15500512_00197", False),
+        ("fail_slowing",  "gostop3_s15500512_00510", False),
+        ("fail_forecast", "gostop3_s15500512_01477", False),
     ]
 
     export = {"dt": cfg.dt, "lane_w": cfg.road.lane_w, "scenarios": {}}
