@@ -5,6 +5,8 @@
 3차로 도로의 1차로에서 출발해 200 m 전에 출구 차로(3차로)로 옮겨 가는 정책을 학습합니다. 시뮬레이터와 시나리오 설명은
 `gostop_v3/README.md`와 `gostop_v3/docs/`에 있습니다. 모든 명령은 `gostop_v3/` 안에서 실행합니다.
 
+**설계 문서.** 보고서가 [D1]로 인용하는 design review판은 [`gostop_v3/docs/GoStop_V3_Design_Doc_2p_r2.pdf`](gostop_v3/docs/GoStop_V3_Design_Doc_2p_r2.pdf)(2026-11-11)입니다. gate 기준, 대조군 수치(성공 217/500, 점수 0.5447), 시나리오 목록과 평가기는 이 판에서 고정했습니다. 같은 폴더의 `GoStop_V3_Design_Doc.pdf`는 하루 전(11-10) 초안입니다. 그 뒤 AI 검토를 반영해 위험 계수를 0.5에서 0.2로 낮추고, CCTV 위반 판정을 '차선 변경을 시작한 위치'에서 '차선을 넘은 위치'로 바꾼 다음 대조군을 다시 측정했기 때문에, 초안의 수치(성공 219, 점수 0.5569 등)는 최종 기준이 아닙니다.
+
 ## 설치
 
 ```bash
@@ -12,14 +14,36 @@ git clone https://github.com/BiGmacchoi/autonomous_driving_snu26
 cd autonomous_driving_snu26
 pip install -r requirements.txt        # CUDA용 torch는 https://pytorch.org 의 설치 명령을 따르세요
 cd gostop_v3
-python -m pytest -q gostop3/tests      # 시뮬레이터 테스트 25개
+python -m pytest -q gostop3/tests      # 테스트 27개 (시뮬레이터, 안전 규칙 3개, critic warm-up)
 ```
 
 확인한 환경: Python 3.12, torch 2.7.1+cu118, numpy 1.26, RTX 3090 Ti.
 
+## 보고서 결과 재현 (명령 하나, 학습 없음)
+
+```bash
+pip install -r requirements-lock.txt   # 최종 정책을 학습·평가한 환경의 정확한 버전 (Python 3.11.17, torch 2.7.1+cu128)
+bash reproduce.sh                      # 다른 Python을 쓰려면 PY=/경로/python bash reproduce.sh
+```
+
+`reproduce.sh`는 커밋된 가중치(`gostop_v3/runs/*.pt`)로 평가만 다시 해서 보고서의 표와 GIF를 만듭니다.
+
+| 단계 | 명령 (`gostop_v3/` 안) | 보고서 |
+|---|---|---|
+| 1 | `python -m pytest -q gostop3/tests` | 시뮬레이터·안전 규칙 테스트 |
+| 2 | `python lab.py compare --model runs/ppo_bc_dagger_r2.pt` → `runs/comparison.json` | 표 2 (gate) |
+| 3 | `python reproduce_tables.py` → `runs/comparison_baselines*`, `runs/nomask_test*` | 표 3, 그림 3 |
+| 4 | `python analyze_failures.py --model runs/ppo_bc_dagger_r2.pt` (+ GRPO) | 표 4, 3.2절 |
+| 5 | `python analyze_causes.py --model runs/ppo_bc_dagger_r2.pt` | 4.2–4.4절 |
+| 6 | `python make_gate_gifs.py` → `runs/gate_gifs/` | GIF |
+| 7 | `python ../report/make_figures.py`, `python ../report/make_case_figures.py` → `report/assets/` | 그림 3–6 |
+| 8 | `python check_repro.py --snapshot <커밋된 결과 사본>` | 표를 출력하고 커밋된 결과와 시나리오별로 비교 |
+
+마지막 단계가 `REPRODUCED`를 출력하면 다시 만든 표가 커밋된 결과와 같습니다(다르면 종료 코드 1).
+
 ## 학습 순서
 
-공통: 주변 차량 seed **42** (`fresh_draws=False`), 안전 규칙(마스크)은 BC·DAgger·PPO·평가 모두 켭니다.
+공통: 정답 궤적과 DAgger 라벨은 주변 차량 seed **42**로 고정하고, PPO는 에피소드마다 새 무작위로 학습합니다. 안전 규칙(마스크)은 BC·DAgger·PPO·평가 모두 켭니다.
 
 ### 1. BC + DAgger
 
@@ -46,19 +70,22 @@ python bc_dagger.py                    # → runs/bc_dagger/best.pt
 ### 2. PPO (BC 정책으로 초기화)
 
 ```bash
-python lab.py ppo --init runs/bc_dagger/best.pt --mask-train --fixed-draws --seed 42 \
-    --critic-warmup 20 --lr 1e-4 --steps 20e6 --out runs/ppo_bc_dagger.pt
+python lab.py ppo --init runs/bc_dagger/round2.pt --mask-train --seed 0 \
+    --critic-warmup 20 --lr 1e-4 --steps 20e6 --out runs/ppo_bc_dagger_r2.pt
 ```
 
-- `--fixed-draws --seed 42`: 정답 궤적과 같은 seed 42 세계에서 학습합니다. 빼면 에피소드마다 새로운 무작위로 학습합니다.
+- 커밋된 최종 정책 `runs/ppo_bc_dagger_r2.pt`를 만든 명령입니다(`readme_train.md` 4절).
+- `--init runs/bc_dagger/round2.pt`: `best.pt`(= round 1)가 아니라 round 2에서 시작합니다. round 1은 검증 150개를 seed 42 하나로 잰 점수로만 앞섰고,
+  새 seed 1–9, 학습 1,350개, 확률적 행동 주행에서는 round 2가 가장 좋았습니다(`readme_train.md` 1절).
+- `--fixed-draws`를 빼서 에피소드마다 새로운 주변 차량 무작위로 학습합니다. `--fixed-draws --seed 42`를 주면 정답 궤적과 같은 seed 42 세계에서 학습합니다.
 - `--mask-train`: 안전 규칙이 허용한 행동 중에서만 샘플링합니다.
 - `--critic-warmup N`: 처음 N번은 critic만 학습합니다(actor 고정). BC로 만든 정책이 critic이 없는 상태에서 무너지지 않게 하려는 것입니다.
-- `--lr`를 낮게 두는 이유도 같습니다. 학습 곡선은 `runs/ppo_bc_dagger_learning.png`에 저장됩니다.
+- `--lr`를 낮게 두는 이유도 같습니다. 학습 곡선은 `runs/ppo_bc_dagger_r2_learning.png`에 저장됩니다.
 
 ### 3. 평가 (gate, 한 번만)
 
 ```bash
-python lab.py compare --model runs/ppo_bc_dagger.pt
+python lab.py compare --model runs/ppo_bc_dagger_r2.pt
 ```
 
 ## 정답 궤적 (`data/expert_train_seed42_best3.npz`)
@@ -93,6 +120,13 @@ python lab.py compare --model runs/ppo_bc_dagger.pt
 | `plan_expert.py`, `plan_refine.py` | 플래너 정답 궤적 생성 (`runs/planner_train_seed42*.csv`) |
 | `select_best_expert.py`, `verify_best3.py` | 세 팀 결과에서 시나리오별 최고 선택, 재생 검증 (팀원 결과 폴더가 필요) |
 | `export_expert_xlsx.py`, `make_expert_gifs.py`, `gostop3/render_pretty.py` | 엑셀 내보내기, 실제 비율 애니메이션 |
+| `lab.py compare`, `reproduce_tables.py` | 평가 500개에서 규칙 정책과 학습된 정책 비교 (표 2, 표 3) |
+| `analyze_failures.py`, `analyze_causes.py` | 실패 분류와 원인 검증 (표 4, 4절) |
+| `make_gate_gifs.py`, `../report/make_*.py` | GIF와 보고서 그림 |
+| `check_repro.py`, `../reproduce.sh` | 보고서 표 출력, 커밋된 결과와 비교 / 전체 재현 |
+
+패키지 `gostop3/`: `env.py` 시뮬레이터, `obs.py` 관측 32개, `safety.py` 안전 규칙, `policies.py` 규칙 정책, `ppo.py`·`grpo.py`·`bc.py` 학습,
+`rollout.py` 평가, `planner.py` 정답 궤적 탐색, `synth.py`·`data.py` 시나리오 생성과 분할, `tests/` 테스트.
 
 ## 비교 실험 (baseline / ablation)
 

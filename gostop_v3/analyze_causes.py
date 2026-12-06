@@ -221,7 +221,7 @@ def main():
         g, ts, tm, c, is_rear = worst
         v0c, vmc = float(Rd["cv"][k, ts, c]), float(Rd["cv"][k, tm, c])
         in_tgt_at_start = bool(abs(Rd["cy"][k, ts, c] - (((int(bank.n_lanes[i]) - 1) / 2 * lw) - lane[ts] * lw)) < lw / 2)
-        gap0 = abs(float(Rd["cx"][k, ts, c] - Rd["ex"][k, ts])) - 0.5 * (cfg.veh.ego_l + clen[i, c])
+        gap0 = abs(float(Rd["cx"][k, ts, c] - Rd["ex"][k, ts])) - 0.5 * (cfg.veh.ego_l + float(clen[i, c]))
         rel0 = (v0c - float(Rd["ev"][k, ts])) * (1 if is_rear else -1)          # closing speed at start (+ = closing)
         pred = gap0 - rel0 * (tm - ts) * cfg.dt                                   # constant-speed prediction of the gap
         out["danger"].append({

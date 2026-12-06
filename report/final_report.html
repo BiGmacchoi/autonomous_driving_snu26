@@ -51,10 +51,13 @@ tr:nth-child(even) td { background: #f7f7f7; }
 .footer { position: absolute; left: 16mm; right: 16mm; bottom: 7mm; padding-top: 1.5mm; border-top: 0.6pt solid #ccc; color: #555; font-size: 7.2pt; display:flex; justify-content:space-between; }
 .refs { padding-left: 4mm; }
 .refs li { font-size: 7.7pt; line-height: 1.22; margin-bottom: 1mm; overflow-wrap: anywhere; }
-.scenario-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.4mm 3mm; margin: 2mm 0 1.3mm; }
+.scenario-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm 2.4mm; margin: 2mm 0 1.3mm; }
+.code-box { background: #f2f2f2; border-left: 3px solid #333; padding: 2.2mm 3.8mm; margin: 0 0 3mm; }
+.code-box p { font-size: 8.1pt; line-height: 1.27; margin: 0; }
+.code-box code, .answers code { font-size: 7.6pt; }
 .scenario-item { border: 1px solid #d5d5d5; background: #fafafa; padding: 1.2mm; }
 .scenario-item img { display: block; width: 100%; height: auto; }
-.scenario-item .label { font-size: 7.8pt; color: #222; margin-bottom: .7mm; }
+.scenario-item .label { font-size: 7.3pt; color: #222; margin-bottom: .7mm; white-space: nowrap; overflow: hidden; }
 .scenario-note { display: flex; align-items: center; padding: 2mm 3mm; background: #f0f0f0; border-left: 2px solid #777; }
 .scenario-note p { font-size: 8pt; margin: 0; }
 .flow { display: grid; grid-template-columns: 1.05fr .12fr 1fr .12fr 1fr .12fr 1fr; align-items: stretch; gap: 1mm; margin: 2.5mm 0 1mm; }
@@ -79,7 +82,7 @@ tr:nth-child(even) td { background: #f7f7f7; }
 .closing-page h2 { margin-top: 3.2mm; margin-bottom: 1.8mm; }
 .closing-page h3 { margin-top: 2mm; }
 .closing-page .case-grid { margin-top: 1mm; }
-.closing-page .case-grid img { max-width: 68mm; margin: 0 auto; }
+.closing-page .case-grid img { max-width: 60mm; margin: 0 auto; }
 .closing-page .refs li { font-size: 7.25pt; line-height: 1.13; margin-bottom: .5mm; }
 .paired-examples { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin: 1mm 0; }
 .paired-examples .paired-visual { max-width: 84mm; margin: 0 auto; }
@@ -100,29 +103,30 @@ tr:nth-child(even) td { background: #f7f7f7; }
   <div class="subtitle">Closed-loop driving with behavior cloning, DAgger, PPO, and an observation-based safety rule</div>
   <div class="meta">Team GoStop · Seongjong Cho, Byeonggyeol Choi, Hochan Jeong · 5 December 2026</div>
   <div class="abstract"><p><b>Abstract.</b> The ego must move from the leftmost lane into the exit lane before 200 m. The current-gap baseline succeeds in 217/500 synthetic tests. Our final policy combines expert imitation, DAgger, 20.02 million PPO steps, and an action rule using the same 32 observed values. On matched tests, clean success rises to 472/500, mean score from 0.5447 to 0.9240, and contacts fall from 65 to 3. All acceptance gates pass. Remaining failures involve late lane changes and constant-speed forecast errors. Findings are limited to this simulator and generator.</p></div>
+  <div class="code-box"><p><b>Code and reproducibility.</b> Public repository <code>https://github.com/BiGmacchoi/autonomous_driving_snu26</code>, graded commit <code>COMMIT_HASH</code>. On a clean checkout, <code>pip install -r requirements-lock.txt</code> (exact versions; Python 3.11.17, torch 2.7.1+cu128) and then <code>bash reproduce.sh</code> re-evaluate the released weights (<code>gostop_v3/runs/*.pt</code>) without retraining, regenerate Tables 2–4, Figures 3–6 and the case GIFs, and compare every table scenario by scenario with the committed results. Modules: <code>gostop_v3/gostop3/</code> (simulator, 32-value observation, safety rule, PPO/GRPO/BC learners, planner, tests), <code>gostop_v3/*.py</code> (training, evaluation and failure-analysis entry points), <code>report/</code> (figure scripts).</p></div>
   <h2>1. Design and problem formulation</h2>
   <h3>1.1 Why the current-gap baseline is insufficient</h3>
   <p>The ego begins in lane 1 and must settle in lane 3 before the exit at <i>x</i> = 200 m. This requires two rightward lane changes. The current-gap baseline moves right when the next lane’s front and rear bumper gaps both exceed 10 m, without planning speed. It can enter too early near a blockage or wait until the remaining distance is too short. We seek more clean exit entries and a higher score with fewer dangerous changes, while keeping contacts, CCTV violations, and missed exits from increasing [D1].</p>
   <h3>1.2 Five situations in the test envelope</h3>
   <div class="scenario-grid">
     <div class="scenario-item"><div class="label"><b>A · Free flow</b> — 60–120 m gaps</div><img src="assets/scenario-000.png" alt="Free-flow initial road scene"></div>
-    <div class="scenario-item"><div class="label"><b>B · Congestion</b> — 5–10 m/s queue, hidden driver type</div><img src="assets/scenario-001.png" alt="Congestion initial road scene"></div>
+    <div class="scenario-item"><div class="label"><b>B · Congestion</b> — 5–10 m/s queue, hidden types</div><img src="assets/scenario-001.png" alt="Congestion initial road scene"></div>
     <div class="scenario-item"><div class="label"><b>C · Accident</b> — 30–80 m lane blockage</div><img src="assets/scenario-002.png" alt="Accident initial road scene"></div>
     <div class="scenario-item"><div class="label"><b>D · CCTV zone</b> — no crossing near exit</div><img src="assets/scenario-003.png" alt="CCTV-zone initial road scene"></div>
-    <div class="scenario-item"><div class="label"><b>E · Slow platoon</b> — 4–7 trucks at 13–16 m/s</div><img src="assets/scenario-004.png" alt="Slow-platoon initial road scene"></div>
-    <div class="scenario-note"><p><b>Reading the scenes.</b> Blue is the ego, gray the traffic, red the accident blockage, and dark gray the truck platoon. The vertical dashed line marks the exit at 200 m. Each panel shows one representative test scenario at <i>t</i> = 0 [D1].</p></div>
+    <div class="scenario-item"><div class="label"><b>E · Slow platoon</b> — 4–7 trucks, 13–16 m/s</div><img src="assets/scenario-004.png" alt="Slow-platoon initial road scene"></div>
+    <div class="scenario-note"><p><b>Reading the scenes.</b> Blue: ego; gray: traffic; red: accident blockage; dark gray: trucks. Dashed line: exit at 200 m. One test scenario at <i>t</i> = 0 [D1].</p></div>
   </div>
   <p class="caption">Figure 1. Initial states for the five operating situations, extracted from the revised design document [D1].</p>
   <h3>1.3 Simulator and scope</h3>
   <p>The simulator runs at 10 Hz for at most 90 s on a straight 700 m road with three 3.5 m lanes and a 22 m/s speed limit. The ego starts at 15–22 m/s; up to 33 other vehicles follow an Intelligent Driver Model, react to the ego 1 s late, and may change lanes. There are 1,500 training and 500 held-out test scenarios, equally distributed across the five situations. Curved roads, ramps, perception errors, and human driving behavior are outside this synthetic study [D1].</p>
-  <div class="footer"><span>GoStop V3 · Final report</span><span>1 / 6</span></div>
-</section>
-
-<section class="page">
   <h3>1.4 Action interface and closed-loop architecture</h3>
   <p>Every 0.1 s, the policy receives 32 observed values: ego state (7), exit distance (1), known deadline status and distance (2), nearest front/rear vehicle information in each adjacent and current lane (21), and time (1). It chooses one of nine actions: {keep, right, left} × {−3, 0, +1.5 m/s²}. A change takes 3 s and cannot be canceled. Future positions, hidden driver types, situation labels, and the CCTV boundary before notice are unavailable [D1].</p>
   <div class="flow"><div class="flow-step">32-value observation<small>ego, traffic gaps, exit</small></div><div class="flow-arrow">→</div><div class="flow-step">One PPO actor<small>lane + acceleration</small></div><div class="flow-arrow">→</div><div class="flow-step">Safety rule<small>filter nine actions</small></div><div class="flow-arrow">→</div><div class="flow-step">Simulator<small>next state in 0.1 s</small></div></div>
   <p class="caption">Figure 2. The policy acts on observed state only; the simulator returns a new observation after each action.</p>
+  <div class="footer"><span>GoStop V3 · Final report</span><span>1 / 6</span></div>
+</section>
+
+<section class="page">
   <h3>1.5 Learning pipeline and action filter</h3>
   <p>A single 256 × 2 tanh actor–critic policy serves all situations. One safe expert trajectory was selected per training case (seed 42), replaying 1,500/1,500 cases successfully with mean score 0.9918. Behavior cloning used 1,350 cases with 150 for validation; DAgger added planner labels at underperforming student states. PPO then started from DAgger round 2 and trained for 20.02 M steps with fresh traffic draws, seed 0. The design had proposed a 128 × 2 network; the completed system uses 256 × 2 [D1, D2, R4].</p>
   <p>The rule projects nearest vehicles at current speeds. It blocks a predicted dangerous lane change over the next 4 s, a crossing at or beyond the known CCTV boundary, or an action that would make a 2 m front margin unrecoverable by braking. Keep-lane with −3 m/s² is always available. The rule is used during imitation, PPO, and evaluation; its constant-speed assumption cannot guarantee collision avoidance. The training reward gives progress, +4 plus a time bonus for exit, −10 once for risk/violation, −15 for contact, and a small lane-change cost [D1].</p>
@@ -130,6 +134,7 @@ tr:nth-child(even) td { background: #f7f7f7; }
   <p class="small">Both policies run on the same 500 test scenarios with identical initial states and fixed random draws, greedy actions, and no resets. A change is dangerous from its start through 1 s after completion if a target-lane gap falls below 3 m or a follower would need more than 3 m/s² braking after a 1 s reaction to retain 2 m clearance. Contact is at-fault during a change or within 2 s afterward, or when the other vehicle is not behind the ego. CCTV violation is judged when the ego center crosses a lane line at or beyond the zone boundary [D1].</p>
   <p class="small">An episode ends at contact, exit entry, missed exit, or 90 s. Entry requires the rear bumper past 200 m in lane 3 and at least 1 s since the last change; a miss occurs when the front bumper passes 200 m in another lane or mid-change. Clean success has no contact, danger, or violation. Score = <i>safety × exit × time</i>: safety is 0 after contact, 0.2 after danger/violation, otherwise 1; exit is 1 when reached and 0.3 otherwise; reached-case time is 0.5 + 0.5 × clip(1 − (<i>t</i><sub>exit</sub> − <i>t</i><sub>ref</sub>)/20, 0, 1). The revised score orders clean success &gt; clean miss &gt; risky entry &gt; risky miss &gt; contact. Design review also moved CCTV judgment from change request to lane-line crossing [D1].</p>
   <h3>1.7 Prespecified acceptance gate</h3>
+  <p class="small">The gate, the scenario lists (generator seed 15500512, 1,500/500 split), evaluation seed 0, the evaluator and the baseline's results below were frozen in the 11 November design review, before any candidate result [D1].</p>
   <table class="tight">
     <colgroup><col style="width:41%"><col style="width:22%"><col style="width:37%"></colgroup>
     <tr><th>Acceptance measure</th><th>Current-gap baseline / 500</th><th>Candidate must</th></tr>
@@ -141,7 +146,16 @@ tr:nth-child(even) td { background: #f7f7f7; }
     <tr><td>Time efficiency, shared successes</td><td>Recompute on shared</td><td>≥ shared baseline − 0.05</td></tr>
   </table>
   <h3>1.8 Verification and decision rule</h3>
-  <p class="small">The design review reports 22 simulator tests as passed and specifies rule checks for an always-available braking action, execution only of allowed actions, and access only to the 32 observed values. It leaves three training-set decisions open: mask use during learning, whether to tighten the follower threshold, and budget/initialization. The current-gap baseline must reproduce its frozen results; then every test episode counts, and every baseline success lost by the candidate receives a video review. All nine gate measures (Table in §1.7; at-fault and total contacts are counted separately) must pass to adopt the candidate as the simulation baseline; otherwise the current-gap baseline is retained and the design revised [D1].</p>
+  <p class="small">The design review reports 22 simulator tests as passed and specifies rule checks for an always-available braking action, execution only of allowed actions, and access only to the 32 observed values; all three are implemented, and the released code passes 27 tests (<code>gostop3/tests</code>). It leaves three training-set decisions open: mask use during learning, whether to tighten the follower threshold, and budget/initialization (outcomes in §5.2). The current-gap baseline must reproduce its frozen results; then every test episode counts, and every baseline success lost by the candidate receives a video review. All nine gate measures (§1.7) must pass to adopt the candidate as the simulation baseline; otherwise the current-gap baseline is retained and the design revised [D1].</p>
+  <h3>1.9 Final answers to the four design questions</h3>
+  <table class="tight answers">
+    <colgroup><col style="width:13%"><col style="width:43%"><col style="width:44%"></colgroup>
+    <tr><th>Question</th><th>Final answer</th><th>Why this choice</th></tr>
+    <tr><td><b>What data?</b></td><td>2,000 synthetic scenarios from one generator: 1,500 training and 500 held-out tests, 100 per situation in the test set. Expert labels only on training cases: per case, the best of three team planners’ trajectories (traffic seed 42).</td><td>Controlled, labeled coverage of the five situations, which logs rarely contain; every policy faces identical tests. The best-of-three expert was safe on 1,500/1,500 cases (score 0.992), above any single planner.</td></tr>
+    <tr><td><b>What model?</b></td><td>One 256 × 2 tanh actor–critic on the 32 observed values, choosing lane and acceleration jointly (nine actions), behind an observation-only safety rule.</td><td>One policy because situation labels are unobserved and situations overlap; joint actions let the ego slow down or speed up to make a gap; 256 × 2 is the BC network setting, which PPO inherits by starting from the BC weights.</td></tr>
+    <tr><td><b>Trained how?</b></td><td>BC on expert actions → two DAgger rounds (planner relabels student states) → PPO from round 2 with the mask, fresh traffic draws, seed 0, 20 critic-only warm-up iterations, learning rate 1e−4, 20.02 M steps.</td><td>Imitation gives PPO a competent start (round 2 succeeds on 79% of training cases); the warm-up and low learning rate keep PPO from erasing it while the critic is untrained; the budget was set by available compute (H3).</td></tr>
+    <tr><td><b>Validated how?</b></td><td>Once, on the 500 held-out tests (traffic seed 0, greedy, rule on) against the current-gap baseline: the nine frozen gate measures (§1.7), plus video review of every baseline success lost.</td><td>Criteria fixed before results prevent tuning to the test set; per-situation floors stop an aggregate gain from hiding a regression; matched scenarios allow paired comparison.</td></tr>
+  </table>
   <div class="footer"><span>GoStop V3 · Final report</span><span>2 / 6</span></div>
 </section>
 
@@ -171,7 +185,7 @@ tr:nth-child(even) td { background: #f7f7f7; }
     <tr><td>Success by A/B/C/D/E</td><td class="num">79/37/19/42/40</td><td class="num">97/93/91/96/95</td><td><span class="badge">Pass · all five</span></td></tr>
     <tr><td>Time efficiency, shared 212 successes</td><td class="num">0.9643</td><td class="num">0.9740</td><td><span class="badge">Pass · +0.0098</span></td></tr>
   </table>
-  <p class="caption">Table 2. All nine gate measures pass (at-fault and total contacts are two separate measures on one row; failure counts may overlap). Time efficiency is computed on the 212 shared successes [R1].</p>
+  <p class="caption">Table 2. All nine gate measures pass; at-fault and total contacts are separate measures, and failure counts may overlap. The baseline column reproduces the frozen design-review values exactly (§1.7) [R1].</p>
   <h3>2.3 Success by situation</h3>
   <img class="figure-img" src="assets/success_by_situation.png" alt="Bar chart of current-gap baseline and final-policy successes in each of five situations">
   <p class="caption">Figure 3. Clean successes per 100 test scenarios in each situation; black is final PPO, light gray is the current-gap baseline [R3].</p>
@@ -221,14 +235,7 @@ tr:nth-child(even) td { background: #f7f7f7; }
 <section class="page">
   <h2>4. Situation outcomes and failure analysis</h2>
   <h3>4.1 Matched success by situation</h3>
-  <p><b>Matched test set.</b> Every policy uses the same 500 held-out scenario IDs from generator seed 15500512, with the same surrounding-traffic evaluation seed, 0. Each situation below has 100 matched IDs [R1].</p>
-  <table class="tight">
-    <tr><th colspan="5">Clean successes out of 100 on the same scenarios · current-gap baseline → final PPO</th></tr>
-    <tr><th>A · Free flow</th><th>B · Congestion</th><th>C · Accident</th><th>D · CCTV zone</th><th>E · Slow platoon</th></tr>
-    <tr><td>79 → 97</td><td>37 → 93</td><td>19 → 91</td><td>42 → 96</td><td>40 → 95</td></tr>
-  </table>
-  <p class="caption">Table 4. Each arrow compares the two policies on the same 100 scenario IDs; Figure 3 shows the same counts [R1, R3].</p>
-  <p>Across all 500 matched IDs, final PPO succeeds where the current-gap baseline fails in 260 cases; the reverse occurs in five. The largest gains are in accidents (+72) and congestion (+56). Table 3 already reports the other policies' aggregate results, so the rest of this section examines where the final policy still fails [R1, R2, R3].</p>
+  <p><b>Matched test set.</b> Every policy uses the same 500 held-out scenario IDs (generator seed 15500512, traffic seed 0; 100 per situation). Clean successes per 100 rise from 79 to 97 (A), 37 to 93 (B), 19 to 91 (C), 42 to 96 (D) and 40 to 95 (E) (Figure 3). Final PPO alone succeeds in 260 matched cases, the baseline alone in five. The rest of this section examines where the final policy still fails [R1, R2, R3].</p>
   <h3>4.2 Remaining failures and their causes analysis</h3>
   <p>Of the final policy's 28 failed scenarios, 11 end before the exit-lane change settles, 10 contain a rule-permitted dangerous change, four have a late or blocked change request (including one timeout), and three involve contact. The table locates each problem in the five situation groups [R7].</p>
   <table class="tight">
@@ -240,46 +247,54 @@ tr:nth-child(even) td { background: #f7f7f7; }
     <tr><td>D · CCTV zone; 4</td><td>Change request late/blocked: 00297, 00553. Dangerous change: 01013. Exit-lane change settles too late: 01944.</td></tr>
     <tr><td>E · Slow platoon; 5</td><td>Exit-lane change settles too late: 00992, 01313, 01686. Contact during a lane change: 00436, 01394.</td></tr>
   </table>
-  <p class="caption">Table 5. Each five-digit ID is the suffix of <code>gostop3_s15500512_</code>; each of the 28 failures has one primary classification [R7].</p>
-  <p>Sixteen outcomes are misses/timeouts, including one case primarily classified as dangerous in Table 5. A future-aware planner could solve all 16 from the initial state and 15 from the first blocked state. In those 15 recoverable cases, over the next five seconds the planner reduced speed by 5.1 m/s on average; the policy reduced it by only 0.9 m/s. Ten planner recoveries used a gap involving vehicles already represented in the policy observation; five needed a farther gap that the nearest-neighbor observation omits. This points mainly to underlearned slowing/waiting, with a secondary observation limit [R7].</p>
+  <p class="caption">Table 4. Each five-digit ID is the suffix of <code>gostop3_s15500512_</code>; each of the 28 failures has one primary classification [R7].</p>
+  <p>Sixteen outcomes are misses/timeouts, including one case primarily classified as dangerous in Table 4. A future-aware planner could solve all 16 from the initial state and 15 from the first blocked state. In those 15 recoverable cases, over the next five seconds the planner reduced speed by 5.1 m/s on average; the policy reduced it by only 0.9 m/s. Ten planner recoveries used a gap involving vehicles already represented in the policy observation; five needed a farther gap that the nearest-neighbor observation omits. This points mainly to underlearned slowing/waiting, with a secondary observation limit [R7].</p>
   <p>Of ten rule-permitted dangerous changes, six follow ego braking during the unabortable lane change and two follow ego acceleration; two remain unresolved. All target vehicles were already in the destination lane at change start. In B congestion #01477, the rule predicted a 6.0 m rear gap, but ego braking by 3.9 m/s left only 2.4 m. The evidence points to the rule's constant-speed ego forecast rather than a newly entering or competitive driver [R7].</p>
   <div class="failure-grid">
     <div><div class="label">A · Free flow #00197</div><img src="assets/failure_slowing_case.png" alt="Free-flow scenario 00197 at 3.0 and 8.0 seconds: final PPO slows too little after its lane-change request is blocked"></div>
     <div><div class="label">B · Congestion #01477</div><img src="assets/failure_forecast_case.png" alt="Congestion scenario 01477 at 3.1 and 5.4 seconds: a rule-permitted lane change becomes dangerous as the rear gap shrinks"></div>
   </div>
   <p class="caption">Figure 5. Statistically central examples of late-settling exit changes (11) and rule-permitted dangerous changes (10), together 21/28 PPO failures (75%); each is closest to its type's diagnostic medians [R9]. Earlier scene above later. Left, A #00197: after a block at 3.0 s, PPO slows 2.3 m/s over five seconds versus the future-aware planner's 6.5 m/s and misses the exit at 10.7 s. Right, B #01477: a change allowed at 3.1 s becomes dangerous near 5.4 s; ego braking shrinks the rear gap to 2.4 m versus the rule's 6.0 m forecast [R7, R9].</p>
+  <h3>4.3 Cases where the baseline succeeds but final PPO fails</h3>
+  <p class="small"><b>Four missed exits.</b> The baseline starts its second rightward change at 3.0–4.0 s; final PPO starts at 7.8–8.8 s (A #00197, #01048; D #01944) or never starts it (A #00510). All four remain recoverable by a future-aware planner from the first blocked state, but the planner slows more over the next five seconds than PPO does. The shared failure is insufficient slowing and waiting for a timely gap, rather than an impossible starting state [R7, R9]. Figure 5 shows #00197.</p>
+  <p class="small"><b>One contact.</b> In E #01394, the baseline starts its second change at 5.3 s and succeeds; PPO starts at 7.0 s. At 7.2 s, the truck in PPO's source lane is only 2.3 m ahead by bumper gap, yet the rule's current-lane check reads 31.1 m in the committed target lane and permits acceleration. PPO accelerates from 13.1 to 14.6 m/s and contacts the truck at 8.2 s. A danger flag had already arisen at 6.8 s, so avoiding contact alone would not ensure clean success. All five case animations are indexed in [R6, R9].</p>
   <div class="footer"><span>GoStop V3 · Final report</span><span>5 / 6</span></div>
 </section>
 
 <section class="page closing-page">
-  <h3>4.3 Cases where both policies fail</h3>
-  <p class="small">The 23 both-fail cases span four PPO failure types: dangerous changes (10), late exit changes (8), late/blocked requests (3), and contacts (2). Figure 6 gives one contact and one late-change example [R1, R7, R9].</p>
+  <h3>4.4 Cases where both policies fail</h3>
+  <p class="small">The 23 both-fail cases span four PPO failure types: dangerous changes (10), late exit changes (8), late/blocked requests (3) and contacts (2); Figure 6 shows one contact and one late change [R1, R7, R9].</p>
   <div class="case-grid">
-    <div><img src="assets/case_both_fail_accident.png" alt="Accident scenario 01531: both current-gap baseline and final PPO contact traffic"><p class="caption"><b>C · Accident #01531.</b> Both policies contact traffic: current-gap baseline at 5.4 s and final PPO at 6.1 s [R1, R7].</p></div>
-    <div><img src="assets/case_both_fail_platoon.png" alt="Slow-platoon scenario 01313: current-gap baseline contacts traffic; final PPO misses the exit"><p class="caption"><b>E · Slow platoon #01313.</b> The baseline contacts traffic at 4.1 s; final PPO avoids contact but misses the exit at 12.4 s, before its second change settles [R1, R7].</p></div>
+    <div><img src="assets/case_both_fail_accident.png" alt="Accident scenario 01531: both current-gap baseline and final PPO contact traffic"></div>
+    <div><img src="assets/case_both_fail_platoon.png" alt="Slow-platoon scenario 01313: current-gap baseline contacts traffic; final PPO misses the exit"></div>
   </div>
-  <p class="caption">Figure 6. Two both-fail cases. Top: current-gap baseline; bottom: final PPO + safety rule [R1, R7].</p>
-  <p class="small"><b>C #01531 · blocked escape and contact.</b> PPO attempts a rightward change from 0.0 s, but the rule blocks 31 of 32 requests. Trapped in lane 2, it contacts the accident queue at 6.1 s; BC/DAgger, scratch PPO, and GRPO also contact traffic. Training did not learn an early stop or other route; the filter rejects changes but cannot ensure braking prevents contact [R7].</p>
-  <p class="small"><b>E #01313 · too little slowing for the final change.</b> PPO avoids the baseline's contact but starts changes only at 7.1 and 10.1 s, crossing the exit at 12.4 s before the second 3 s change settles. A future-aware planner slows 9.6 m/s from the first blocked state and succeeds; PPO slows only 2.0 m/s. This indicates underlearned early slowing around the platoon [R7].</p>
-  <h3>4.4 Cases where the baseline succeeds but final PPO fails</h3>
-  <p class="small"><b>Four missed exits.</b> The baseline starts its second rightward change at 3.0–4.0 s; final PPO starts at 7.8–8.8 s (A #00197, #01048; D #01944) or never starts it (A #00510). All four remain recoverable by a future-aware planner from the first blocked state, but the planner slows more over the next five seconds than PPO does. The shared failure is insufficient slowing and waiting for a timely gap, rather than an impossible starting state [R7, R9]. Figure 5 shows #00197.</p>
-  <p class="small"><b>One contact.</b> In E #01394, the baseline starts its second change at 5.3 s and succeeds; PPO starts at 7.0 s. At 7.2 s, the truck in PPO's source lane is only 2.3 m ahead by bumper gap, yet the rule's current-lane check reads 31.1 m in the committed target lane and permits acceleration. PPO accelerates from 13.1 to 14.6 m/s and contacts the truck at 8.2 s. A danger flag had already arisen at 6.8 s, so avoiding contact alone would not ensure clean success. All five case animations are indexed in [R6, R9].</p>
+  <p class="caption">Figure 6. Two both-fail cases; top: current-gap baseline, bottom: final PPO + safety rule. C #01531: both contact traffic (baseline 5.4 s, PPO 6.1 s). E #01313: the baseline contacts at 4.1 s; PPO avoids contact but misses the exit at 12.4 s, before its second change settles [R1, R7].</p>
+  <p class="small"><b>C #01531 · blocked escape and contact.</b> The rule blocks 31 of PPO's 32 right-change requests from 0.0 s; trapped in lane 2, PPO contacts the accident queue at 6.1 s, as do BC/DAgger, scratch PPO and GRPO. The filter rejects changes but cannot ensure that braking prevents contact [R7]. <b>E #01313 · too little slowing.</b> PPO starts its changes at 7.1 and 10.1 s and crosses the exit before the second settles; a future-aware planner slows 9.6 m/s from the first blocked state and succeeds, PPO only 2.0 m/s [R7].</p>
   <h2>5. Interpretation and design changes</h2>
-  <p>The final policy meets every prespecified gate, supporting its use over the current-gap baseline <i>within this simulator</i>. The gain is consistent with coordinated acceleration and lane decisions under a safety filter. Imitation improves early PPO learning, but 20-million-step scratch PPO reaches a similar test score and slightly more successes. The filter prevents CCTV violations here but cannot guarantee safe changes with its constant-speed forecast [D1, R1, R2, R7].</p>
+  <h3>5.1 Week-4 design assumptions that proved wrong</h3>
   <table class="tight">
-    <colgroup><col style="width:27%"><col style="width:36%"><col style="width:37%"></colgroup>
-    <tr><th>Design-review item</th><th>Completed implementation</th><th>Consequence for interpretation</th></tr>
-    <tr><td>Policy size / initialization</td><td>256 × 2 network; expert BC + DAgger → PPO instead of the proposed 128 × 2 PPO candidate</td><td>The gate validates the implemented system, not the originally sized network.</td></tr>
-    <tr><td>Training budget</td><td>20.02 M PPO steps; fresh traffic draws, seed 0</td><td>Budget is recorded; results represent one training run.</td></tr>
-    <tr><td>DAgger checkpoint</td><td>Round 2 initializes PPO despite validation score 0.7799 vs round 1’s 0.7856</td><td>Checkpoint selection was not strictly validation-optimal.</td></tr>
-    <tr><td>Safety prediction</td><td>Same 32 observed inputs; constant-speed screening</td><td>Changed ego speeds and unfinished lane occupancy leave residual risk.</td></tr>
+    <colgroup><col style="width:35%"><col style="width:37%"><col style="width:28%"></colgroup>
+    <tr><th>Assumption in the design document</th><th>What the results showed</th><th>Why it failed</th></tr>
+    <tr><td>The rule holds every vehicle, ego included, at its current speed for 4 s; remaining risk comes from other drivers (cut-ins, YIELD/COMPETE); H2: the judge’s thresholds suffice.</td><td>11 dangerous changes remain, 10 rule-permitted: 6 after ego braking and 2 after ego acceleration mid-change; all target vehicles were already in the lane (§4.2).</td><td>The policy changes speed during the unabortable 3 s change and starts 42–44% of changes at the first allowed step, with no margin (§3.2).</td></tr>
+    <tr><td>Rule (c) keeps 2 m behind the vehicle ahead in its lane: the ego is in one lane.</td><td>#01394: the source-lane truck was 2.3 m ahead mid-change, but the rule read 31.1 m in the target lane and allowed acceleration; contact (§4.3).</td><td>A changing car spans two lanes for 3 s; the rule’s current lane switches to the target at the start.</td></tr>
+    <tr><td>The nearest front/rear vehicle per lane is enough to find a gap (partly wrong).</td><td>5 of 15 recoverable misses needed a gap farther back than observed (§4.2).</td><td>Secondary; the main cause is slowing too little.</td></tr>
   </table>
-  <h3>5.1 Limitations and conclusion</h3>
-  <p>Both train and test scenarios come from one synthetic generator; test scenarios are held out but not a separate traffic distribution. Evaluation fixes surrounding-vehicle randomness at seed 0, and each learned method has only one training seed. Policy variants differ in learning rate, critic warm-up, and, for the no-rule run, DAgger round count; several were trained on different machines. The score interval quantifies sampling uncertainty over the fixed scenario pool, not uncertainty from repeated training or real roads. Human intent, perception errors, and unfamiliar road geometry remain untested [D1, D2, R2].</p>
-  <p><b>Conclusion.</b> The final BC + DAgger → PPO policy with observation-based action filtering raises clean exit success from 43.4% to 94.4% and mean score from 0.5447 to 0.9240. It cuts contacts to 3/500 and CCTV violations to zero while passing every design gate. The 28 failures suggest three next steps: learn early slowing for blocked changes, forecast ego speed through a change, and check both occupied lanes until it settles. Test these under more training seeds and traffic generators.</p>
+  <h3>5.2 Decisions changed after the design review, and why</h3>
+  <table class="tight">
+    <colgroup><col style="width:27%"><col style="width:21%"><col style="width:52%"></colgroup>
+    <tr><th>Design-review decision</th><th>What was done</th><th>Reason and consequence</th></tr>
+    <tr><td>Network 128 × 2</td><td>256 × 2</td><td>Kept the BC network setting; PPO inherits it by starting from the BC weights.</td></tr>
+    <tr><td>Initialization (H3): scratch or BC from the reference rule</td><td>BC on planner experts, then DAgger</td><td>The reference rule’s 13 CCTV violations exceed the baseline’s 12, failing the gate check required before cloning; the experts were safe on all 1,500 cases.</td></tr>
+    <tr><td>Best-validation checkpoint</td><td>DAgger round 2 (0.7799 vs 0.7856)</td><td>Round 1 led only on 150 validation cases at one seed; round 2 was best on seeds 1–9 (78.8 vs 74.9% success), on 1,350 training cases (79.1 vs 74.6%) and with stochastic actions as PPO starts (92.7 vs 86.9%).</td></tr>
+    <tr><td>H1: decide mask use by a training-set comparison before the gate</td><td>Mask on; no prior comparison</td><td>Team decision (1 Dec) to train one candidate; the no-rule retrain ran later as an ablation (Table 3), so H1 was not decided as planned.</td></tr>
+    <tr><td>H2: tighten the follower limit toward 2.5 m/s²</td><td>Not done (3 m/s²)</td><td>Not run for lack of time although 11 dangerous changes remained; its effect is untested.</td></tr>
+  </table>
+  <h3>5.3 Limitations and conclusion</h3>
+  <p>One synthetic generator supplies both training and held-out test scenarios, and surrounding traffic is fixed at seed 0. Each learned method has one training seed; variants differ in learning rate, critic warm-up and, for the no-rule run, DAgger rounds, and some ran on different machines. The score interval reflects the fixed scenario pool, not retraining or real roads; human intent, perception errors and new road geometry are untested [D1, D2, R2].</p>
+  <p><b>Conclusion.</b> The final BC + DAgger → PPO policy with observation-based action filtering raises clean exit success from 43.4% to 94.4% and mean score from 0.5447 to 0.9240, with 3/500 contacts and no CCTV violations, passing every gate; this supports adopting it over the current-gap baseline <i>within this simulator</i>. Next steps: learn early slowing for blocked changes, forecast ego speed through a change, check both occupied lanes until it settles, and test with more training seeds and traffic generators.</p>
   <div class="callout" style="margin:1.5mm 0 0; padding:1.4mm 2.4mm;">
     <p style="margin:0; font-size:6.8pt; line-height:1.22; color:#333;"><b>Sources.</b>
-      <b>[D1]</b> <code>GoStop_V3_Design_Doc_2p_r2.pdf</code> (11 Nov 2026);
+      <b>[D1]</b> <code>docs/GoStop_V3_Design_Doc_2p_r2.pdf</code> (design review, 11 Nov 2026);
       <b>[D2]</b> <code>README.md</code>;
       <b>[R1]</b> <code>runs/comparison_baselines.json</code>;
       <b>[R2]</b> <code>RESULTS.md</code> (paired bootstrap);
@@ -289,7 +304,7 @@ tr:nth-child(even) td { background: #f7f7f7; }
       <b>[R6]</b> <code>runs/gate_gifs/index.md</code>;
       <b>[R7]</b> <code>runs/failures_*.md</code>, <code>causes_ppo_bc_dagger_r2.json</code>;
       <b>[R8]</b> <code>gostop3/grpo.py</code>;
-      <b>[R9]</b> <code>report/regression_replay_notes.md</code> (all <code>runs/</code> and <code>gostop3/</code> paths under <code>gostop_v3/</code>).
+      <b>[R9]</b> <code>report/regression_replay_notes.md</code> (<code>runs/</code>, <code>docs/</code> and <code>gostop3/</code> paths are under <code>gostop_v3/</code>).
     </p>
   </div>
   <div class="footer"><span>GoStop V3 · Final report</span><span>6 / 6</span></div>

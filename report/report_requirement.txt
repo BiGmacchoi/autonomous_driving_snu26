@@ -1,1 +1,10 @@
 Final reports - 6 page limits (~2 pages : Design doc, 2~6 pages: results, analysis, etc.)
+
+## 2026-12-06 update
+Report (10 points)
+
+Problem formulation and design (3): final answers to the four questions with the reason for each choice, and which assumptions in your week-4 design document proved wrong, and why.
+Quantitative results (4): metrics and scenarios fixed before you saw any results, a comparison with a baseline, and enough scenarios to support your conclusions. State whether you met your own criteria, and justify any criterion you changed.
+Code and reproducibility (3): one command on a clean checkout reproduces the quantitative tables and GIFs in your report, and the module structure is clear.
+
+Code release. Release everything needed to reproduce your results: source code, evaluation scripts, scenario lists and seeds, a container or lockfile, and trained weights if you use learning. We will not retrain your models. Exclude datasets that cannot be redistributed (provide a download script instead), credentials, and lab- or company-internal code or data. Use a public repository and write the commit hash of your submission in the report; only that commit is graded.

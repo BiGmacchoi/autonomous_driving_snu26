@@ -16,7 +16,8 @@
 | `gostop3/rollout.py`, `ppo.py`, `bc.py`, `viz.py` | 에피소드 실행, PPO, 행동 모방, 그림·GIF |
 | `lab.py` | 실행기 (`check / prepare / figures / evaluate / failure-gifs / video / bc / ppo / compare`) |
 | `docs/build_settings.py` | 팀원용 한글 설정 PDF `docs/GoStop_V3_Settings.pdf` |
-| `docs/build_doc.py` | 영문 설계 문서 `docs/GoStop_V3_Design_Doc.pdf` (교수님 예시 문서 형식, 대조군 수치 자동 삽입) |
+| `docs/build_doc.py` | 영문 설계 문서 초안 `docs/GoStop_V3_Design_Doc.pdf` (11-10, 교수님 예시 문서 형식, 대조군 수치 자동 삽입) |
+| `docs/GoStop_V3_Design_Doc_2p_r2.pdf` | design review 최종판 (11-11). gate 기준과 대조군 수치는 이 판이 기준이며, 최종 보고서의 [D1] |
 
 ```bash
 conda activate tau0

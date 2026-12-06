@@ -106,8 +106,10 @@ def main():
     ap.add_argument("--subset", default="test")
     ap.add_argument("--norule", action="store_true", help="evaluate without the rule (diagnostic)")
     ap.add_argument("--gifs", action="store_true")
+    ap.add_argument("--device", default="cpu",
+                    help="cpu (default), as in lab.py compare; on cuda, near-tied actions can differ")
     args = ap.parse_args()
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    dev = args.device if torch.cuda.is_available() else "cpu"
     model, ck = ActorCritic.load(args.model, device=dev)
     model.eval()
     cfg = SimConfig.from_dict(ck["sim_cfg"])
