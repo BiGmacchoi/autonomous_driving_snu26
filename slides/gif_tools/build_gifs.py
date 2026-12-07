@@ -94,7 +94,7 @@ def write_gif(frames, name):
     for k, f in enumerate(seq): f.save(os.path.join(tmp, f"{k:04d}.png"))
     out = os.path.join(OUT, name)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(tmp, "%04d.png"),
-                    "-filter_complex", "[0:v]split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
+                    "-filter_complex", "[0:v]split[a][b];[a]palettegen=max_colors=192:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
                     "-loop", "0", out], check=True)
     shutil.rmtree(tmp)
     print(f"{name}: {len(seq)} frames, {os.path.getsize(out)/1e6:.2f} MB", flush=True)
@@ -155,16 +155,33 @@ def slide5(res, W, H):
         out.append(hstack([v, p]))
     write_gif(out, "s5_platoon_mask.gif")
 
+TOP_CAM = ["top", 84, 22]        # orthographic top view: 84 m wide window, centred 22 m ahead of ego
+LBL_W = 190
+
+def side_label(H, name, col, fr, meta, final):
+    """left label column of a strip: name chip, t/v, outcome once finished"""
+    im = Image.new("RGB", (LBL_W, H), (255, 255, 255)); d = ImageDraw.Draw(im)
+    f = font(30)
+    bb = d.textbbox((0, 0), name, font=f)
+    d.rounded_rectangle([14, 16, 14 + bb[2] - bb[0] + 24, 16 + bb[3] - bb[1] + 16], radius=8, fill=col)
+    d.text((26 - bb[0], 24 - bb[1]), name, font=f, fill=(255, 255, 255))
+    d.text((16, 76), f"t={fr['t']:.1f}s", font=font(22, False), fill=GRAY)
+    d.text((16, 104), f"v={fr['v']:.1f}m/s", font=font(22, False), fill=GRAY)
+    if final:
+        txt, oc = OUTC.get(meta["out"], (meta["out"], GRAY))
+        d.text((16, H - 56), f"{txt} {meta['score']:.3f}", font=font(26), fill=oc)
+    return im
+
 def slide10(res, W, H):
     for k, lab in CMP:
         mc, fc = frames_of(res, (k, "ctrl", W, H)); mo, fo = frames_of(res, (k, "ours", W, H))
         n = max(len(fc), len(fo)); fc2, fo2 = pad_to(fc, n), pad_to(fo, n); out = []
         for j in range(n):
             (ic, gc), (io_, go) = fc2[j], fo2[j]
-            a = hud(ic, f"{lab} · Baseline", gc, mc, j >= len(fc) - 1, 2.4)
-            b = hud(io_, f"{lab} · PPO + 안전규칙", go, mo, j >= len(fo) - 1, 2.4)
-            sep = Image.new("RGB", (W, 6), (255, 255, 255))
-            out.append(vstack([a, sep, b, bar(W, mo, [(gc["x"], (148, 163, 184), "Baseline"), (go["x"], BLUE, "Ours")], 2.4, H=118)]))
+            a = hstack([side_label(H, "Baseline", (100, 116, 139), gc, mc, j >= len(fc) - 1), ic])
+            b = hstack([side_label(H, "Ours", BLUE, go, mo, j >= len(fo) - 1), io_])
+            sep = Image.new("RGB", (a.width, 8), (226, 232, 240))
+            out.append(vstack([a, sep, b, bar(a.width, mo, [(gc["x"], (100, 116, 139), None), (go["x"], BLUE, None)], 2.0)]))
         write_gif(out, f"s10_{k}.gif")
 
 def slide11(res, W, H):
@@ -175,12 +192,13 @@ def slide11(res, W, H):
 
 if __name__ == "__main__":
     which = sys.argv[1:] or ["3", "5", "10", "11"]
-    SZ = {"3": (960, 480), "5": (1040, 560), "10": (960, 380), "11": (1200, 330)}
+    SZ = {"3": (960, 480), "5": (1040, 560), "10": (900, 210), "11": (1200, 330)}
     jobs = []
     if "3" in which: jobs += [(k, "ours", *SZ["3"]) for k, _ in SC3]
     if "5" in which: jobs += [("platoon", "ours", *SZ["5"])]
-    if "10" in which: jobs += [(k, r, *SZ["10"]) for k, _ in CMP for r in ("ctrl", "ours")]
     res = asyncio.run(capture.capture_many(jobs, 0, 0, STEP, CAM)) if jobs else {}
+    if "10" in which:
+        res.update(asyncio.run(capture.capture_many([(k, r, *SZ["10"]) for k, _ in CMP for r in ("ctrl", "ours")], 0, 0, STEP, TOP_CAM)))
     if "11" in which:
         res.update(asyncio.run(capture.capture_many([(k, "ours", *SZ["11"]) for k, _ in FAIL], 0, 0, STEP, [-13, 13, 22, 27, 22])))
     if "3" in which: slide3(res, *SZ["3"])

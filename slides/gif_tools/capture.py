@@ -14,7 +14,12 @@ window.__cap = {
     const dyn = new THREE.Group(); scene.add(dyn);
     const built = buildRealActors(dyn, sc, run);
     const ego = createVehicleMesh('ego', 0x1d4ed8); scene.add(ego);
-    const camera = new THREE.PerspectiveCamera(44, W / H, 0.1, 600);
+    let camera;
+    if (this.cam[0] === 'top') {
+      const vw = this.cam[1], vh = vw * H / W;
+      camera = new THREE.OrthographicCamera(-vw / 2, vw / 2, vh / 2, -vh / 2, 1, 400);
+      camera.up.set(0, 0, -1);
+    } else camera = new THREE.PerspectiveCamera(44, W / H, 0.1, 600);
     this.s = {sc, run, renderer, scene, built, ego, camera};
     const f0 = run.frames[0], sx = [];
     run.cars.forEach((m, i) => { if (m[2] === 2) sx.push(f0.c[i][0]); });
@@ -28,7 +33,9 @@ window.__cap = {
     const blink = Math.floor(t * 2.5) % 2 === 0;
     built.hazards.forEach(h => h.visible = blink);
     const ex = st.ego[0];
-    const c = this.cam; camera.fov = c[3]; camera.updateProjectionMatrix(); camera.position.set(ex + c[0], c[1], c[4] || 0); camera.lookAt(ex + c[2], 0, 0);
+    const c = this.cam;
+    if (c[0] === 'top') { camera.position.set(ex + c[2], 80, 0); camera.lookAt(ex + c[2], 0, 0); }
+    else { camera.fov = c[3]; camera.updateProjectionMatrix(); camera.position.set(ex + c[0], c[1], c[4] || 0); camera.lookAt(ex + c[2], 0, 0); }
     renderer.render(scene, camera);
     return {png: renderer.domElement.toDataURL('image/png'), x: st.ego[0], y: st.ego[1], v: st.ego[3], i0: st.i0, fin: st.finished};
   },

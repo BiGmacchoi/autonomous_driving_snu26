@@ -1013,8 +1013,15 @@
     .gif-card img { display: block; height: var(--gif-h); width: auto; }
     .gif-card figcaption { font-size: 0.8rem; padding: 5px 10px; color: var(--text, #1f2937); line-height: 1.35; max-width: calc(var(--gif-h) * var(--gif-ar)); box-sizing: border-box; }
     .gif-grid:not(.cmp) { --gif-ar: 1.667; --gif-h: min(31vh, calc((100vw - 200px) / 5.1)); }
-    .gif-grid.cmp { --gif-ar: 1.086; --gif-h: min(33vh, calc((100vw - 200px) / 3.5)); }
-    .gif-grid.cmp .gif-card figcaption { font-size: 0.76rem; }
+    .gif-grid.cmp { --gif-ar: 2.096; --gif-h: min(26vh, calc((100vw - 220px) / 6.7)); gap: 14px; }
+    .cmp-card { background: #fff; border: 2px solid #cbd5e1; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
+    .cmp-card img { display: block; height: var(--gif-h); width: auto; }
+    .cmp-head { display: flex; justify-content: space-between; align-items: baseline; padding: 5px 12px; background: #1e3a5f; color: #fff; font-size: 1.0rem; }
+    .cmp-head .mono { font-size: 0.85rem; color: #c8a45c; }
+    .cmp-foot { padding: 5px 12px; font-size: 0.82rem; border-top: 1px solid #e2e8f0; max-width: calc(var(--gif-h) * var(--gif-ar)); box-sizing: border-box; }
+    .cmp .b, .gif-legend .b { color: #fff; background: #64748b; border-radius: 4px; padding: 0 6px; font-weight: 700; }
+    .cmp .o, .gif-legend .o { color: #fff; background: #1d4ed8; border-radius: 4px; padding: 0 6px; font-weight: 700; }
+    .cmp .arr { color: #94a3b8; margin: 0 2px; }
     .gif-legend { width: calc(var(--gif-h) * var(--gif-ar)); box-sizing: border-box; }
     .gif-note { text-align: center; font-size: 0.78rem; color: var(--text-secondary, #64748b); }
     .gif-solo { display: flex; flex-direction: column; align-items: center; --gif-ar: 2.27; --gif-h: min(60vh, calc((100vw - 200px) / 2.3)); }
@@ -1487,25 +1494,44 @@
     <section class="slide" data-notes="[약 35초 · 누적 5:35] 같은 Test 시나리오를 위는 Baseline, 아래는 PPO+안전규칙으로 동시에 재생한 GIF입니다. 사고 00846에서 Baseline은 4.9초에 정차 차량과 충돌하지만 제안 모델은 우회 합류에 성공하고, 정체와 군집에서도 Baseline 충돌을 감속 대기와 군집 통과로 바꿉니다. 원활에서는 출구 놓침을 만점 정착으로, 단속에서는 구간 내 위반을 단속선 이전 합류로 개선했습니다.">
       <div class="slide-wrap gif-wrap">
         <div class="slide-header a" style="margin-bottom: 12px;">
-          <div class="slide-kicker">05 · 3D Gate Replay · Baseline vs Ours (Exact 0.1s Data)</div>
-          <h2>3D 동시 주행 비교: 5대 상황 개선 사례</h2>
+          <div class="slide-kicker">05 · Gate Replay · Baseline vs Ours (Top View · Exact 0.1s Data)</div>
+          <h2>동시 주행 비교 (탑뷰): 5대 상황 개선 사례</h2>
         </div>
         <div class="gif-grid cmp a">
           <div class="gif-row">
-          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s10_free.gif" alt="A 원활 00153 · Baseline 출구 놓침(0.300) → 9.5 s 만점 정착(1.000)"><figcaption><strong>A 원활 00153</strong> · Baseline 출구 놓침(0.300) → 9.5 s 만점 정착(1.000)</figcaption></figure>
-          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s10_jam_col.gif" alt="B 정체 01026 · Baseline 6.5 s 충돌(0.000) → 감속 대기 후 합류(0.975)"><figcaption><strong>B 정체 01026</strong> · Baseline 6.5 s 충돌(0.000) → 감속 대기 후 합류(0.975)</figcaption></figure>
-          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s10_accident.gif" alt="C 사고 00846 · Baseline 4.9 s 정차 차량 충돌(0.000) → 우회 합류(0.736)"><figcaption><strong>C 사고 00846</strong> · Baseline 4.9 s 정차 차량 충돌(0.000) → 우회 합류(0.736)</figcaption></figure>
+            <div class="cmp-card">
+              <div class="cmp-head"><strong>A 원활</strong><span class="mono">#00153</span></div>
+              <img class="gif-live" src="assets/gifs/s10_free.gif" alt="A 원활 00153 Baseline vs Ours">
+              <div class="cmp-foot"><span class="b">Baseline</span> 출구 놓침 0.300 <span class="arr">→</span> <span class="o">Ours</span> 9.5 s 만점 정착 1.000</div>
+            </div>
+            <div class="cmp-card">
+              <div class="cmp-head"><strong>B 정체</strong><span class="mono">#01026</span></div>
+              <img class="gif-live" src="assets/gifs/s10_jam_col.gif" alt="B 정체 01026 Baseline vs Ours">
+              <div class="cmp-foot"><span class="b">Baseline</span> 6.5 s 충돌 0.000 <span class="arr">→</span> <span class="o">Ours</span> 감속 대기 후 합류 0.975</div>
+            </div>
+            <div class="cmp-card">
+              <div class="cmp-head"><strong>C 사고</strong><span class="mono">#00846</span></div>
+              <img class="gif-live" src="assets/gifs/s10_accident.gif" alt="C 사고 00846 Baseline vs Ours">
+              <div class="cmp-foot"><span class="b">Baseline</span> 4.9 s 정차 차량 충돌 0.000 <span class="arr">→</span> <span class="o">Ours</span> 우회 합류 0.736</div>
+            </div>
           </div>
           <div class="gif-row">
-          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s10_cctv.gif" alt="D 단속 00470 · Baseline 구간 내 변경 위반(0.060) → 단속선 이전 합류(1.000)"><figcaption><strong>D 단속 00470</strong> · Baseline 구간 내 변경 위반(0.060) → 단속선 이전 합류(1.000)</figcaption></figure>
-          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s10_platoon.gif" alt="E 군집 01590 · Baseline 5.9 s 트럭 충돌(0.000) → 군집 통과 합류(0.979)"><figcaption><strong>E 군집 01590</strong> · Baseline 5.9 s 트럭 충돌(0.000) → 군집 통과 합류(0.979)</figcaption></figure>
+            <div class="cmp-card">
+              <div class="cmp-head"><strong>D 단속</strong><span class="mono">#00470</span></div>
+              <img class="gif-live" src="assets/gifs/s10_cctv.gif" alt="D 단속 00470 Baseline vs Ours">
+              <div class="cmp-foot"><span class="b">Baseline</span> 단속 구간 내 변경 0.060 <span class="arr">→</span> <span class="o">Ours</span> 단속선 이전 합류 1.000</div>
+            </div>
+            <div class="cmp-card">
+              <div class="cmp-head"><strong>E 군집</strong><span class="mono">#01590</span></div>
+              <img class="gif-live" src="assets/gifs/s10_platoon.gif" alt="E 군집 01590 Baseline vs Ours">
+              <div class="cmp-foot"><span class="b">Baseline</span> 5.9 s 트럭 충돌 0.000 <span class="arr">→</span> <span class="o">Ours</span> 군집 통과 합류 0.979</div>
+            </div>
             <div class="panel gif-legend">
               <h3 style="margin:0 0 8px;">읽는 법</h3>
-              <ul class="corp-list" style="font-size:0.82rem; line-height:1.55;">
-                <li><strong>위</strong>: Baseline (current_gap 규칙)</li>
-                <li><strong>아래</strong>: PPO + 안전규칙 (ours)</li>
-                <li>같은 Test 시나리오 · 같은 주변 차량 · 2× 재생</li>
-                <li>막대: <span style="color:#94a3b8; font-weight:700;">●</span> Baseline · <span style="color:#1d4ed8; font-weight:700;">●</span> Ours 위치 (0 → 200 m)</li>
+              <ul class="corp-list" style="font-size:0.9rem; line-height:1.6;">
+                <li>한 칸 = 같은 Test 시나리오 · 같은 주변 차량</li>
+                <li><span class="b">Baseline</span> 위 · <span class="o">Ours</span> 아래 (탑뷰, 2× 재생)</li>
+                <li>막대: 두 차의 위치 0 → 출구 200 m</li>
               </ul>
             </div>
           </div>
