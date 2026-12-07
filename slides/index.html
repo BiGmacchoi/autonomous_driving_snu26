@@ -1004,6 +1004,8 @@
     .contact-link:hover { border-color: var(--accent-gold); background: #fdfbf6; }
 
 
+    .gif-card .bl-rate { display: inline-block; margin-top: 2px; font-weight: 700; color: #c53030; font-size: 0.76rem; }
+    .corp-table .crit { font-size: 0.74rem; color: var(--text-secondary, #64748b); white-space: nowrap; }
     /* ===== Auto-loop GIF demos (fixed design px; whole slide is zoomed to fit the screen) ===== */
     .slide-wrap.gif-wrap { width: 1440px; max-width: none; }
     .gif-wrap .slide-header { margin-bottom: 8px !important; }
@@ -1186,13 +1188,13 @@
         </div>
         <div class="gif-grid a">
           <div class="gif-row">
-          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_free.gif" alt="A 원활 · 간격 60–120 m, 고속 중 200 m 전 2회 변경"><figcaption><strong>A 원활</strong> · 간격 60–120 m, 고속 중 200 m 전 2회 변경</figcaption></figure>
-          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_jam.gif" alt="B 정체 · 이탈·양보·경쟁 운전자(비관측) 정체 열"><figcaption><strong>B 정체</strong> · 이탈·양보·경쟁 운전자(비관측) 정체 열</figcaption></figure>
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_free.gif" alt="A 원활 · 간격 60–120 m, 고속 중 200 m 전 2회 변경"><figcaption><strong>A 원활</strong> · 간격 60–120 m 고속 주행 중 200 m 전 2회 변경 — 속도 조절 타이밍<br><span class="bl-rate">Baseline 성공 79%</span></figcaption></figure>
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_jam.gif" alt="B 정체 · 이탈·양보·경쟁 운전자(비관측) 정체 열"><figcaption><strong>B 정체</strong> · 2·3차로 5–10 m/s 정체 열, 이탈·양보·경쟁 성향 비관측 — 양보할 차를 기다려야 함<br><span class="bl-rate">Baseline 성공 37%</span></figcaption></figure>
           </div>
           <div class="gif-row">
-          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_accident.gif" alt="C 사고 · 2·3차로 정차 차량 봉쇄 → 우회 합류"><figcaption><strong>C 사고</strong> · 2·3차로 정차 차량 봉쇄 → 우회 합류</figcaption></figure>
-          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_cctv.gif" alt="D 단속 · 파란 인지선 통과 후에야 CCTV 구간(빨강) 감지"><figcaption><strong>D 단속</strong> · 파란 인지선 통과 후에야 CCTV 구간(빨강) 감지</figcaption></figure>
-          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_platoon.gif" alt="E 군집 · 12 m 트럭 4–7대 저속 대열 추월·우회"><figcaption><strong>E 군집</strong> · 12 m 트럭 4–7대 저속 대열 추월·우회</figcaption></figure>
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_accident.gif" alt="C 사고 · 2·3차로 정차 차량 봉쇄 → 우회 합류"><figcaption><strong>C 사고</strong> · 2·3차로 정차 차량 봉쇄 — 감속해 열 뒤로 우회 합류<br><span class="bl-rate">Baseline 성공 19%</span></figcaption></figure>
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_cctv.gif" alt="D 단속 · 파란 인지선 통과 후에야 CCTV 구간(빨강) 감지"><figcaption><strong>D 단속</strong> · 출구 앞 최대 60 m 변경 금지, 파란 인지선을 지나야 보임 — 미리 변경<br><span class="bl-rate">Baseline 성공 42%</span></figcaption></figure>
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_platoon.gif" alt="E 군집 · 12 m 트럭 4–7대 저속 대열 추월·우회"><figcaption><strong>E 군집</strong> · 12 m 트럭 4–7대 저속 대열 — 추월 또는 감속 우회 판단<br><span class="bl-rate">Baseline 성공 40%</span></figcaption></figure>
           </div>
           <div class="gif-note">PPO + 안전규칙 실제 Test 궤적(0.1초 데이터, 2× 재생) · 아래 막대 = 출발 0 m → 출구 200 m 중 현재 위치 (빨강: 사고/단속 구간, 파랑: CCTV 인지선)</div>
         </div>
@@ -1373,7 +1375,7 @@
     <!-- ================================================================ -->
     <!-- SLIDE 8: FINAL GATE 9/9 PASS & PER-SITUATION BREAKTHROUGH        -->
     <!-- ================================================================ -->
-    <section class="slide" data-notes="[약 35초 · 누적 4:20] Test 500개 최종 Gate 결과입니다. 성공이 217에서 472(94.4%), 평균 점수가 0.5447에서 0.9240(+0.3793, 95% 신뢰구간 0.345~0.414)으로 상승했고, 충돌 65에서 3, 단속 위반 12에서 0으로 Gate 9개 기준을 전원 통과했습니다. 오른쪽 차트처럼 특히 사고 차로(+72%p)와 정체(+56%p)에서 극적으로 개선되었고, 짝 비교 기준 260건을 개선한 반면 역전은 5건에 그쳤습니다.">
+    <section class="slide" data-notes="[약 35초 · 누적 4:20] Test 500개 최종 Gate 결과입니다. 성공이 217에서 472(94.4%), 평균 점수가 0.5447에서 0.9240(+0.3793, 95% 신뢰구간 0.345~0.414)으로 상승했고, 충돌 65에서 3, 단속 위반 12에서 0으로 11월 11일 설계 문서에 미리 고정한 Gate 9개 기준(표의 사전 기준 열)을 전원 통과했습니다. 오른쪽 차트처럼 특히 사고 차로(+72%p)와 정체(+56%p)에서 극적으로 개선되었고, 짝 비교 기준 260건을 개선한 반면 역전은 5건에 그쳤습니다.">
       <div class="slide-wrap">
         <div class="slide-header a" style="margin-bottom: 12px;">
           <div class="slide-kicker">05 · Final Gate Result (Test 500 · 9/9 Pass)</div>
@@ -1385,17 +1387,17 @@
           <div>
             <table class="corp-table" style="font-size:0.82rem;">
               <thead>
-                <tr><th>Gate 기준 (총 9개 지표)</th><th>Baseline</th><th>Final PPO+규칙</th><th>판정</th></tr>
+                <tr><th>Gate 지표 (9개)</th><th>Baseline</th><th>Final PPO+규칙</th><th>사전 기준 (11-11 고정)</th><th>결과</th></tr>
               </thead>
               <tbody>
-                <tr class="row-hl"><td>성공 시나리오 (/500)</td><td class="mono">217</td><td class="mono"><strong>472 (94.4%)</strong></td><td><span class="badge badge-pass">+255</span></td></tr>
-                <tr class="row-hl"><td>평균 종합 점수</td><td class="mono">0.5447</td><td class="mono"><strong>0.9240</strong></td><td><span class="badge badge-pass">+0.379</span></td></tr>
-                <tr><td>위험 차로 변경</td><td class="mono">86</td><td class="mono"><strong>11</strong></td><td><span class="badge badge-pass">-75</span></td></tr>
-                <tr><td>책임 / 전체 충돌 (2개)</td><td class="mono">65 / 65</td><td class="mono"><strong>3 / 3</strong></td><td><span class="badge badge-pass">-62</span></td></tr>
-                <tr><td>단속(CCTV) 위반</td><td class="mono">12</td><td class="mono"><strong>0</strong></td><td><span class="badge badge-pass">-12</span></td></tr>
-                <tr><td>출구 놓침 + 시간 초과</td><td class="mono">190</td><td class="mono"><strong>16</strong> (15+1)</td><td><span class="badge badge-pass">-174</span></td></tr>
-                <tr><td>상황별 성공 A–E (/100)</td><td class="mono">79/37/19/42/40</td><td class="mono"><strong>97/93/91/96/95</strong></td><td><span class="badge badge-pass">ALL</span></td></tr>
-                <tr><td>공통 212 성공 시간효율</td><td class="mono">0.9643</td><td class="mono"><strong>0.9740</strong></td><td><span class="badge badge-pass">+0.010</span></td></tr>
+                <tr class="row-hl"><td>성공 시나리오 (/500)</td><td class="mono">217</td><td class="mono"><strong>472 (94.4%)</strong></td><td><span class="crit">증가 (엄격)</span></td><td><span class="badge badge-pass">✓ +255</span></td></tr>
+                <tr class="row-hl"><td>평균 종합 점수</td><td class="mono">0.5447</td><td class="mono"><strong>0.9240</strong></td><td><span class="crit">증가 (엄격)</span></td><td><span class="badge badge-pass">✓ +0.379</span></td></tr>
+                <tr><td>위험 차로 변경</td><td class="mono">86</td><td class="mono"><strong>11</strong></td><td><span class="crit">감소</span></td><td><span class="badge badge-pass">✓ −75</span></td></tr>
+                <tr><td>책임 / 전체 충돌 (2개)</td><td class="mono">65 / 65</td><td class="mono"><strong>3 / 3</strong></td><td><span class="crit">각각 같거나 개선</span></td><td><span class="badge badge-pass">✓ −62</span></td></tr>
+                <tr><td>단속(CCTV) 위반</td><td class="mono">12</td><td class="mono"><strong>0</strong></td><td><span class="crit">같거나 개선</span></td><td><span class="badge badge-pass">✓ −12</span></td></tr>
+                <tr><td>출구 놓침 + 시간 초과</td><td class="mono">190</td><td class="mono"><strong>16</strong> (15+1)</td><td><span class="crit">같거나 개선</span></td><td><span class="badge badge-pass">✓ −174</span></td></tr>
+                <tr><td>상황별 성공 A–E (/100)</td><td class="mono">79/37/19/42/40</td><td class="mono"><strong>97/93/91/96/95</strong></td><td><span class="crit">각 ≥ Baseline − 5</span></td><td><span class="badge badge-pass">✓ 5/5</span></td></tr>
+                <tr><td>공통 212 성공 시간효율</td><td class="mono">0.9643</td><td class="mono"><strong>0.9740</strong></td><td><span class="crit">≥ Baseline − 0.05</span></td><td><span class="badge badge-pass">✓ +0.010</span></td></tr>
               </tbody>
             </table>
           </div>
