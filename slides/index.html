@@ -158,7 +158,7 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 46px 68px 56px;
+      padding: 30px 40px 52px;
       opacity: 0;
       pointer-events: none;
       overflow-y: auto;
@@ -182,8 +182,8 @@
     }
 
     .slide-wrap {
-      width: 100%;
-      max-width: 1120px;
+      width: 1120px;
+      max-width: none;
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -1004,29 +1004,30 @@
     .contact-link:hover { border-color: var(--accent-gold); background: #fdfbf6; }
 
 
-    /* ===== Auto-loop GIF demos ===== */
-    .slide-wrap.gif-wrap { max-width: min(1760px, 100%); }
+    /* ===== Auto-loop GIF demos (fixed design px; whole slide is zoomed to fit the screen) ===== */
+    .slide-wrap.gif-wrap { width: 1440px; max-width: none; }
     .gif-wrap .slide-header { margin-bottom: 8px !important; }
     .gif-grid { display: flex; flex-direction: column; gap: 10px; }
     .gif-row { display: flex; justify-content: center; gap: 12px; }
     .gif-card { margin: 0; background: #fff; border: 1px solid var(--border, #d9e1ea); border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(15,23,42,0.06); }
     .gif-card img { display: block; height: var(--gif-h); width: auto; }
     .gif-card figcaption { font-size: 0.8rem; padding: 5px 10px; color: var(--text, #1f2937); line-height: 1.35; max-width: calc(var(--gif-h) * var(--gif-ar)); box-sizing: border-box; }
-    .gif-grid:not(.cmp) { --gif-ar: 1.667; --gif-h: min(31vh, calc((100vw - 200px) / 5.1)); }
-    .gif-grid.cmp { --gif-ar: 2.252; --gif-h: min(26vh, calc((100vw - 220px) / 7.1)); gap: 14px; }
+    .gif-grid:not(.cmp) { --gif-ar: 1.667; --gif-h: 262px; }
+    .gif-grid.cmp { gap: 14px; }
+    .gif-grid.cmp .gif-row > * { flex: 1 1 0; min-width: 0; }
     .cmp-card { background: #fff; border: 2px solid #cbd5e1; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
-    .cmp-card img { display: block; height: var(--gif-h); width: auto; }
+    .cmp-card img { display: block; width: 100%; height: auto; }
     .cmp-head { display: flex; justify-content: space-between; align-items: baseline; padding: 5px 12px; background: #1e3a5f; color: #fff; font-size: 1.0rem; }
     .cmp-head .mono { font-size: 0.85rem; color: #c8a45c; }
-    .cmp-foot { padding: 5px 12px; font-size: 0.82rem; border-top: 1px solid #e2e8f0; max-width: calc(var(--gif-h) * var(--gif-ar)); box-sizing: border-box; }
+    .cmp-foot { padding: 5px 12px; font-size: 0.82rem; border-top: 1px solid #e2e8f0; }
     .cmp .b, .gif-legend .b { color: #fff; background: #64748b; border-radius: 4px; padding: 0 6px; font-weight: 700; }
     .cmp .o, .gif-legend .o { color: #fff; background: #1d4ed8; border-radius: 4px; padding: 0 6px; font-weight: 700; }
     .cmp .arr { color: #94a3b8; margin: 0 2px; }
-    .gif-legend { width: calc(var(--gif-h) * var(--gif-ar)); box-sizing: border-box; }
+    .gif-legend { box-sizing: border-box; }
     .gif-note { text-align: center; font-size: 0.78rem; color: var(--text-secondary, #64748b); }
-    .gif-solo { display: flex; flex-direction: column; align-items: center; --gif-ar: 2.27; --gif-h: min(60vh, calc((100vw - 200px) / 2.3)); }
+    .gif-solo { display: flex; flex-direction: column; align-items: center; --gif-ar: 2.275; --gif-h: 540px; }
     .gif-solo .callout { max-width: calc(var(--gif-h) * var(--gif-ar)); box-sizing: border-box; }
-    .fail-stack { display: flex; flex-direction: column; gap: 8px; --gif-ar: 2.97; --gif-h: min(24.5vh, calc((100vw - 200px) / 4.4)); }
+    .fail-stack { display: flex; flex-direction: column; gap: 8px; --gif-ar: 2.978; --gif-h: 205px; }
     .fail-row { display: flex; gap: 12px; align-items: stretch; }
     .fail-txt { flex: 1; padding: 8px 14px !important; display: flex; flex-direction: column; justify-content: center; word-break: keep-all; }
     .fail-txt div { font-size: 0.98rem !important; line-height: 1.55 !important; }
@@ -2867,6 +2868,32 @@ window.REAL_TRAJ = {"dt":0.1,"lane_w":3.5,"scenarios":{"free":{"token":"gostop3_
        8. MASTER LOOP (Auto-pauses when leaving a 3D slide!)
        ================================================================== */
     let lastTime = performance.now();
+
+    /* ---- fit every slide's content to the screen (fills full-screen, no empty margins) ---- */
+    function fitSlides() {
+      document.querySelectorAll('.slide').forEach(sl => {
+        const kids = Array.from(sl.children);
+        kids.forEach(k => { k.style.zoom = 1; });
+        let w = 0, h = 0;
+        kids.forEach(k => {
+          const cs = getComputedStyle(k);
+          if (cs.position === 'absolute' || cs.position === 'fixed') return;
+          w = Math.max(w, k.offsetWidth);
+          h += k.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
+        });
+        const ps = getComputedStyle(sl);
+        const aw = sl.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+        const ah = sl.clientHeight - parseFloat(ps.paddingTop) - parseFloat(ps.paddingBottom);
+        if (!w || !h) return;
+        const z = Math.max(0.5, Math.min(aw / w, ah / h, 2.2));
+        kids.forEach(k => { k.style.zoom = z; });
+      });
+    }
+    window.addEventListener('resize', fitSlides);
+    window.addEventListener('load', fitSlides);
+    document.addEventListener('fullscreenchange', () => setTimeout(fitSlides, 50));
+    document.querySelectorAll('img').forEach(im => im.addEventListener('load', fitSlides, { once: true }));
+
     function onSlideChanged(idx) {
       lastTime = performance.now();
       const sl = document.querySelectorAll('.slide')[idx];
