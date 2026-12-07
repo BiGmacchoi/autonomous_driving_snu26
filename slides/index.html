@@ -1013,7 +1013,7 @@
     .gif-card img { display: block; height: var(--gif-h); width: auto; }
     .gif-card figcaption { font-size: 0.8rem; padding: 5px 10px; color: var(--text, #1f2937); line-height: 1.35; max-width: calc(var(--gif-h) * var(--gif-ar)); box-sizing: border-box; }
     .gif-grid:not(.cmp) { --gif-ar: 1.667; --gif-h: min(31vh, calc((100vw - 200px) / 5.1)); }
-    .gif-grid.cmp { --gif-ar: 2.096; --gif-h: min(26vh, calc((100vw - 220px) / 6.7)); gap: 14px; }
+    .gif-grid.cmp { --gif-ar: 2.252; --gif-h: min(26vh, calc((100vw - 220px) / 7.1)); gap: 14px; }
     .cmp-card { background: #fff; border: 2px solid #cbd5e1; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
     .cmp-card img { display: block; height: var(--gif-h); width: auto; }
     .cmp-head { display: flex; justify-content: space-between; align-items: baseline; padding: 5px 12px; background: #1e3a5f; color: #fff; font-size: 1.0rem; }
@@ -1491,11 +1491,11 @@
     <!-- ================================================================ -->
     <!-- SLIDE 10: THREE.JS DEMO #3 — UNIFIED 3D COMPARISON (5 IMPROVED)  -->
     <!-- ================================================================ -->
-    <section class="slide" data-notes="[약 35초 · 누적 5:35] 같은 Test 시나리오를 위는 Baseline, 아래는 PPO+안전규칙으로 동시에 재생한 GIF입니다. 사고 00846에서 Baseline은 4.9초에 정차 차량과 충돌하지만 제안 모델은 우회 합류에 성공하고, 정체와 군집에서도 Baseline 충돌을 감속 대기와 군집 통과로 바꿉니다. 원활에서는 출구 놓침을 만점 정착으로, 단속에서는 구간 내 위반을 단속선 이전 합류로 개선했습니다.">
+    <section class="slide" data-notes="[약 35초 · 누적 5:35] 같은 Test 시나리오를 왼쪽은 Baseline, 오른쪽은 PPO+안전규칙으로 동시에 재생한 GIF입니다. 사고 00846에서 Baseline은 4.9초에 정차 차량과 충돌하지만 제안 모델은 우회 합류에 성공하고, 정체와 군집에서도 Baseline 충돌을 감속 대기와 군집 통과로 바꿉니다. 원활에서는 출구 놓침을 만점 정착으로, 단속에서는 구간 내 위반을 단속선 이전 합류로 개선했습니다.">
       <div class="slide-wrap gif-wrap">
         <div class="slide-header a" style="margin-bottom: 12px;">
-          <div class="slide-kicker">05 · Gate Replay · Baseline vs Ours (Top View · Exact 0.1s Data)</div>
-          <h2>동시 주행 비교 (탑뷰): 5대 상황 개선 사례</h2>
+          <div class="slide-kicker">05 · Gate Replay · Baseline vs Ours (3D Chase View · Exact 0.1s Data)</div>
+          <h2>3D 동시 주행 비교: 5대 상황 개선 사례</h2>
         </div>
         <div class="gif-grid cmp a">
           <div class="gif-row">
@@ -1530,7 +1530,7 @@
               <h3 style="margin:0 0 8px;">읽는 법</h3>
               <ul class="corp-list" style="font-size:0.9rem; line-height:1.6;">
                 <li>한 칸 = 같은 Test 시나리오 · 같은 주변 차량</li>
-                <li><span class="b">Baseline</span> 위 · <span class="o">Ours</span> 아래 (탑뷰, 2× 재생)</li>
+                <li>왼쪽 <span class="b">Baseline</span> · 오른쪽 <span class="o">Ours</span> (2× 재생)</li><li>끝나면 화면이 회색으로 멈추고 결과 표시</li>
                 <li>막대: 두 차의 위치 0 → 출구 200 m</li>
               </ul>
             </div>

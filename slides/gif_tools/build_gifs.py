@@ -155,22 +155,28 @@ def slide5(res, W, H):
         out.append(hstack([v, p]))
     write_gif(out, "s5_platoon_mask.gif")
 
-TOP_CAM = ["top", 84, 22]        # orthographic top view: 84 m wide window, centred 22 m ahead of ego
-LBL_W = 190
+BEV_CAM = [-30, 22, 12, 44, 0]      # original deck "3D view": high chase camera behind the ego
 
-def side_label(H, name, col, fr, meta, final):
-    """left label column of a strip: name chip, t/v, outcome once finished"""
-    im = Image.new("RGB", (LBL_W, H), (255, 255, 255)); d = ImageDraw.Draw(im)
-    f = font(30)
-    bb = d.textbbox((0, 0), name, font=f)
-    d.rounded_rectangle([14, 16, 14 + bb[2] - bb[0] + 24, 16 + bb[3] - bb[1] + 16], radius=8, fill=col)
-    d.text((26 - bb[0], 24 - bb[1]), name, font=f, fill=(255, 255, 255))
-    d.text((16, 76), f"t={fr['t']:.1f}s", font=font(22, False), fill=GRAY)
-    d.text((16, 104), f"v={fr['v']:.1f}m/s", font=font(22, False), fill=GRAY)
+def end_view(im, name, col, fr, meta, final, s=2.0):
+    """chip + t/v on the view; once finished: freeze grayed-out with a big outcome badge"""
+    if final:
+        g = im.convert("L").convert("RGB")
+        im = Image.blend(g, Image.new("RGB", im.size, (255, 255, 255)), 0.35)
+    ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    x = int(10 * s); y = int(8 * s)
+    x += pill(d, (x, y), name, font(int(19 * s)), bg=col + (240,), pad=(int(7 * s), int(3 * s))) + int(6 * s)
+    pill(d, (x, y + int(3 * s)), f"t={fr['t']:.1f}s  v={fr['v']:.1f}m/s", font(int(13 * s), False))
     if final:
         txt, oc = OUTC.get(meta["out"], (meta["out"], GRAY))
-        d.text((16, H - 56), f"{txt} {meta['score']:.3f}", font=font(26), fill=oc)
-    return im
+        big = font(int(30 * s)); sm = font(int(18 * s))
+        t1, t2 = txt, f"점수 {meta['score']:.3f}"
+        b1 = d.textbbox((0, 0), t1, font=big); b2 = d.textbbox((0, 0), t2, font=sm)
+        w = max(b1[2] - b1[0], b2[2] - b2[0]) + int(40 * s); h = (b1[3] - b1[1]) + (b2[3] - b2[1]) + int(34 * s)
+        cx, cy = im.width // 2, int(im.height * 0.36)
+        d.rounded_rectangle([cx - w // 2, cy - h // 2, cx + w // 2, cy + h // 2], radius=int(10 * s), fill=oc + (240,))
+        d.text((cx, cy - h // 2 + int(12 * s)), t1, font=big, fill=(255, 255, 255), anchor="mt")
+        d.text((cx, cy + h // 2 - int(12 * s)), t2, font=sm, fill=(255, 255, 255), anchor="mb")
+    return Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
 
 def slide10(res, W, H):
     for k, lab in CMP:
@@ -178,10 +184,10 @@ def slide10(res, W, H):
         n = max(len(fc), len(fo)); fc2, fo2 = pad_to(fc, n), pad_to(fo, n); out = []
         for j in range(n):
             (ic, gc), (io_, go) = fc2[j], fo2[j]
-            a = hstack([side_label(H, "Baseline", (100, 116, 139), gc, mc, j >= len(fc) - 1), ic])
-            b = hstack([side_label(H, "Ours", BLUE, go, mo, j >= len(fo) - 1), io_])
-            sep = Image.new("RGB", (a.width, 8), (226, 232, 240))
-            out.append(vstack([a, sep, b, bar(a.width, mo, [(gc["x"], (100, 116, 139), None), (go["x"], BLUE, None)], 2.0)]))
+            a = end_view(ic, "Baseline", (100, 116, 139), gc, mc, j >= len(fc) - 1)
+            b = end_view(io_, "Ours", BLUE, go, mo, j >= len(fo) - 1)
+            top = hstack([a, b], gap=8, bg=(226, 232, 240))
+            out.append(vstack([top, bar(top.width, mo, [(gc["x"], (100, 116, 139), None), (go["x"], BLUE, None)], 2.0)]))
         write_gif(out, f"s10_{k}.gif")
 
 def slide11(res, W, H):
@@ -192,13 +198,13 @@ def slide11(res, W, H):
 
 if __name__ == "__main__":
     which = sys.argv[1:] or ["3", "5", "10", "11"]
-    SZ = {"3": (960, 480), "5": (1040, 560), "10": (900, 210), "11": (1200, 330)}
+    SZ = {"3": (960, 480), "5": (1040, 560), "10": (640, 480), "11": (1200, 330)}
     jobs = []
     if "3" in which: jobs += [(k, "ours", *SZ["3"]) for k, _ in SC3]
     if "5" in which: jobs += [("platoon", "ours", *SZ["5"])]
     res = asyncio.run(capture.capture_many(jobs, 0, 0, STEP, CAM)) if jobs else {}
     if "10" in which:
-        res.update(asyncio.run(capture.capture_many([(k, r, *SZ["10"]) for k, _ in CMP for r in ("ctrl", "ours")], 0, 0, STEP, TOP_CAM)))
+        res.update(asyncio.run(capture.capture_many([(k, r, *SZ["10"]) for k, _ in CMP for r in ("ctrl", "ours")], 0, 0, STEP, BEV_CAM)))
     if "11" in which:
         res.update(asyncio.run(capture.capture_many([(k, "ours", *SZ["11"]) for k, _ in FAIL], 0, 0, STEP, [-13, 13, 22, 27, 22])))
     if "3" in which: slide3(res, *SZ["3"])
