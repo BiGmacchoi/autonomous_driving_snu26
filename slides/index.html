@@ -1003,6 +1003,28 @@
 
     .contact-link:hover { border-color: var(--accent-gold); background: #fdfbf6; }
 
+
+    /* ===== Auto-loop GIF demos ===== */
+    .slide-wrap.gif-wrap { max-width: min(1760px, 100%); }
+    .gif-wrap .slide-header { margin-bottom: 8px !important; }
+    .gif-grid { display: flex; flex-direction: column; gap: 10px; }
+    .gif-row { display: flex; justify-content: center; gap: 12px; }
+    .gif-card { margin: 0; background: #fff; border: 1px solid var(--border, #d9e1ea); border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(15,23,42,0.06); }
+    .gif-card img { display: block; height: var(--gif-h); width: auto; }
+    .gif-card figcaption { font-size: 0.8rem; padding: 5px 10px; color: var(--text, #1f2937); line-height: 1.35; max-width: calc(var(--gif-h) * var(--gif-ar)); box-sizing: border-box; }
+    .gif-grid:not(.cmp) { --gif-ar: 1.667; --gif-h: min(31vh, calc((100vw - 200px) / 5.1)); }
+    .gif-grid.cmp { --gif-ar: 1.086; --gif-h: min(33vh, calc((100vw - 200px) / 3.5)); }
+    .gif-grid.cmp .gif-card figcaption { font-size: 0.76rem; }
+    .gif-legend { width: calc(var(--gif-h) * var(--gif-ar)); box-sizing: border-box; }
+    .gif-note { text-align: center; font-size: 0.78rem; color: var(--text-secondary, #64748b); }
+    .gif-solo { display: flex; flex-direction: column; align-items: center; --gif-ar: 2.27; --gif-h: min(60vh, calc((100vw - 200px) / 2.3)); }
+    .gif-solo .callout { max-width: calc(var(--gif-h) * var(--gif-ar)); box-sizing: border-box; }
+    .fail-stack { display: flex; flex-direction: column; gap: 8px; --gif-ar: 2.97; --gif-h: min(24.5vh, calc((100vw - 200px) / 4.4)); }
+    .fail-row { display: flex; gap: 12px; align-items: stretch; }
+    .fail-txt { flex: 1; padding: 8px 14px !important; display: flex; flex-direction: column; justify-content: center; word-break: keep-all; }
+    .fail-txt div { font-size: 0.98rem !important; line-height: 1.55 !important; }
+    .fail-txt h3 { font-size: 1.2rem !important; }
+
     /* ===== PDF Print CSS ===== */
     @media print {
       .progress, .counter, .hint, .top-controls, .play-overlay, nav, button,
@@ -1148,60 +1170,23 @@
     <!-- ================================================================ -->
     <!-- SLIDE 3: THREE.JS DEMO #1 — 5 SCENARIOS 3D (CLICK TO PLAY)       -->
     <!-- ================================================================ -->
-    <section class="slide" data-notes="[약 35초 · 누적 1:30] [데모: B 정체 또는 C 사고 1개 선택 후 재생 클릭] 5가지 주행 상황을 실제 0.1초 시뮬레이터 데이터 기반 Three.js 3D로 구현했습니다. A 원활, B 정체(이탈·양보·경쟁 비관측), C 사고 차로 차단, D 인지 전 숨겨진 CCTV 단속 구간, E 12m 트럭 저속 군집까지 상황당 학습 300개, 평가 100개로 구성됩니다.">
-      <div class="slide-wrap">
+    <section class="slide" data-notes="[약 35초 · 누적 1:30] 5가지 주행 상황입니다. 실제 0.1초 시뮬레이터 궤적을 3D로 렌더링한 GIF이며, 각 화면 아래 막대는 200m 출구까지 현재 위치를 보여줍니다. A 원활, B 정체(이탈·양보·경쟁 성향은 비관측), C 사고 차로 차단, D 인지선 통과 후에야 보이는 CCTV 단속 구간, E 12m 트럭 저속 군집까지 상황당 학습 300개, 평가 100개로 구성됩니다.">
+      <div class="slide-wrap gif-wrap">
         <div class="slide-header a" style="margin-bottom: 14px;">
-          <div class="slide-kicker">01 · Interactive 3D Scenarios (Three.js · Real 0.1s Data)</div>
+          <div class="slide-kicker">01 · 3D Scenarios (Three.js · Real 0.1s Data · Auto-loop GIF)</div>
           <h2>5대 주행 시나리오 3D 시뮬레이터</h2>
         </div>
-
-        <div class="two-col-6040 a">
-          <div class="sim-shell" onclick="event.stopPropagation()">
-            <div class="sim-toolbar">
-              <div class="sim-btn-group" id="sc-btns">
-                <button class="sim-btn active" data-sc="free">A 원활</button>
-                <button class="sim-btn" data-sc="jam">B 정체</button>
-                <button class="sim-btn" data-sc="accident">C 사고</button>
-                <button class="sim-btn" data-sc="cctv">D 단속</button>
-                <button class="sim-btn" data-sc="platoon">E 군집</button>
-              </div>
-              <div class="sim-btn-group">
-                <button class="sim-btn gold active" id="sc-cam-high">3D 뷰</button>
-                <button class="sim-btn gold" id="sc-cam-top">탑다운</button>
-                <button class="sim-btn play-primary" id="sc-play">▶ 재생</button>
-                <button class="sim-btn" id="sc-reset">↺</button>
-              </div>
-            </div>
-            <div class="sim-stage" id="stage-sc" style="height: 418px;">
-              <div class="play-overlay" id="sc-overlay" title="재생">
-                <div class="play-pill"><svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></div>
-              </div>
-              <div class="sim-hud" id="hud-sc">
-                <span><strong>A 원활</strong></span>
-                <span id="hud-sc-t">t=0.0s</span>
-                <span id="hud-sc-x">x=0/200m</span>
-                <span id="hud-sc-v">18.0m/s</span>
-              </div>
-              <div class="sim-hud-badge" id="hud-sc-tag">READY · 00153</div>
-            </div>
+        <div class="gif-grid a">
+          <div class="gif-row">
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_free.gif" alt="A 원활 · 간격 60–120 m, 고속 중 200 m 전 2회 변경"><figcaption><strong>A 원활</strong> · 간격 60–120 m, 고속 중 200 m 전 2회 변경</figcaption></figure>
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_jam.gif" alt="B 정체 · 이탈·양보·경쟁 운전자(비관측) 정체 열"><figcaption><strong>B 정체</strong> · 이탈·양보·경쟁 운전자(비관측) 정체 열</figcaption></figure>
           </div>
-
-          <div class="panel" style="min-height: 466px; display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3 id="sc-spec-title" style="margin:0;">A. 원활 (Free Flow)</h3>
-                <span class="badge badge-navy" id="sc-spec-tok">00153</span>
-              </div>
-              <ul class="corp-list" id="sc-spec-bullets">
-                <li><strong>교통 조건:</strong> 간격 60–120 m · 속도 14–21 m/s</li>
-                <li><strong>핵심 난관:</strong> 고속 주행 중 200 m 전 2회 차로 변경</li>
-                <li><strong>Baseline 실패:</strong> 속도 미조절로 출구 놓침 21건</li>
-              </ul>
-            </div>
-            <div class="callout gold" style="font-size:0.84rem;">
-              <strong>부분 관측 원칙:</strong> 주변 차량의 성향(이탈·양보·경쟁), 미래 의도, 인지 전 CCTV 위치는 <strong>관측 불가능한 정보</strong>입니다.
-            </div>
+          <div class="gif-row">
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_accident.gif" alt="C 사고 · 2·3차로 정차 차량 봉쇄 → 우회 합류"><figcaption><strong>C 사고</strong> · 2·3차로 정차 차량 봉쇄 → 우회 합류</figcaption></figure>
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_cctv.gif" alt="D 단속 · 파란 인지선 통과 후에야 CCTV 구간(빨강) 감지"><figcaption><strong>D 단속</strong> · 파란 인지선 통과 후에야 CCTV 구간(빨강) 감지</figcaption></figure>
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s3_platoon.gif" alt="E 군집 · 12 m 트럭 4–7대 저속 대열 추월·우회"><figcaption><strong>E 군집</strong> · 12 m 트럭 4–7대 저속 대열 추월·우회</figcaption></figure>
           </div>
+          <div class="gif-note">PPO + 안전규칙 실제 Test 궤적(0.1초 데이터, 2× 재생) · 아래 막대 = 출발 0 m → 출구 200 m 중 현재 위치 (빨강: 사고/단속 구간, 파랑: CCTV 인지선)</div>
         </div>
       </div>
     </section>
@@ -1249,83 +1234,16 @@
     <!-- ================================================================ -->
     <!-- SLIDE 6: THREE.JS DEMO #2 — REAL SAFETY SHIELD (CLICK TO PLAY)   -->
     <!-- ================================================================ -->
-    <section class="slide" data-notes="[약 30초 · 누적 2:30] [데모: C 사고 00846 재생 클릭] 실제 Test 00846에서 매 0.1초 safety.py가 작동한 기록입니다. 사고 정차 열 옆에서는 우측 변경 3개 행동이 Rule (a)로 즉시 차단되고, 남은 허용 행동 중 PPO가 선택한 행동이 별표로 실행됩니다.">
-      <div class="slide-wrap">
+    <section class="slide" data-notes="[약 30초 · 누적 2:30] 실제 Test E 군집 01590에서 매 0.1초 safety.py 마스크가 작동한 기록입니다. 오른쪽 3×3 격자에서 트럭이 옆 차로를 지나는 동안 우측 변경이 Rule a로 차단되고, 차단이 풀린 직후 4.3초와 10.6초에 PPO가 허용된 행동 중 차로 변경을 별표로 실행합니다. 이 에피소드에서만 76번 교정이 일어났고 0.979점으로 성공했습니다.">
+      <div class="slide-wrap gif-wrap">
         <div class="slide-header a" style="margin-bottom: 14px;">
-          <div class="slide-kicker">02 · Interactive 3D Safety Shield (Three.js · Real safety.py)</div>
+          <div class="slide-kicker">02 · 3D Safety Shield (Three.js · Real safety.py log)</div>
           <h2>실시간 3D 안전 규칙 쉴드 & 9-Action 마스크</h2>
         </div>
-
-        <div class="two-col-6040 a">
-          <div class="sim-shell" onclick="event.stopPropagation()">
-            <div class="sim-toolbar">
-              <div class="sim-btn-group" id="sh-btns">
-                <button class="sim-btn active" data-preset="jam_col">B 정체</button>
-                <button class="sim-btn" data-preset="accident">C 사고</button>
-                <button class="sim-btn" data-preset="cctv">D 단속</button>
-                <button class="sim-btn" data-preset="platoon">E 군집</button>
-              </div>
-              <div class="sim-btn-group">
-                <button class="sim-btn gold active" id="sh-cam-high">3D 뷰</button>
-                <button class="sim-btn gold" id="sh-cam-top">탑다운</button>
-                <button class="sim-btn play-primary" id="sh-play">▶ 재생</button>
-                <button class="sim-btn" id="sh-reset">↺</button>
-              </div>
-            </div>
-            <div class="sim-stage" id="stage-shield" style="height: 382px;">
-              <div class="play-overlay" id="sh-overlay" title="재생">
-                <div class="play-pill"><svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></div>
-              </div>
-              <div class="sim-hud" id="hud-sh">
-                <span id="hud-sh-t">t=0.0s</span>
-                <span id="hud-sh-v">18.0m/s</span>
-                <span id="hud-sh-fg">전방:--</span>
-                <span id="hud-sh-rg">우후방:--</span>
-              </div>
-              <div class="sim-hud-badge" id="hud-sh-status">READY</div>
-            </div>
-            <div class="sim-legend">
-              <span><i class="leg-dot" style="background:#276749;"></i>안전 빔</span>
-              <span><i class="leg-dot" style="background:#c53030;"></i>차단 유발 빔</span>
-              <span><i class="leg-dot" style="background:#1e3a5f; border:1px solid #c8a45c;"></i>★ 실행 행동</span>
-            </div>
-          </div>
-
-          <div class="panel" style="min-height: 464px; display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <h3>0.1초 9-Action 마스크 행렬</h3>
-              <div class="mask-grid">
-                <div class="mask-hdr">차로\가속</div>
-                <div class="mask-hdr">-3.0</div>
-                <div class="mask-hdr">0.0</div>
-                <div class="mask-hdr">+1.5</div>
-
-                <div class="mask-row-lbl">유지</div>
-                <div class="mask-cell ok" id="mc-0">OK</div>
-                <div class="mask-cell ok" id="mc-1">OK</div>
-                <div class="mask-cell ok" id="mc-2">OK</div>
-
-                <div class="mask-row-lbl">우측</div>
-                <div class="mask-cell ok" id="mc-3">OK</div>
-                <div class="mask-cell ok" id="mc-4">OK</div>
-                <div class="mask-cell ok" id="mc-5">OK</div>
-
-                <div class="mask-row-lbl">좌측</div>
-                <div class="mask-cell ok" id="mc-6">OK</div>
-                <div class="mask-cell ok" id="mc-7">OK</div>
-                <div class="mask-cell ok" id="mc-8">OK</div>
-              </div>
-
-              <div class="panel-white" style="padding:11px 14px; font-family:var(--font-mono); font-size:0.75rem; line-height:1.65;">
-                <div><strong>실행:</strong> <span id="tel-act">--</span></div>
-                <div><strong>단속 여유:</strong> <span id="tel-cctv">없음</span></div>
-                <div><strong>관측 간격:</strong> 전방 <span id="tel-fg">--</span> · 우후방 <span id="tel-rg">--</span></div>
-              </div>
-            </div>
-
-            <div class="callout" style="font-size:0.82rem; padding:10px 12px;" id="sh-note">
-              실제 Gate 00846 (C 사고, 총 153회 마스크 교정): 사고 정차 열 옆에서 우측 변경을 실시간 차단합니다.
-            </div>
+        <div class="gif-solo a">
+          <figure class="gif-card wide"><img class="gif-live" src="assets/gifs/s5_platoon_mask.gif" alt="E 군집 01590 안전 규칙 마스크"></figure>
+          <div class="callout" style="font-size:0.9rem; padding:10px 14px; margin-top:10px;">
+            <strong>실제 Test E 군집 01590 (마스크 교정 76회):</strong> 트럭 대열이 옆 차로를 지날 때는 우측 변경이 <strong>Rule a</strong>로 차단(빨강)되고, 차단이 풀린 직후(4.3 s, 10.6 s) PPO가 허용된 행동 중 차로 변경(★)을 실행해 점수 0.979로 출구에 정착합니다. 유지+감속은 항상 허용(Fail-safe).
           </div>
         </div>
       </div>
@@ -1566,64 +1484,30 @@
     <!-- ================================================================ -->
     <!-- SLIDE 10: THREE.JS DEMO #3 — UNIFIED 3D COMPARISON (5 IMPROVED)  -->
     <!-- ================================================================ -->
-    <section class="slide" data-notes="[약 35초 · 누적 5:35] [데모: C 사고 00846 재생 후 필요 시 D 단속 또는 B 정체 1개 추가] 좌측이 Baseline, 우측이 Final PPO+안전규칙이며 Gate 원본 0.1초 궤적을 동시 재생합니다. 사고 00846에서 Baseline이 정차 차량에 충돌할 때 제안 모델은 우회 합류에 성공하며, 5대 상황 모두에서 뚜렷한 개선을 확인하실 수 있습니다.">
-      <div class="slide-wrap">
+    <section class="slide" data-notes="[약 35초 · 누적 5:35] 같은 Test 시나리오를 위는 Baseline, 아래는 PPO+안전규칙으로 동시에 재생한 GIF입니다. 사고 00846에서 Baseline은 4.9초에 정차 차량과 충돌하지만 제안 모델은 우회 합류에 성공하고, 정체와 군집에서도 Baseline 충돌을 감속 대기와 군집 통과로 바꿉니다. 원활에서는 출구 놓침을 만점 정착으로, 단속에서는 구간 내 위반을 단속선 이전 합류로 개선했습니다.">
+      <div class="slide-wrap gif-wrap">
         <div class="slide-header a" style="margin-bottom: 12px;">
-          <div class="slide-kicker">05 · Unified 3D Gate Replay (Three.js · Exact 0.1s Data)</div>
+          <div class="slide-kicker">05 · 3D Gate Replay · Baseline vs Ours (Exact 0.1s Data)</div>
           <h2>3D 동시 주행 비교: 5대 상황 개선 사례</h2>
         </div>
-
-        <div class="sim-shell a" onclick="event.stopPropagation()">
-          <div class="sim-toolbar">
-            <div class="sim-btn-group" id="cmp-btns">
-              <button class="sim-btn" data-case="free">A 원활</button>
-              <button class="sim-btn" data-case="jam_col">B 정체</button>
-              <button class="sim-btn active" data-case="accident">C 사고</button>
-              <button class="sim-btn" data-case="cctv">D 단속</button>
-              <button class="sim-btn" data-case="platoon">E 군집</button>
-            </div>
-            <div class="sim-btn-group">
-              <button class="sim-btn gold active" id="cmp-cam-high">3D 뷰</button>
-              <button class="sim-btn gold" id="cmp-cam-top">탑다운</button>
-              <button class="sim-btn gold" id="cmp-spd1">1×</button>
-              <button class="sim-btn gold active" id="cmp-spd2">2×</button>
-              <button class="sim-btn play-primary" id="cmp-play">▶ 재생</button>
-              <button class="sim-btn" id="cmp-replay">↺</button>
-            </div>
+        <div class="gif-grid cmp a">
+          <div class="gif-row">
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s10_free.gif" alt="A 원활 00153 · Baseline 출구 놓침(0.300) → 9.5 s 만점 정착(1.000)"><figcaption><strong>A 원활 00153</strong> · Baseline 출구 놓침(0.300) → 9.5 s 만점 정착(1.000)</figcaption></figure>
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s10_jam_col.gif" alt="B 정체 01026 · Baseline 6.5 s 충돌(0.000) → 감속 대기 후 합류(0.975)"><figcaption><strong>B 정체 01026</strong> · Baseline 6.5 s 충돌(0.000) → 감속 대기 후 합류(0.975)</figcaption></figure>
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s10_accident.gif" alt="C 사고 00846 · Baseline 4.9 s 정차 차량 충돌(0.000) → 우회 합류(0.736)"><figcaption><strong>C 사고 00846</strong> · Baseline 4.9 s 정차 차량 충돌(0.000) → 우회 합류(0.736)</figcaption></figure>
           </div>
-
-          <div class="sim-stage" id="stage-compare" style="height: 438px;">
-            <div class="play-overlay" id="cmp-overlay" title="재생">
-              <div class="play-pill"><svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></div>
+          <div class="gif-row">
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s10_cctv.gif" alt="D 단속 00470 · Baseline 구간 내 변경 위반(0.060) → 단속선 이전 합류(1.000)"><figcaption><strong>D 단속 00470</strong> · Baseline 구간 내 변경 위반(0.060) → 단속선 이전 합류(1.000)</figcaption></figure>
+          <figure class="gif-card"><img class="gif-live" src="assets/gifs/s10_platoon.gif" alt="E 군집 01590 · Baseline 5.9 s 트럭 충돌(0.000) → 군집 통과 합류(0.979)"><figcaption><strong>E 군집 01590</strong> · Baseline 5.9 s 트럭 충돌(0.000) → 군집 통과 합류(0.979)</figcaption></figure>
+            <div class="panel gif-legend">
+              <h3 style="margin:0 0 8px;">읽는 법</h3>
+              <ul class="corp-list" style="font-size:0.82rem; line-height:1.55;">
+                <li><strong>위</strong>: Baseline (current_gap 규칙)</li>
+                <li><strong>아래</strong>: PPO + 안전규칙 (ours)</li>
+                <li>같은 Test 시나리오 · 같은 주변 차량 · 2× 재생</li>
+                <li>막대: <span style="color:#94a3b8; font-weight:700;">●</span> Baseline · <span style="color:#1d4ed8; font-weight:700;">●</span> Ours 위치 (0 → 200 m)</li>
+              </ul>
             </div>
-            <div class="split-divider"></div>
-
-            <div class="split-hud-top">
-              <div class="hud-pill" style="font-size:0.71rem; padding:4px 8px; gap:6px;">
-                <strong style="color:#cf6f36;">좌 · 대조군</strong>
-                <span id="cmp-t-top">t=0.0s</span>
-                <span id="cmp-v-top">0.0m/s</span>
-                <span id="cmp-x-top">x=0/200m</span>
-              </div>
-              <div class="hud-outcome run" id="cmp-out-top">READY</div>
-            </div>
-
-            <div class="split-hud-bot">
-              <div class="hud-pill" style="font-size:0.71rem; padding:4px 8px; gap:6px;">
-                <strong style="color:#1e3a5f;">우 · PPO+규칙</strong>
-                <span id="cmp-t-bot">t=0.0s</span>
-                <span id="cmp-v-bot">0.0m/s</span>
-                <span id="cmp-x-bot">x=0/200m</span>
-              </div>
-              <div class="hud-outcome run" id="cmp-out-bot">READY</div>
-            </div>
-          </div>
-
-          <div class="sim-legend" style="justify-content: space-between;">
-            <div id="cmp-caption" style="color:var(--text); font-weight:600;">
-              C 사고 00846: 대조군 t=4.9s 사고 차량 충돌(0.000) vs PPO+안전규칙 우회 합류(0.736, 24.2s)
-            </div>
-            <div class="mono" style="font-size:0.74rem; color:var(--accent);">Real 0.1s Gate Data</div>
           </div>
         </div>
       </div>
@@ -1632,80 +1516,48 @@
     <!-- ================================================================ -->
     <!-- SLIDE 11: INTERACTIVE 3-TAB FAILURE ANALYSIS WITH THREE.JS       -->
     <!-- ================================================================ -->
-    <section class="slide" data-notes="[약 40초 · 누적 6:15] [데모: 대표 탭 1개(예: 유형 1 A #00510 또는 유형 3 E #01394) 재생, 나머지는 Q&A 시 시연] 남은 실패 28건을 3가지 핵심 원인 유형과 실제 0.1초 3D 주행으로 정리했습니다. 첫째 조기 감속 부족 15건(A #00510: 3차로에 못 들어가고 2차로 그대로 200m 통과), 둘째 변경 중 자차 감·가속으로 인한 등속 예측 오차 10건(B #01477: 뒤차 간격 6.0m→2.4m), 셋째 변경 중 차체가 원래 차로에 걸쳐 있을 때 목표 차로만 검사해 발생한 충돌 등 3건(E #01394)입니다.">
-      <div class="slide-wrap">
+    <section class="slide" data-notes="[약 40초 · 누적 6:15] 남은 실패 28건을 3가지 원인 유형으로 나누고, 각 대표 사례를 실제 0.1초 3D 주행으로 함께 보여드립니다. 첫째 조기 감속 부족 15건: A #00510은 막힌 뒤 충분히 감속하지 않아 3차로에 못 들어가고 2차로 그대로 출구를 지나칩니다. 둘째 등속 예측 오차 10건: B #01477은 변경 시작 시 뒤차 6.0m로 허용됐지만 변경 도중 자차가 감속해 2.4m까지 줄었습니다. 셋째 변경 중 사각 충돌 등 3건: E #01394는 목표 차로만 검사하고 가속해, 아직 걸쳐 있던 원래 차로 앞 트럭과 충돌했습니다.">
+      <div class="slide-wrap gif-wrap">
         <div class="slide-header a" style="margin-bottom: 12px;">
-          <div class="slide-kicker">06 · Interactive Failure Analysis (28 / 500)</div>
+          <div class="slide-kicker">06 · Failure Analysis (28 / 500 · Real 0.1s Data)</div>
           <h2>실패 28건 분석</h2>
         </div>
-
-        <!-- 3 Failure-Cause Tabs -->
-        <div class="fail-tabs a" id="fail-tabs" onclick="event.stopPropagation()">
-          <button class="fail-tab active" data-fail="slowing">
-            <div class="fail-tab-top">
-              <span class="fail-tab-title">① 조기 감속 부족</span>
-              <span class="fail-tab-cnt" style="color:var(--accent);">15 / 28건</span>
-            </div>
-            <div class="fail-tab-sub">늦은 정착 11 · 차단 4 · 대표 A #00510</div>
-          </button>
-          <button class="fail-tab" data-fail="forecast">
-            <div class="fail-tab-top">
-              <span class="fail-tab-title">② 등속 예측 오차</span>
-              <span class="fail-tab-cnt" style="color:var(--warn);">10 / 28건</span>
-            </div>
-            <div class="fail-tab-sub">규칙 허용 위험 변경 · 대표 B #01477</div>
-          </button>
-          <button class="fail-tab" data-fail="blindspot">
-            <div class="fail-tab-top">
-              <span class="fail-tab-title">③ 변경 중 사각 · 갇힘</span>
-              <span class="fail-tab-cnt" style="color:var(--danger);">3 / 28건</span>
-            </div>
-            <div class="fail-tab-sub">충돌 E 2 · C 1 · 대표 E #01394</div>
-          </button>
-        </div>
-
-        <!-- 60/40 Interactive 3D Viewer + Root-Cause Detail -->
-        <div class="two-col-6040 a">
-          <div class="sim-shell" onclick="event.stopPropagation()">
-            <div class="sim-toolbar">
-              <div class="sim-btn-group">
-                <span class="badge badge-navy" id="fl-case-badge" style="padding:5px 10px; font-size:0.76rem;">대표 사례 · A 원활 #00510</span>
+        <div class="fail-stack a">
+          <div class="fail-row">
+            <figure class="gif-card"><img class="gif-live" src="assets/gifs/s11_fail_slowing.gif" alt="조기 감속 부족 A 원활 #00510"></figure>
+            <div class="panel fail-txt" style="border-left: 4px solid var(--accent);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="badge badge-navy">유형 1 · A 원활 #00510</span>
+                <span class="mono" style="font-weight:800; color:var(--accent);">15 / 28건</span>
               </div>
-              <div class="sim-btn-group">
-                <button class="sim-btn gold active" id="fl-cam-high">3D 뷰</button>
-                <button class="sim-btn gold" id="fl-cam-top">탑다운</button>
-                <button class="sim-btn gold" id="fl-spd1">1×</button>
-                <button class="sim-btn gold active" id="fl-spd2">2×</button>
-                <button class="sim-btn play-primary" id="fl-play">▶ 재생</button>
-                <button class="sim-btn" id="fl-reset">↺</button>
-              </div>
-            </div>
-            <div class="sim-stage" id="stage-fail" style="height: 360px;">
-              <div class="play-overlay" id="fl-overlay" title="재생">
-                <div class="play-pill"><svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></div>
-              </div>
-              <div class="sim-hud" id="hud-fl">
-                <span id="hud-fl-lbl"><strong>A #00510</strong></span>
-                <span id="hud-fl-t">t=0.0s</span>
-                <span id="hud-fl-x">x=0/200m</span>
-                <span id="hud-fl-v">0.0m/s</span>
-              </div>
-              <div class="sim-hud-badge" id="hud-fl-tag">READY</div>
-              <div class="fail-banner" id="fl-banner">▶ 재생 시 문제 발생 지점이 빨간 빔과 안내바로 실시간 표시됩니다.</div>
+              <h3 style="margin:4px 0 4px; font-size:1.0rem;">조기 감속 부족</h3>
+              <div style="font-size:0.78rem; line-height:1.5;">3.0 s에 막힌 뒤 감속 부족(−6.2 vs 플래너 −10.9 m/s) → 3차로 진입 못 하고 2차로로 200 m 통과</div>
+              <div style="font-size:0.78rem; line-height:1.5; color:var(--text-secondary); margin-top:3px;"><strong>원인:</strong> 막혔을 때 미리 감속해 틈을 기다리는 판단 부족 (처음 막힌 뒤 5 s 감속: 플래너 −5.1 vs PPO −0.9 m/s)</div>
             </div>
           </div>
-
-          <div class="panel" id="fl-panel" style="min-height: 408px; border-top: 4px solid var(--accent); display:flex; flex-direction:column; justify-content:space-between; word-break: keep-all;">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <span class="badge badge-navy" id="fl-badge">유형 1</span>
-                <span class="mono" id="fl-count" style="font-size:1.3rem; font-weight:800; color:var(--accent);">15건 <span style="font-size:0.78rem; color:var(--text-secondary);">/ 28</span></span>
+          <div class="fail-row">
+            <figure class="gif-card"><img class="gif-live" src="assets/gifs/s11_fail_forecast.gif" alt="등속 예측 오차 B 정체 #01477"></figure>
+            <div class="panel fail-txt" style="border-left: 4px solid var(--accent-gold);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="badge badge-gold">유형 2 · B 정체 #01477</span>
+                <span class="mono" style="font-weight:800; color:var(--accent-gold);">10 / 28건</span>
               </div>
-              <h3 id="fl-title" style="margin:0 0 4px; font-size:1.08rem;">조기 감속 부족</h3>
-              <div class="mono" id="fl-sub" style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:14px;">늦은 출구 정착 11 · 요청 지연/차단 4</div>
-              <ul class="corp-list" id="fl-bullets" style="font-size:0.86rem; line-height:1.6;"></ul>
+              <h3 style="margin:4px 0 4px; font-size:1.0rem;">등속 예측 오차</h3>
+              <div style="font-size:0.78rem; line-height:1.5;">3.1 s 변경 허용(뒤차 6.0 m) → 변경 중 자차 −3.9 m/s 감속 → 5.4 s 간격 2.4 m 위험 변경</div>
+              <div style="font-size:0.78rem; line-height:1.5; color:var(--text-secondary); margin-top:3px;"><strong>원인:</strong> 규칙은 시작 시점 4 s 등속을 가정 — 취소 불가한 3 s 변경 중 자차 감속(6)·가속(2)으로 간격 급감</div>
             </div>
-            <div class="callout" id="fl-core" style="font-size:0.82rem; padding:10px 13px; margin-top:12px;"></div>
+          </div>
+          <div class="fail-row">
+            <figure class="gif-card"><img class="gif-live" src="assets/gifs/s11_reg_col.gif" alt="변경 중 사각 · 갇힘 E 군집 #01394"></figure>
+            <div class="panel fail-txt" style="border-left: 4px solid var(--danger);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="badge badge-fail">유형 3 · E 군집 #01394</span>
+                <span class="mono" style="font-weight:800; color:var(--danger);">3 / 28건</span>
+              </div>
+              <h3 style="margin:4px 0 4px; font-size:1.0rem;">변경 중 사각 · 갇힘</h3>
+              <div style="font-size:0.78rem; line-height:1.5;">7.0 s 변경 중 목표 차로(31 m 여유)만 보고 가속 → 아직 걸친 원래 차로 앞 트럭(2.3 m)과 8.2 s 충돌</div>
+              <div style="font-size:0.78rem; line-height:1.5; color:var(--text-secondary); margin-top:3px;"><strong>원인:</strong> 변경 완료(3 s) 전까지 원래·목표 차로 전방을 함께 검사해야 함 (E 2 · C 1)</div>
+            </div>
           </div>
         </div>
       </div>
@@ -2991,6 +2843,11 @@ window.REAL_TRAJ = {"dt":0.1,"lane_w":3.5,"scenarios":{"free":{"token":"gostop3_
     let lastTime = performance.now();
     function onSlideChanged(idx) {
       lastTime = performance.now();
+      const sl = document.querySelectorAll('.slide')[idx];
+      if (sl) sl.querySelectorAll('img.gif-live').forEach(img => {
+        const base = img.getAttribute('src').split('?')[0];
+        img.setAttribute('src', base + '?r=' + Date.now());
+      });
       if (idx !== 2 && scDemo) scDemo.pause();
       if (idx !== 4 && shieldDemo) shieldDemo.pause();
       if (idx !== 9 && compareDemo) compareDemo.pause();
